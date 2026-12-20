@@ -32,7 +32,8 @@ const tokuOf = k => TOKU[k] || null;
 const tokuChip = (k, big) => { const t = TOKU[k]; return t ? `<div class="toku${big ? ' big' : ''}">${art(t.ic, big ? 40 : 26)}<span><b>${t.name}</b>${big ? `<small>${t.d}</small>` : ''}</span></div>` : ''; };
 
 // せいかく：セリフと 動き
-const PERS = { tenten: 'genki', placchi: 'genki', shark: 'genki', kake: 'cool', enban: 'cool', hayate: 'cool', koron: 'nonbiri', kame: 'nonbiri', graphy: 'nonbiri', moji: 'tereya', tile: 'tereya', toke: 'tereya' };
+const PERS = { tenten: 'genki', placchi: 'genki', shark: 'genki', kake: 'cool', enban: 'cool', hayate: 'cool', koron: 'nonbiri', kame: 'nonbiri', graphy: 'nonbiri', moji: 'tereya', tile: 'tereya', toke: 'tereya',
+  zero: 'genki', ikori: 'cool', kakko: 'tereya', tsuru: 'nonbiri', pai: 'cool', naga: 'genki', mugen: 'cool' };
 const PTXT = {
   genki: { name: 'げんき', home: ['はやく ぼうけんに いこうよ！', 'きょうも ぜんりょくで いくぞ！', 'つぎの ボス、たのしみだね！', 'もっと 問題 とこう！'],
     ok: ['よっしゃー！', 'その ちょうし！', 'いけいけー！'], miss: ['ドンマイ！ つぎ いこう！', 'まだまだ これから！'], win: 'やったー！ さいこう！' },

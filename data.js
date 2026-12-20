@@ -3,7 +3,11 @@ MON.placchi = { name: ['プラッチ', 'プラッガー', 'プラグレオン'],
 MON.koron = { name: ['コロン', 'コロリボン', 'コロフェアリ'], type: 'B', style: 'cute', group: '図形の 性質', draw: [EV.cute1, EV.cute2, EV.cute3] };
 
 // 図鑑の じゅんばん と すんでいる 単元
-const SPECIES = ['tenten', 'kake', 'placchi', 'moji', 'koron', 'kame', 'tile', 'enban', 'toke', 'hayate', 'shark', 'graphy'];
+const WILD = ['tenten', 'kake', 'placchi', 'moji', 'koron', 'kame', 'tile', 'enban', 'toke', 'hayate', 'shark', 'graphy'];   // 単元・塔に 出る
+const EGG_ONLY = ['zero', 'ikori', 'kakko'];   // たまごからだけ
+const TOWER_MON = { 25: 'tsuru', 50: 'pai', 75: 'naga', 100: 'mugen' };   // 塔の とうの ばんにんを はじめて たおすと
+const SPECIES = [...WILD, ...EGG_ONLY, 'tsuru', 'pai', 'naga', 'mugen'];   // ずかんの じゅん（たいせんコードも この じゅん。うしろに 足すだけ）
+const ZMAX = SPECIES.reduce((a, k) => a + (k === 'mugen' ? 1 : 3), 0);   // ずかんの すがたの 数
 const HOME = {
   tenten: ['A1', 'A2', 'A10'], kake: ['A3', 'A6'], placchi: ['A4', 'A7'], moji: ['A5', 'A8', 'A9'],
   koron: ['B1', 'B2', 'B4'], kame: ['B3'], tile: ['B5'], enban: ['B6', 'B7'],
@@ -17,7 +21,10 @@ const TYPES = {
   B: { name: 'カタチ', dom: '図形', col: '#3DB45C', dark: '#1F7A38', bg: 'linear-gradient(#8FE0A0,#E2F8E6)', kakera: 'みどりの かけら' },
   C: { name: 'ハカリ', dom: '変化と関係・測定', col: '#3D8FE0', dark: '#1F5DA6', bg: 'linear-gradient(#8EC6FF,#E0F0FF)', kakera: 'あおの かけら' },
   D: { name: 'グラフ', dom: 'データの活用', col: '#9161D6', dark: '#5E3A9C', bg: 'linear-gradient(#C9A8F5,#F1E8FF)', kakera: 'むらさきの かけら' },
+  N: { name: 'ノーマル', dom: 'たまご 限定', col: '#8C8C9A', dark: '#5E5E6A', bg: 'linear-gradient(#DADAE6,#F7F7FB)', kakera: '' },
+  M: { name: 'ムゲン', dom: '夢幻の塔', col: '#4B3BB0', dark: '#231A66', bg: 'linear-gradient(#8C7CE8,#E6E0FF)', kakera: '' },
 };
+// ノーマル：どの タイプとも 1ばい。ムゲン：あいての タイプで 不利に ならない（どちらも STRONG に 入れない）
 const STRONG = { A: 'B', B: 'C', C: 'D', D: 'A' };
 const typeMul = (atk, def) => STRONG[atk] === def ? 1.5 : 1;
 

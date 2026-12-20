@@ -1,4 +1,4 @@
-const APP_VER = '22';
+const APP_VER = '23';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -60,17 +60,17 @@ function giveExp(key, n) {   // けいけんち。上がった レベルを か�
 }
 function addMon(key) {
   if (S.mons[key]) return false;
-  S.mons[key] = { st: 0, lv: 1, exp: 0, atk: 0, nk: 0, wear: {}, got: today() };
+  S.mons[key] = { st: key === 'mugen' ? 2 : 0, lv: 1, exp: 0, atk: 0, nk: 0, wear: {}, got: today() };
   if (S.party.length < 3) S.party.push(key);
   return true;
 }
 // しんかの じょうけん
 function evoCheck(key) {
-  const m = S.mons[key]; if (!m || m.st >= 2) return null;
+  const m = S.mons[key]; if (!m || m.st >= 2 || key === 'mugen') return null;
   const own = MON[key].type, have = ['A', 'B', 'C', 'D'].filter(t => S.kakera[t] > 0);
   if (m.st === 0) {
-    const norm = !!m.boss || HOME[key].some(id => us(id).norm > 0), other = have.filter(t => t !== own);
-    return { to: 1, items: [[`どこかの 単元で、${esc(dispName(key))}を リーダーに して ボスに かつ`, norm], [`レベル ${EVO.lv2} いじょう（いま ${m.lv}）`, m.lv >= EVO.lv2], [`${TYPES[own].name}いがいの 色の かけら 1こ`, other.length > 0]],
+    const norm = !!m.boss || (HOME[key] || []).some(id => us(id).norm > 0), other = have.filter(t => t !== own);
+    return { to: 1, items: [[`どこかの 単元で、${esc(dispName(key))}を リーダーに して ボスに かつ`, norm], [`レベル ${EVO.lv2} いじょう（いま ${m.lv}）`, m.lv >= EVO.lv2], [STRONG[own] ? `${TYPES[own].name}いがいの 色の かけら 1こ` : 'どの 色でも かけら 1こ', other.length > 0]],
       ok: norm && m.lv >= EVO.lv2 && other.length > 0, use: other.sort((a, b) => S.kakera[b] - S.kakera[a]).slice(0, 1) };
   }
   return { to: 2, items: [[`レベル ${EVO.lv3} いじょう（いま ${m.lv}、上限 ${lvCap()}）`, m.lv >= EVO.lv3], [`ちがう 色の かけら 3しゅるい（いま ${have.length}しゅるい）`, have.length >= 3]],

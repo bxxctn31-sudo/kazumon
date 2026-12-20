@@ -309,3 +309,4 @@ function getScreen(key, uid) {
     <div class="dark" style="text-align:left">${typeTag(MON[key].type)} <b>${MON[key].group}</b> の カズモン<br><span class="sub">ずかんに とうろく された！ ${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}</span></div>
     ${nextBtn(`unitScreen('${uid}')`, 'ステージ えらびへ ▶')}</div>`;
 }
+Object.assign(WAZA, { zero: 'ハロー フラッシュ', ikori: 'みかづき スラッシュ', kakko: 'クリスタル クラブ', tsuru: 'せんねん ガード', pai: 'ひすい ブレス', naga: 'たきのぼり', mugen: 'インフィニティ ノヴァ' });

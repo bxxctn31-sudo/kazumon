@@ -125,12 +125,12 @@ function unitScreen(id) {
 // ---- ずかん ----
 function zukanScreen() {
   window.scrollTo(0, 0);
-  const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? S.mons[k].st + 1 : 0), 0);
-  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / 36`)}${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
+  const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0);
+  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / ${ZMAX}`)}${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
     ${SPECIES.map((k, i) => { const m = S.mons[k];
-      return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
-      <div class="zk" style="margin-top:6px">${[0, 1, 2].map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}</div>
-      <div class="sub" style="font-size:12px">すむ 単元：${HOME[k].map(id => U(id).name).join('・')}</div></div>`; }).join('')}</div>`;
+      return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, k === 'mugen' ? 2 : 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
+      <div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}</div>
+      <div class="sub" style="font-size:12px">${HOME[k] ? 'すむ 単元：' + HOME[k].map(id => U(id).name).join('・') : WHERE[k]}</div></div>`; }).join('')}</div>`;
 }
 
 const ZTXT = {
@@ -153,10 +153,10 @@ function zukanDetail(k) {
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(`No.${String(i + 1).padStart(2, '0')} ${monName(k, m.st)}`, 'zukanScreen()')}
     <div class="card" style="text-align:center">${monSvg(k, m.st, { size: 200, wear: m.wear, cls: 'bob' })}<div><b style="font-size:24px">${esc(dispName(k))}</b> ${typeTag(MON[k].type)}</div>
       <div class="sub">Lv ${m.lv}　こうげき ${statAtk(m)}　HP ${statHp(m)}　なかよし ${m.nk || 0}/10<br>つかまえた 日：${m.got || '？'}</div></div>
-    <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${[0, 1, 2].map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
+    <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
     <div class="card"><b>とくせい</b>　<small class="sub">せいかく：${persOf(k).name}</small>${tokuChip(k, true)}</div>
     <div class="card"><b>ひっさつわざ</b>　「${WAZA[k]}」 ${WTYPE[wazaOf(k)][0]} ${WTYPE[wazaOf(k)][1]}<div class="sub">3れんぞく 正解で 出る。「なかま」で かえられる。</div></div>
-    <div class="card"><b>すんでいる 単元</b>（★ やせい・ボス・ちょうせんしゃ）${HOME[k].map(id => `<button class="zu" onclick="unitScreen('${id}')"><span>${U(id).name}<small>${U(id).grade}</small></span><b>${star(id)}</b></button>`).join('')}</div></div>`;
+    ${HOME[k] ? `<div class="card"><b>すんでいる 単元</b>（★ やせい・ボス・ちょうせんしゃ）${HOME[k].map(id => `<button class="zu" onclick="unitScreen('${id}')"><span>${U(id).name}<small>${U(id).grade}</small></span><b>${star(id)}</b></button>`).join('')}</div>` : `<div class="card"><b>どこで 会える？</b><div class="sub">${WHERE[k]}</div></div>`}</div>`;
 }
 
 // ---- なかま（チーム・しんか） ----
@@ -190,7 +190,7 @@ function monDetail(k) {
     <div class="pcard big"><div style="position:absolute;right:12px;top:10px">${typeTag(MON[k].type)}</div>${mDraw(k, 150, { cls: persCls(k) })}<div class="pname">${esc(dispName(k))}</div><div class="sub">${monName(k, m.st)}　Lv ${m.lv}${m.lv >= lvCap() ? '（上限）' : ''}</div>
       <div class="pstats">${bar('⚔️', 'こうげき', statAtk(m), 150, '#F0643C')}${bar('❤️', 'HP', statHp(m), 300, '#3DB45C')}</div></div>
     <div class="ptitle">とくせい　<small>せいかく：${persOf(k).name}</small></div>${tokuChip(k, true)}
-    <div class="ptype">${typeBadge(MON[k].type, 40)}<span>${typeBadge(STRONG[MON[k].type], 30)}に つよい<br>${typeBadge(strongVs(MON[k].type), 30)}に よわい</span></div>
+    <div class="ptype">${typeBadge(MON[k].type, 40)}<span>${STRONG[MON[k].type] ? `${typeBadge(STRONG[MON[k].type], 30)}に つよい<br>${typeBadge(strongVs(MON[k].type), 30)}に よわい` : MON[k].type === 'M' ? 'どの タイプにも 不利に ならない<br>（ムゲンの ちから）' : 'どの タイプとも ごかく<br>（つよい・よわいが ない）'}</span></div>
     <div class="ptitle">ひっさつわざ「${WAZA[k]}」</div>
     <div class="wchips">${Object.entries(WTYPE).map(([x, tt]) => `<button class="wchip${w === x ? ' on' : ''}" onclick="setWaza('${k}','${x}')"><span>${tt[0]}</span>${tt[1]}</button>`).join('')}</div>
     <div class="sub" style="margin:-2px 0 6px;text-align:center">${WTYPE[w][2]}</div>
@@ -271,9 +271,9 @@ function gymCard(d) {
 }
 function postCard() {   // でんどういりの あとの もくひょう
   if (!S.hof) return '';
-  const z = SPECIES.reduce((a, k) => a + (S.mons[k] ? S.mons[k].st + 1 : 0), 0), sh = Object.keys(S.shiny || {}).length, sei = UNITS.filter(u => us(u.id).chal).length;
+  const z = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0), sh = Object.keys(S.shiny || {}).length, sei = UNITS.filter(u => us(u.id).chal).length;
   const bar = (t, n, N) => `<div class="pgrow"><span>${t}</span><b>${n} / ${N}</b><i><em style="width:${Math.min(100, n / N * 100)}%"></em></i></div>`;
-  return `<div class="card pgc"><b>${art('crown', 22)} でんどういりの あとの ぼうけん</b>${bar('ずかんの すがた', z, 36)}${bar('キラキラ', sh, SPECIES.length)}${bar('せいは した 単元', sei, UNITS.length)}</div>`;
+  return `<div class="card pgc"><b>${art('crown', 22)} でんどういりの あとの ぼうけん</b>${bar('ずかんの すがた', z, ZMAX)}${bar('キラキラ', sh, SPECIES.length)}${bar('せいは した 単元', sei, UNITS.length)}</div>`;
 }
 function finalCard() {
   const b = badges().length;
@@ -292,15 +292,15 @@ function eggCard() {
 }
 function eggHatch() {
   const e = S.egg; if (!e || e.done || e.n < EGG_N) return;
-  const own = SPECIES.filter(k => S.mons[k]), noShiny = own.filter(k => !S.shiny[k]);
-  const key = noShiny.length ? PK(noShiny) : PK(own), shiny = !S.shiny[key], kd = PK(['A', 'B', 'C', 'D']);
-  e.done = 1; if (shiny) S.shiny[key] = 1; else S.kakera[kd]++;
+  const own = SPECIES.filter(k => S.mons[k]), noShiny = own.filter(k => !S.shiny[k]), rare = EGG_ONLY.filter(k => !S.mons[k]);
+  const isNew = rare.length > 0 && Math.random() < .2, key = isNew ? PK(rare) : noShiny.length ? PK(noShiny) : PK(own), shiny = !isNew && !S.shiny[key], kd = PK(['A', 'B', 'C', 'D']);
+  e.done = 1; if (isNew) { addMon(key); } else if (shiny) S.shiny[key] = 1; else S.kakera[kd]++;
   giveExp(key, 30); addNk(S.mons[key]); save(); window.scrollTo(0, 0); sfx('sp');
   $('#app').innerHTML = `<div class="scr night" style="text-align:center"><div style="height:30px"></div>
     <div class="hatch"><span class="egg big shake">${art('egg', 170)}</span></div>
     <div class="hatched" style="display:none"><div class="flash" style="display:inline-block">${monSvg(key, S.mons[key].st, { size: 240, cls: 'bob', wear: shiny ? { c: 'shiny' } : S.mons[key].wear })}</div>
-      <p style="font-size:26px;font-weight:900;margin:6px 0">${shiny ? `<span style="color:#FFD84D">✨キラキラの ${monName(key, S.mons[key].st)}</span>が うまれた！` : `${monName(key, S.mons[key].st)}の あかちゃんが うまれた！`}</p>
-      <div class="dark" style="text-align:left">${shiny ? `めずらしい「キラキラ」の すがた。<b>きせかえ</b>で ${monName(key, S.mons[key].st)}に きせられるように なった！` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
+      <p style="font-size:26px;font-weight:900;margin:6px 0">${isNew ? `<span style="color:#FFD84D">めずらしい！ ${monName(key, 0)}</span>が うまれた！` : shiny ? `<span style="color:#FFD84D">✨キラキラの ${monName(key, S.mons[key].st)}</span>が うまれた！` : `${monName(key, S.mons[key].st)}の あかちゃんが うまれた！`}</p>
+      <div class="dark" style="text-align:left">${isNew ? `${typeTag('N')} たまごからしか うまれない カズモン！ ずかんに とうろく された。${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}` : shiny ? `めずらしい「キラキラ」の すがた。<b>きせかえ</b>で ${monName(key, S.mons[key].st)}に きせられるように なった！` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
       ${nextBtn('home()', 'ホームへ ▶')}</div></div>`;
   setTimeout(() => { const h = $('.hatch'), d = $('.hatched'); if (h && d) { h.style.display = 'none'; d.style.display = ''; sfx('win'); } }, 1600);
 }
@@ -343,3 +343,14 @@ function pickLead(k, id) {
   const i = S.party.indexOf(k); if (i >= 0) S.party.splice(i, 1); S.party.unshift(k); if (S.party.length > 3) S.party.length = 3;
   save(); const y = window.scrollY; unitScreen(id); window.scrollTo(0, y); toast(`${esc(dispName(k))}が リーダーに なった！`);
 }
+// ---- たまご限定・塔の カズモン（ずかんの 文と 会える 場所）----
+const WHERE = { zero: 'たまごから だけ うまれる（ときどき）', ikori: 'たまごから だけ うまれる（ときどき）', kakko: 'たまごから だけ うまれる（ときどき）',
+  tsuru: '夢幻の塔 25かいの とうの ばんにんを たおす', pai: '夢幻の塔 50かいの とうの ばんにんを たおす', naga: '夢幻の塔 75かいの とうの ばんにんを たおす', mugen: '夢幻の塔 100かいの とうの ばんにんを たおす' };
+Object.assign(ZTXT, {
+  zero: ['頭の 上に 光の わっかを うかべた ふわふわの ひよこ。どこから 来たのか だれも 知らない。', 'わっかが 強く 光り、かざり羽が のびた。はばたくと あたりが ぽかぽか あたたかい。', '光の 輪を せおう 不死鳥。たおれても わっかから なんども よみがえると いう。'],
+  ikori: ['月の 夜に だけ すがたを 見せる ねこ。しっぽの 三日月で 足もとを てらす。', '星空の マントを はおった 魔法ねこ。マントの 星は ほんものの 夜空と つながって いる。', '三日月の 盾と 光の 剣を もつ 騎士。なかまを まもる ためなら 一歩も ひかない。'],
+  kakko: ['クリスタルの 貝がらを せおう ヤドカリ。はさみを ひらくと かっこの 形に なる。', 'クリスタルが ふえて、光を あびると にじ色に かがやく。', '水晶の はさみと 王冠を もつ 王。せなかの 結晶は 何百年も かけて そだつ。'],
+  tsuru: ['つるの 子が かめの こうらに のって 旅を する。2人で いつも いっしょ。', 'こうらの 上に やしろが できた。つるも 大きく なって 首を のばす。', '雲の 上を 歩く 守り神。つるが つばさを ひろげると えんぎの いい 風が ふく。'],
+  pai: ['ひすい色の 子りゅう。光る 玉を だいじに だいて ねむる。', 'つばさが はえて 空を とぶ 練習中。ひたいの 玉が 力の みなもと。', '空を およぐ 東洋の 龍。玉を まわすと 天気が かわると いう。'],
+  naga: ['水の せいれい。体の 中を あわが のぼって いく。すきとおった ひれで なみに のる。', 'ひれが のびて、川の 流れに さからって も すいすい 進める。', 'なみから 立ちあがる 大海竜。ひたいの 宝石が 海の 流れを あやつる。'],
+  mugen: ['', '', '夢幻の塔の ぬし。∞の 光の 輪と 星空の マントを もつ 宇宙の 王。'] });

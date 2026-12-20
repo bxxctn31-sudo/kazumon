@@ -11,7 +11,7 @@ function towerTop() {
   window.scrollTo(0, 0);
   $('#app').innerHTML = `<div class="scr night">${head('<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>')}
     <div class="dark" style="text-align:center"><div style="font-size:60px;font-weight:900;color:#FFD84D">${S.tower.best}<small style="font-size:22px">かい</small></div>さいこう きろく</div>
-    <div class="dark"><b>ルール</b><div class="sub">チーム 3体で どこまで のぼれるか！ 正解で こうげき、まちがえると あいての こうげき。3体とも たおれたら おわり。<br><b>10かいごと</b>に 中ボス（2だんかいの 問題）。<b>25・50・75・100かい</b>には とうの ばんにん！ 入試レベルの 問題に 3問 正解すると たおせる。<br>5かいごとに かけら（ばんにんは 2こ）、10かいごとに きせかえを ゲット！<br>タイプ：カズ → カタチ → ハカリ → グラフ → カズ の じゅんに つよい（ダメージ 1.5ばい）。</div></div>
+    <div class="dark"><b>ルール</b><div class="sub">チーム 3体で どこまで のぼれるか！ 正解で こうげき、まちがえると あいての こうげき。3体とも たおれたら おわり。<br>とうの ばんにんを はじめて たおすと、ここでしか 会えない カズモンが なかまに！<br><b>10かいごと</b>に 中ボス（2だんかいの 問題）。<b>25・50・75・100かい</b>には とうの ばんにん！ 入試レベルの 問題に 3問 正解すると たおせる。<br>5かいごとに かけら（ばんにんは 2こ）、10かいごとに きせかえを ゲット！<br>タイプ：カズ → カタチ → ハカリ → グラフ → カズ の じゅんに つよい（ダメージ 1.5ばい）。</div></div>
     <div class="row" style="justify-content:center;margin:10px 0">${S.party.map(k => `<div style="text-align:center">${mDraw(k, 90)}<div style="font-size:13px">${typeTag(MON[k].type)} Lv${S.mons[k].lv}</div></div>`).join('')}</div>
     ${nextBtn('towerGo()', '塔に いどむ！')}<button class="link" onclick="partyScreen()">チームを かえる</button></div>`;
 }
@@ -37,6 +37,7 @@ function towerGo() {
         const f = TW.floor, out = [];
         if (f % 5 === 0) { const g = TW.en.kind === 'big' ? 2 : 1; S.kakera[TW.en.type] += g; out.push(`${gem(TW.en.type)}${TYPES[TW.en.type].kakera} ${g > 1 ? g + 'こ ' : ''}ゲット！`); for (let i = 0; i < g; i++) TW.got.push(TW.en.type); }
         if (TW.en.kind === 'big') out.unshift('とうの ばんにんを たおした！');
+        const nk = TOWER_MON[f]; if (nk && addMon(nk)) { S.mons[nk].got = today(); TW.newMon = (TW.newMon || []).concat(nk); out.push(`<b style="color:#FFD84D">${monName(nk, S.mons[nk].st)}が なかまに なった！</b>`); sfx('sp'); }
         if (f % 10 === 0 && f > S.tower.kiseAt) { S.tower.kiseAt = f; const k = nextKise(); if (k) out.push(`きせかえ「${k.name}」ゲット！`); }
         S.tower.best = Math.max(S.tower.best, f); TW.team.forEach(x => { if (x.hp > 0) x.hp = Math.min(x.max, x.hp + Math.round(x.max * .25)); });
         TW.floor++; save();
@@ -55,7 +56,7 @@ function towerGo() {
   BT.next();
 }
 function towerEnemy() {
-  const f = TW.floor, key = PK(SPECIES), kind = twKind(f);
+  const f = TW.floor, key = PK(WILD), kind = twKind(f);
   TW.en = { key, kind, st: kind === 'big' || f >= 20 ? 2 : f >= 8 || kind ? 1 : 0, type: MON[key].type, lv: Math.round(f * 1.4) + 1,
     max: Math.round((20 + f * 9) * (kind === 'big' ? 2 : kind ? 1.8 : 1)), atk: Math.round((5 + f * 2.2) * (kind === 'big' ? 1.2 : kind ? 1.1 : 1)) };
   TW.en.hp = TW.en.max;
@@ -70,7 +71,7 @@ function towerEnd() {
   $('#app').innerHTML = `<div class="scr night" style="text-align:center"><h1 class="t" style="margin-top:20px"><ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby></h1>
     <div style="font-size:70px;font-weight:900;color:#FFD84D">${f}<small style="font-size:24px">かい まで</small></div><p>さいこう きろく ${S.tower.best}かい</p>
     <div class="row" style="justify-content:center">${TW.team.map(x => mDraw(x.key, 90)).join('')}</div>
-    <p>けいけんち +${TW.exp}（たたかった カズモンに）${TW.got.length ? '<br>かけら ' + TW.got.map(t => gem(t)).join(' ') : ''}</p>${nextBtn('home()', 'ホームへ')}<button class="link" onclick="towerTop()">もう一度</button></div>`;
+    ${(TW.newMon || []).map(k => `<div class="dark" style="text-align:center"><div style="display:flex;justify-content:center">${monSvg(k, S.mons[k].st, { size: 150, cls: 'bob' })}</div><b style="font-size:20px;color:#FFD84D">${monName(k, S.mons[k].st)}</b> が なかまに なった！<br>${typeTag(MON[k].type)} ${MON[k].group}の カズモン</div>`).join('')}<p>けいけんち +${TW.exp}（たたかった カズモンに）${TW.got.length ? '<br>かけら ' + TW.got.map(t => gem(t)).join(' ') : ''}</p>${nextBtn('home()', 'ホームへ')}<button class="link" onclick="towerTop()">もう一度</button></div>`;
   TW = null;
 }
 
