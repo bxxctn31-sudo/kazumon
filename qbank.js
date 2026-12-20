@@ -96,7 +96,8 @@ Object.assign(GEN, {
   },
   sa_seishitsu() {   // 公倍数・公約数・偶奇
     const t = PK(['lcm', 'gcd', 'eo']);
-    if (t === 'eo') { const n = RND(10, 9999); return { t: 'choice', q: `${n} は 偶数ですか、奇数ですか。`, o: ['偶数', '奇数'], a: n % 2 ? '奇数' : '偶数', h: '一の位を 見る。', r: '' }; }
+    if (t === 'eo') { const ev = Math.random() < 0.5; let ns; do { ns = [RND(10, 9999), RND(10, 9999), RND(10, 9999)]; } while (ns.filter(n => (n % 2 === 0) === ev).length !== 1 || new Set(ns).size < 3);
+      return { t: 'choice', q: `つぎの うち、${ev ? '偶数' : '奇数'}は どれ？`, o: ns.map(String), a: String(ns.find(n => (n % 2 === 0) === ev)), h: '一の位を 見る。', r: '' }; }
     const [a, b] = PK([[4, 6], [6, 8], [6, 9], [8, 12], [10, 15], [12, 18], [9, 12], [14, 21], [16, 24]]);
     return t === 'lcm' ? { q: `(${a}、${b}) の 最小公倍数は？`, a: String(saLcm(a, b)), h: `${b} の 倍数を 順に 書いて、${a} で わりきれる ものを さがす。`, r: 'A1' }
       : { q: `(${a}、${b}) の 最大公約数は？`, a: String(qgcd(a, b)), h: `${a} の 約数の うち、${b} も わりきれる いちばん 大きい 数。`, r: 'A1' };
@@ -268,14 +269,15 @@ Object.assign(GEN, {
     const S = ['台形', '平行四辺形', 'ひし形', '長方形', '正方形'];
     const P = [['向かい合った 2組の 辺が 平行', [0, 1, 1, 1, 1]], ['4つの 辺の 長さが すべて 等しい', [0, 0, 1, 0, 1]], ['4つの 角が すべて 直角', [0, 0, 0, 1, 1]],
       ['2本の 対角線の 長さが 等しい', [0, 0, 0, 1, 1]], ['2本の 対角線が 垂直に 交わる', [0, 0, 1, 0, 1]]];
-    const i = RND(0, 4), [p, v] = PK(P);
-    return yn(`${S[i]}は、いつでも「${p}」？`, v[i], 'ふりかえりコーナー ⑯⑰ の 図で、辺・角・対角線を 見る。');
+    const [p, v] = PK(P), yes = S.filter((_, i) => v[i]), no = S.filter((_, i) => !v[i]), ask = yes.length <= no.length, a = PK(ask ? yes : no);
+    return { t: 'choice', q: ask ? `いつでも「${p}」と いえる 四角形は どれ？` : `「${p}」と いつでも いえる とは かぎらない 四角形は どれ？`, o: shuf([a, ...shuf(ask ? no : yes).slice(0, 2)]), a, h: 'ふりかえりコーナー ⑯⑰ の 図で、辺・角・対角線を 見る。' };
   },
   b2() {
     const F = [['正方形', 1, 1, 4], ['長方形', 1, 1, 2], ['ひし形', 1, 1, 2], ['平行四辺形', 0, 1, 0], ['二等辺三角形', 1, 0, 1], ['正三角形', 1, 0, 3], ['正五角形', 1, 0, 5], ['正六角形', 1, 1, 6], ['円', 1, 1, 0]];
     const [n, l, p, ax] = PK(F), t = PK(['l', 'p', 'ax']);
     if (t === 'ax' && ax > 0 && n.startsWith('正')) return { q: `${n}の 対称の 軸は 何本？`, a: String(ax), u: '本', h: '折って 重なる 線を さがす。' };
-    return t === 'p' ? yn(`${n}は いつでも 点対称？`, p, '180° 回して 重なるか。') : yn(`${n}は いつでも 線対称？`, l, '1本の 直線で 折って 重なるか。');
+    const ip = t === 'p' ? 2 : 1, nm = ip === 2 ? '点対称' : '線対称', yes = F.filter(f => f[ip]).map(f => f[0]), no = F.filter(f => !f[ip]).map(f => f[0]), ask = yes.length <= no.length, a = PK(ask ? yes : no);
+    return { t: 'choice', q: ask ? `${nm}な 図形は どれ？` : `${nm}で ない 図形は どれ？`, o: shuf([a, ...shuf(ask ? no : yes).slice(0, 2)]), a, h: ip === 2 ? '180° 回して 重なるか。' : '1本の 直線で 折って 重なるか。' };
   },
   b3_easy() { const k = PK([2, 3]), x = RND(2, 6), big = Math.random() < 0.5;
     return big ? { q: `もとの 辺が ${x}cm。${k}倍の 拡大図では 何cm？`, a: String(x * k), u: 'cm', h: `辺は ${k}倍。` }

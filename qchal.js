@@ -30,7 +30,7 @@ Object.assign(GEN, {
     return hq(`1m の 重さが ${saN(a)}kg の 鉄の ぼうが あります。この ぼう ${saN(b)}m の 重さは 何kg？`, saN(saD(a * b, 4)), `${saN(a)} × ${saN(b)}。`, 'kg'); },
   A7_c1() { const d1 = RND(2, 9), n1 = saCop(d1), d2 = RND(2, 9), n2 = RND(1, d2 * 2);
     return hq(`1dL で かべを ${saF(n1, d1)}m² ぬれる ペンキが あります。${saF(n2, d2)}dL では 何m² ぬれる？`, saFr(n1 * n2, d1 * d2), `${saF(n1, d1)} × ${saF(n2, d2)}。`, 'm²'); },
-  A7_c2() { const q = RND(2, 7), p = saCop(q), rd = RND(2, 9), rn = saCop(rd);
+  A7_c2() { let q, p, rd, rn; do { q = RND(2, 5); p = saCop(q); rd = RND(2, 6); rn = saCop(rd); } while (rd * q * q / qgcd(rn * p * p, rd * q * q) > 60);
     return hq(`ある 数に ${saF(p, q)} を かける ところを、まちがえて わったら ${saF(rn, rd)} に なりました。正しい 答えは？`, saFr(rn * p * p, rd * q * q), `ある 数 ＝ ${saF(rn, rd)} × ${saF(p, q)}。それに ${saF(p, q)} を かける。`); },
   A8_c1() { const a = RND(3, 12), x = RND(3, 15), b = RND(5, 40);
     return hq(`x × ${a} − ${b} ＝ ${a * x - b} の x は？`, x, `x × ${a} ＝ ${a * x - b} ＋ ${b}。`); },
@@ -68,7 +68,7 @@ Object.assign(GEN, {
     return hq(`対角線が ${a}cm と ${b}cm の ひし形の 面積は？`, a * b / 2, `対角線 × 対角線 ÷ 2。`, 'cm²'); },
   B5_c2() { const a = RND(6, 15), b = RND(4, 10), c = RND(1, Math.floor((a - 1) / 2)) * 2;
     return hq(`縦 ${b}cm・横 ${a}cm の 長方形から、底辺 ${c}cm・高さ ${b}cm の 三角形を 切りとりました。のこりの 面積は？`, a * b - c * b / 2, `${a} × ${b} − ${c} × ${b} ÷ 2。`, 'cm²'); },
-  B6_c1() { const r = RND(2, 10) * 2;
+  B6_c1() { const r = RND(2, 6) * 2;
     return hq(`直径 ${r}cm の 半円の 面積は？（円周率は 3.14）`, saN(saD((r / 2) * (r / 2) * 3.14 / 2, 3)), `半径 ${r / 2}cm。${r / 2} × ${r / 2} × 3.14 ÷ 2。`, 'cm²'); },
   B6_c2() { const r = PK([4, 6, 8, 10, 12]);
     return hq(`半径 ${r}cm の 円を 4等分した おうぎ形の まわりの 長さは？（円周率は 3.14）`, saN(saD(2 * r * 3.14 / 4 + 2 * r, 3)), `曲線 ${r * 2} × 3.14 ÷ 4 と、半径 2本ぶん ${r * 2}cm。`, 'cm'); },
@@ -87,9 +87,9 @@ Object.assign(GEN, {
     return hq(`はりがね ${m}m の 重さは ${w * m}g です。同じ はりがね ${g}g の 長さは 何m？`, g / w, `1m の 重さ ${w}g。${g} ÷ ${w}。`, 'm'); },
   C3_c1() { const a = PK([4, 5, 8, 12, 15, 25]), d = RND(30, 400);
     return hq(`面積 ${a}km² に ${a * d}人が 住んでいる 町の 人口密度（1km² あたりの 人数）は？`, d, `${a * d} ÷ ${a}。`, '人'); },
-  C3_c2() { let p1, n1, p2, n2; do { n1 = PK([3, 4, 5, 6]); n2 = PK([4, 5, 8, 10]); p1 = n1 * RND(40, 90); p2 = n2 * RND(40, 90); } while (n1 === n2 || p1 / n1 === p2 / n2);
-    const o = ['Aの 店', 'Bの 店'];
-    return hc(`ノートが Aの 店では ${n1}さつ ${p1}円、Bの 店では ${n2}さつ ${p2}円です。1さつ あたり 安いのは？`, o, p1 / n1 < p2 / n2 ? o[0] : o[1], `1さつ あたり A ${p1 / n1}円、B ${p2 / n2}円。`); },
+  C3_c2() { const ns = shuf([3, 4, 5, 6, 8, 10]).slice(0, 3); let ps; do { ps = ns.map(n => n * RND(40, 90)); } while (new Set(ps.map((p, i) => p / ns[i])).size < 3);
+    const per = ps.map((p, i) => p / ns[i]), k = per.indexOf(Math.min(...per)), o = ['Aの 店', 'Bの 店', 'Cの 店'];
+    return hc(`ノートが Aの 店では ${ns[0]}さつ ${ps[0]}円、Bの 店では ${ns[1]}さつ ${ps[1]}円、Cの 店では ${ns[2]}さつ ${ps[2]}円です。1さつ あたり いちばん 安いのは？`, o, o[k], `1さつ あたり A ${per[0]}円、B ${per[1]}円、C ${per[2]}円。`); },
   C4_c1() { const v = PK([30, 36, 40, 45, 48, 60]), t = PK([10, 15, 20, 30, 40, 45, 50]);
     if ((v * t) % 60) return GEN.C4_c1();
     return hq(`時速 ${v}km で ${t}分 走ると 何km 進む？`, v * t / 60, `${t}分 ＝ ${saF(t, 60)}時間。${v} × ${saF(t, 60)}。`, 'km'); },

@@ -72,12 +72,14 @@ const kanaB = c => { const u = c.charCodeAt(0); return u >= 0x3041 && u <= 0x309
 const bKana = b => b >= 1 && b <= 86 ? String.fromCharCode(0x3040 + b) : b >= 101 && b <= 190 ? String.fromCharCode(0x30A0 + b - 100) : b === 200 ? 'ー' : '';
 const kIdx = (id, kind) => { const l = KISE.filter(k => k.kind === kind); return id ? l.findIndex(k => k.id === id) + 1 : 0; };
 function makeCode() {
-  const nk = [...(S.nick || '')].slice(0, 6).map(kanaB).filter(Boolean), b = [2, S.no & 63, nk.length, ...nk];
+  const nk = [...(S.nick || '')].slice(0, 6).map(kanaB).filter(Boolean), b = [3, S.no & 63, nk.length, ...nk];
   for (let i = 0; i < 3; i++) { const k = S.party[i]; if (!k) { b.push(255, 0, 0); continue; } const m = S.mons[k], w = m.wear || {};
     b.push(SPECIES.indexOf(k) << 2 | m.st, m.lv, kIdx(w.c, 'c') << 4 | kIdx(w.a, 'a')); }
   ['A', 'B', 'C', 'D'].forEach(d => b.push(Math.round(accRate(d) * 100)));
   ['A', 'B', 'C', 'D'].forEach(d => b.push(Math.min(255, Math.round(S.acc[d][1] / 4))));
   let ub = ''; UNITS.forEach(u => { const s = us(u.id); ub += (s.chal ? 3 : s.norm ? 2 : s.easy ? 1 : 0).toString(2).padStart(2, '0'); }); while (ub.length % 8) ub += '0'; ub.match(/.{8}/g).forEach(x => b.push(parseInt(x, 2)));
+  const flag = f => { let x = ''; UNITS.forEach(u => x += f(us(u.id)) ? '1' : '0'); while (x.length % 8) x += '0'; x.match(/.{8}/g).forEach(y => b.push(parseInt(y, 2))); };
+  flag(stumble); flag(s => (s.hn || 0) >= 3 && s.a && s.hn / s.a[1] >= .3);
   b.push(b.reduce((a, x) => (a + x) & 255, 0));
   let bits = b.map(x => x.toString(2).padStart(8, '0')).join(''); while (bits.length % 5) bits += '0';
   const s = bits.match(/.{5}/g).map(x => B32[parseInt(x, 2)]).join('');
@@ -89,8 +91,8 @@ function readCode(str) {
   const bits = [...s].map(c => { const i = B32.indexOf(c); return i < 0 ? null : i.toString(2).padStart(5, '0'); });
   if (bits.includes(null)) return null;
   const all = bits.join(''), b = (all.match(/.{8}/g) || []).map(x => parseInt(x, 2));
-  if (b[0] !== 1 && b[0] !== 2) return null; const v2 = b[0] === 2, UB = Math.ceil(UNITS.length * 2 / 8);
-  const n = b[2]; if (n > 6) return null; const end = 3 + n + 9 + 4 + (v2 ? 4 + UB : 0); if (b.length < end + 1) return null;
+  if (b[0] < 1 || b[0] > 3) return null; const v2 = b[0] >= 2, v3 = b[0] === 3, UB = Math.ceil(UNITS.length * 2 / 8), UF = Math.ceil(UNITS.length / 8);
+  const n = b[2]; if (n > 6) return null; const end = 3 + n + 9 + 4 + (v2 ? 4 + UB : 0) + (v3 ? 2 * UF : 0); if (b.length < end + 1) return null;
   if (b.slice(0, end).reduce((a, x) => (a + x) & 255, 0) !== b[end]) return null;
   const nick = b.slice(3, 3 + n).map(bKana).join(''), team = [];
   for (let i = 0; i < 3; i++) { const o = 3 + n + i * 3, x = b[o]; if (x === 255) continue; const key = SPECIES[x >> 2]; if (!key) return null;
@@ -98,9 +100,10 @@ function readCode(str) {
     team.push({ key, st: Math.min(2, x & 3), lv: Math.max(1, Math.min(99, b[o + 1])), wear: { c: c ? c.id : '', a: a ? a.id : '' } }); }
   if (!team.length) return null;
   const o = 3 + n + 9, acc = {}; ['A', 'B', 'C', 'D'].forEach((d, i) => acc[d] = Math.min(100, b[o + i]) / 100);
-  let cnt = null, units = null;
+  let cnt = null, units = null, stum = null, hintU = null;
   if (v2) { cnt = {}; ['A', 'B', 'C', 'D'].forEach((d, i) => cnt[d] = b[o + 4 + i] * 4); const bits = b.slice(o + 8, o + 8 + UB).map(x => x.toString(2).padStart(8, '0')).join(''); units = {}; UNITS.forEach((u, i) => units[u.id] = parseInt(bits.substr(i * 2, 2), 2)); }
-  return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units };
+  if (v3) { const rd = k => { const x = b.slice(o + 8 + UB + k * UF, o + 8 + UB + (k + 1) * UF).map(y => y.toString(2).padStart(8, '0')).join(''), r = {}; UNITS.forEach((u, i) => r[u.id] = x[i] === '1'); return r; }; stum = rd(0); hintU = rd(1); }
+  return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units, stum, hintU };
 }
 const pName = p => `${p.no ? `No.${p.no} ` : ''}${esc(p.nick)}`;
 
@@ -222,7 +225,7 @@ function senseiScreen() {
   window.scrollTo(0, 0); BT = null; let raw = ''; try { raw = localStorage.getItem(TKEY) || ''; } catch (e) { }
   $('#app').innerHTML = `<div class="scr paper">${head('クラスの まとめ（先生用）', 'vsTop()')}
     <div class="card noprint"><b>子どもの たいせんコードを はりつける</b>（1行に 1人）<textarea class="tx" id="scodes" style="height:120px" placeholder="KZ-…&#10;KZ-…">${esc(raw)}</textarea>
-      <p class="sub">コードに 入っているのは 出席番号・ニックネーム・領域ごとの 正答率・解いた 問題数（およそ）・単元の すすみ だけです。この 画面の 中だけで よみ、どこにも 送りません。</p>
+      <p class="sub">コードに 入っているのは 出席番号・ニックネーム・領域ごとの 正答率・解いた 問題数（およそ）・単元の すすみ・単元ごとの つまずきと ヒントの 使い方 だけです。この 画面の 中だけで よみ、どこにも 送りません。</p>
       <button class="btn y" onclick="senseiMake()">まとめる</button> <button class="btn wh" onclick="window.print()">印刷</button> <button class="btn wh" onclick="if(confirm('はりつけた コードを けす？')){localStorage.removeItem('${TKEY}');senseiScreen()}">コードを けす</button></div>
     <div id="sout"></div></div>`;
   if (raw) senseiMake();
@@ -237,16 +240,16 @@ function senseiMake() {
   const cell = (p, d) => { const has = !p.cnt || p.cnt[d] > 0, v = pc(p.acc[d]); if (!has) return '<td class="na">—</td>';
     return `<td class="${v < 60 ? 'lo' : v >= 80 ? 'hi' : ''}">${v}%${p.cnt ? `<small>${p.cnt[d]}問</small>` : ''}</td>`; };
   const avg = d => { const l = ps.filter(p => !p.cnt || p.cnt[d] > 0); return l.length ? pc(l.reduce((a, p) => a + p.acc[d], 0) / l.length) : null; };
-  const v2 = ps.filter(p => p.units), lvMax = p => Math.max(...p.team.map(m => m.lv));
+  const v2 = ps.filter(p => p.units), v3 = ps.filter(p => p.stum), lvMax = p => Math.max(...p.team.map(m => m.lv));
   const weak = p => { const l = D.filter(d => (!p.cnt || p.cnt[d] > 0) && p.acc[d] < .6).map(d => TYPES[d].dom); return l.join('・'); };
   $('#sout').innerHTML = `<div class="card"><b>領域ごとの 正答率</b>（${ps.length}人${bad ? `・よめない 行 ${bad}` : ''}）　<span class="sub">60%未満は 赤、80%以上は 緑</span>
-    <div class="stbl"><table><tr><th>No.</th><th>ニックネーム</th>${D.map(d => `<th style="color:${TYPES[d].col}">${TYPES[d].dom}</th>`).join('')}<th>Lv</th><th>ボスまで<br>たおした 単元</th><th>気になる 領域</th></tr>
-      ${ps.map(p => `<tr><td>${p.no || ''}</td><td>${esc(p.nick)}</td>${D.map(d => cell(p, d)).join('')}<td>${lvMax(p)}</td><td>${p.units ? Object.values(p.units).filter(x => x >= 2).length + ' / ' + UNITS.length : '—'}</td><td class="wk">${weak(p)}</td></tr>`).join('')}
-      <tr class="avg"><td></td><td>クラス平均</td>${D.map(d => { const a = avg(d); return `<td>${a == null ? '—' : a + '%'}</td>`; }).join('')}<td></td><td></td><td></td></tr></table></div>
-    <p class="sub">正答率は ゲームの 中で 解いた 問題 ぜんぶ（やさしい・ボス・ちょうせん・タワー・たいせん）の 合計です。問題数が 少ない 子は ぶれやすいので、参考に して ください。</p></div>
-    ${v2.length ? `<div class="card"><b>単元ごとの すすみ</b>（新しい コードの ${v2.length}人）<span class="sub">　やさしい／ボス／ちょうせん を たおした 人数</span>
-    <div class="stbl"><table><tr><th>単元</th><th>学年</th><th>やさしい</th><th>ボス</th><th>ちょうせん</th></tr>
+    <div class="stbl"><table><tr><th>No.</th><th>ニックネーム</th>${D.map(d => `<th style="color:${TYPES[d].col}">${TYPES[d].dom}</th>`).join('')}<th>Lv</th><th>ボスまで<br>たおした 単元</th><th>気になる 領域</th><th>つまずき 単元</th></tr>
+      ${ps.map(p => `<tr><td>${p.no || ''}</td><td>${esc(p.nick)}</td>${D.map(d => cell(p, d)).join('')}<td>${lvMax(p)}</td><td>${p.units ? Object.values(p.units).filter(x => x >= 2).length + ' / ' + UNITS.length : '—'}</td><td class="wk">${weak(p)}</td><td class="wk">${p.stum ? UNITS.filter(u => p.stum[u.id]).map(u => u.name).join('・') : '—'}</td></tr>`).join('')}
+      <tr class="avg"><td></td><td>クラス平均</td>${D.map(d => { const a = avg(d); return `<td>${a == null ? '—' : a + '%'}</td>`; }).join('')}<td></td><td></td><td></td><td></td></tr></table></div>
+    <p class="sub">正答率は ゲームの 中で 解いた 問題 ぜんぶ（やせい・ボス・ちょうせんしゃ・くさむら・ジム・タワー・たいせん）の 合計です。問題数が 少ない 子は ぶれやすいので、参考に して ください。</p></div>
+    ${v2.length ? `<div class="card"><b>単元ごとの すすみ</b>（新しい コードの ${v2.length}人）<span class="sub">　やせい／ボス／ちょうせんしゃ を たおした 人数</span>
+    <div class="stbl"><table><tr><th>単元</th><th>学年</th><th>やせい</th><th>ボス</th><th>ちょうせんしゃ</th><th>つまずき</th><th>ヒント<br>多め</th></tr>
       ${UNITS.map(u => { const c = k => v2.filter(p => p.units[u.id] >= k).length, b = c(2), r = b / v2.length;
-        return `<tr><td style="text-align:left"><span style="color:${TYPES[u.id[0]].col}">●</span> ${u.name}</td><td>${u.grade}</td><td>${c(1)}</td><td class="${r < .3 ? 'lo' : r >= .7 ? 'hi' : ''}">${b}</td><td>${c(3)}</td></tr>`; }).join('')}</table></div>
-    <p class="sub">ボスを たおした 人が 3わり未満の 単元は 赤。まだ 手を つけていない だけの 場合も あります。</p></div>` : '<div class="card sub">単元ごとの すすみは、第6版 いこうの コードで 見られます。</div>'}`;
+        return `<tr><td style="text-align:left"><span style="color:${TYPES[u.id[0]].col}">●</span> ${u.name}</td><td>${u.grade}</td><td>${c(1)}</td><td class="${r < .3 ? 'lo' : r >= .7 ? 'hi' : ''}">${b}</td><td>${c(3)}</td><td class="${v3.filter(p => p.stum[u.id]).length ? 'lo' : ''}">${v3.length ? v3.filter(p => p.stum[u.id]).length : '—'}</td><td>${v3.length ? v3.filter(p => p.hintU[u.id]).length : '—'}</td></tr>`; }).join('')}</table></div>
+    <p class="sub">ボスを たおした 人が 3わり未満の 単元は 赤。まだ 手を つけていない だけの 場合も あります。<br>つまずき＝その 単元で 5問 いじょう といて 正答率が 6わり未満の 人数。ヒント多め＝ヒントを 3回 いじょう、問題の 3わり いじょうで 見た 人数（第19版 いこうの コード）。</p></div>` : '<div class="card sub">単元ごとの すすみは、第6版 いこうの コードで 見られます。</div>'}`;
 }

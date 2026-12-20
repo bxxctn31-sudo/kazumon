@@ -58,7 +58,7 @@ function home() {
     </div>
     ${goalCard(g)}
     <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>${art('map', 46)}</span>マップ</button>${eggCard()}</div>
-    ${finalCard()}
+    ${finalCard()}${postCard()}
     <div class="hsub">${ico(art('tower', 42), 'むげんタワー', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
   </div>`;
 }
@@ -88,7 +88,7 @@ function mapScreen(d) {
       ${i === nowI ? '<span class="unow">▶ いま ここ</span>' : ''}${all ? `<span class="unow gd">${art('crown', 16)} せいは！</span>` : ''}
       <span class="ubg">${monSvg(key, got ? S.mons[key].st : 0, { size: 104, sh: !got, wear: got && S.mons[key].wear })}</span>
       <span class="ubd"><small class="uno">${i + 1}</small><b>${u.name}</b><span class="umn">${got ? monName(key, 0) : '？？？'}</span>
-        <span class="pips">${pip(s.easy, 'easy', 'やさしい')}${pip(s.norm, 'boss', 'ボス')}${pip(s.chal, 'chal', 'ちょうせん')}</span></span></button>`; };
+        <span class="pips">${pip(s.easy, 'easy', 'やせい')}${pip(s.norm, 'boss', 'ボス')}${pip(s.chal, 'chal', 'ちょうせんしゃ')}</span></span></button>`; };
   const gOpen = gymOpen(mapDom), won = S.gym[mapDom], bossN = units.filter(u => us(u.id).norm).length;
   $('#app').innerHTML = `<div class="scr mapscr" style="background:${SCENE[mapDom].bg}">${head('ぼうけん マップ')}
     <div class="isls">${['A', 'B', 'C', 'D'].map(tab).join('')}</div>
@@ -117,21 +117,11 @@ function unitScreen(id) {
     </div>
     ${leadPick(id)}
     <button class="uprep${s.seen ? ' done' : ''}" onclick="kaisetsu('${id}')"><span>${art('scroll', 44)}</span><b>さくせんを たてる</b><small>${s.seen ? '✔ よんだ' : 'まずは ここから！ こつを おぼえよう'}</small></button>
-    ${stage('easy', 1, 'やさしい', 0, '🎯6 ❤9 💡', got ? 'けいけんちを ためよう' : '🎁 かつと つかまえる！', s.easy, true, '', '#3DBE4E')}
+    ${stage('easy', 1, 'やせい', 0, '🎯6 ❤9 💡', got ? 'けいけんちを ためよう' : '🎁 かつと つかまえる！', s.easy, true, '', '#3DBE4E')}
     ${stage('norm', 2, 'ボス', 1, '🎯8 ❤10 ⚠️', '💎 かけら ゲット', s.norm, s.easy > 0, 'STAGE 1を クリアしよう', '#F0643C')}
-    ${stage('chal', 3, 'ちょうせん', 2, '🎯7 ⏱5分 ミス0', '💪+5 👕きせかえ', s.chal, s.norm > 0, 'STAGE 2を クリアしよう', '#7A3FD0')}
+    ${stage('chal', 3, 'ちょうせんしゃ', 2, '🎯7 ⏱5分 ミス0', '💪+5 👕きせかえ', s.chal, s.norm > 0, 'STAGE 2を クリアしよう', '#7A3FD0')}
     <p class="sub" style="margin-top:12px">${QZNOTE.replace('分数は 3/4、帯分数は 1と3/4 の ように 入れる。', '分数は「分数」ボタンで 上に 分子・下に 分母。')}</p></div>`;
 }
-function kaisetsu(id) {
-  const u = U(id), s = us(id); if (!s.seen) { s.seen = 1; save(); }
-  window.scrollTo(0, 0);
-  $('#app').innerHTML = `<div class="scr paper">${head('かいせつ', `unitScreen('${id}')`)}
-    <div class="card kaisetsu"><h2 style="margin:0 0 6px">${u.name}　<span class="sub">${u.grade}</span></h2><b style="color:${TYPES[id[0]].col}">⭐ これだけは おぼえよう</b>${u.kore.map(k => `<p>${fr(k)}</p>`).join('')}</div>
-    <div class="card kaisetsu"><b style="color:${TYPES[id[0]].col}">📝 れいだい</b><p style="font-weight:800">${fr(u.rei[0])}</p><ol>${u.rei[1].map(x => `<li>${fr(x)}</li>`).join('')}</ol><p>答え　<b style="font-size:24px">${fr(u.rei[2])}</b></p></div>
-    <div class="card kaisetsu"><b style="color:#F0643C">⚠️ ひっかけに ちゅうい！</b><p>✖ ${fr(u.machi[0])}</p><p>○ ${fr(u.machi[1])}</p></div>
-    ${nextBtn(`unitBattle('${id}','easy')`, 'やせいの カズモンに いどむ！')}<button class="link" onclick="unitScreen('${id}')">すごろくに もどる</button></div>`;
-}
-
 // ---- ずかん ----
 function zukanScreen() {
   window.scrollTo(0, 0);
@@ -166,7 +156,7 @@ function zukanDetail(k) {
     <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${[0, 1, 2].map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
     <div class="card"><b>とくせい</b>　<small class="sub">せいかく：${persOf(k).name}</small>${tokuChip(k, true)}</div>
     <div class="card"><b>ひっさつわざ</b>　「${WAZA[k]}」 ${WTYPE[wazaOf(k)][0]} ${WTYPE[wazaOf(k)][1]}<div class="sub">3れんぞく 正解で 出る。「なかま」で かえられる。</div></div>
-    <div class="card"><b>すんでいる 単元</b>（★ やさしい・ボス・ちょうせん）${HOME[k].map(id => `<button class="zu" onclick="unitScreen('${id}')"><span>${U(id).name}<small>${U(id).grade}</small></span><b>${star(id)}</b></button>`).join('')}</div></div>`;
+    <div class="card"><b>すんでいる 単元</b>（★ やせい・ボス・ちょうせんしゃ）${HOME[k].map(id => `<button class="zu" onclick="unitScreen('${id}')"><span>${U(id).name}<small>${U(id).grade}</small></span><b>${star(id)}</b></button>`).join('')}</div></div>`;
 }
 
 // ---- なかま（チーム・しんか） ----
@@ -279,6 +269,12 @@ function gymCard(d) {
   return `<button class="gymc${gymOpen(d) ? '' : ' lock'}" style="--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${d}')">
     <span class="gb">${won ? '🏅' : gymOpen(d) ? '🏛️' : '🔒'}</span><span style="flex:1"><b>${t.dom}の ジム</b><small>${won ? `${t.name}バッジ ゲットずみ！ なんども いどめる` : gymOpen(d) ? `ジムリーダー ${GYM[d]}と 3体 つづけて しょうぶ！ かつと バッジ` : `この 領域の ボスを 2体 たおすと ひらく（いま ${n}体）`}</small></span></button>`;
 }
+function postCard() {   // でんどういりの あとの もくひょう
+  if (!S.hof) return '';
+  const z = SPECIES.reduce((a, k) => a + (S.mons[k] ? S.mons[k].st + 1 : 0), 0), sh = Object.keys(S.shiny || {}).length, sei = UNITS.filter(u => us(u.id).chal).length;
+  const bar = (t, n, N) => `<div class="pgrow"><span>${t}</span><b>${n} / ${N}</b><i><em style="width:${Math.min(100, n / N * 100)}%"></em></i></div>`;
+  return `<div class="card pgc"><b>${art('crown', 22)} でんどういりの あとの ぼうけん</b>${bar('ずかんの すがた', z, 36)}${bar('キラキラ', sh, SPECIES.length)}${bar('せいは した 単元', sei, UNITS.length)}</div>`;
+}
 function finalCard() {
   const b = badges().length;
   if (S.hof) return `<button class="finc done" onclick="finalBattle()">${art('crown', 34)} でんどういり！<small>さいごの しれんに また いどむ</small></button>`;
@@ -314,7 +310,7 @@ function nextGoal() {
   for (const d of ['A', 'B', 'C', 'D']) {
     const us_ = UNITS.filter(u => u.id[0] === d);
     const e = us_.find(u => !us(u.id).easy && us(u.id).seen) || null;
-    if (e) return { d, kind: 'easy', u: e, f: `unitBattle('${e.id}','easy')`, t: `${e.name}`, sub: 'やせいの カズモンを つかまえよう！', key: UNIT_MON[e.id], st: 0, tag: 'やさしい' };
+    if (e) return { d, kind: 'easy', u: e, f: `unitBattle('${e.id}','easy')`, t: `${e.name}`, sub: 'やせいの カズモンを つかまえよう！', key: UNIT_MON[e.id], st: 0, tag: 'やせい' };
     const b = us_.find(u => us(u.id).easy && !us(u.id).norm);
     if (b) return { d, kind: 'norm', u: b, f: `unitBattle('${b.id}','norm')`, t: `${b.name}`, sub: 'ボスが まっている！ かけらを ゲット', key: UNIT_MON[b.id], st: 1, tag: 'ボス' };
     if (gymOpen(d) && !S.gym[d]) return { d, kind: 'gym', f: `gymBattle('${d}')`, t: `${TYPES[d].dom.split('・')[0]}の ジム`, sub: `ジムリーダー ${GYM[d]}に かって バッジを！`, key: UNIT_MON[us_[0].id], st: 2, tag: 'ジム' };
@@ -322,6 +318,8 @@ function nextGoal() {
   if (badges().length >= 4 && !S.hof) return { d: 'D', kind: 'final', f: 'finalBattle()', t: 'さいごの しれん', sub: 'かてば でんどういり！', key: lead(), st: 2, tag: '👑' };
   const n = UNITS.find(u => !us(u.id).easy);
   if (n) { if (!us(n.id).seen) return { d: n.id[0], kind: 'new', u: n, f: `unitScreen('${n.id}')`, t: n.name, sub: 'あたらしい 単元を たんけん しよう！', key: UNIT_MON[n.id], st: 0, sh: !S.mons[UNIT_MON[n.id]], tag: 'NEW' }; }
+  const cu = UNITS.find(u => us(u.id).norm && !us(u.id).chal);
+  if (cu) return { d: cu.id[0], kind: 'chal', u: cu, f: `unitBattle('${cu.id}','chal')`, t: cu.name, sub: 'ちょうせんしゃに かって 単元を せいは！', key: UNIT_MON[cu.id], st: 2, tag: '👑' };
   return { d: 'B', kind: 'kusa', f: 'kusaBattle()', t: 'くさむら', sub: 'ふくしゅうで もっと 強く！', key: lead(), st: S.mons[lead()].st, tag: '🌿' };
 }
 function goalCard(g) {

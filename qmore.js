@@ -9,8 +9,9 @@ Object.assign(GEN, {
   A1_v2() { const a = RND(1, 9), b = RND(1, 9), c = RND(1, 9);
     return hq(`1を ${a}こ、0.1を ${b}こ、0.01を ${c}こ あわせた 数は？`, saN(saD(a + b / 10 + c / 100, 2)), '位ごとに ならべる → 一の位・1/10の位・1/100の位。'); },
   A2_v1() { const d = RND(1, 9); return hq(`0.${d} を 分数で 表しましょう（約分 しよう）。`, saFr(d, 10), `0.1 ＝ ${saF(1, 10)}。0.${d} は ${saF(d, 10)}。`); },
-  A2_v2() { const [n, d] = PK([[3, 8], [5, 8], [2, 5], [3, 4], [7, 10], [4, 5], [1, 4]]); let x; do { x = RND(1, 9) / 10; } while (Math.abs(x - n / d) < 1e-9);
-    return hc(`${saF(n, d)} と ${saN(x)}、大きいのは どっち？`, shuf([`${n}/${d}`, saN(x)]), n / d > x ? `${n}/${d}` : saN(x), `${saF(n, d)} を 小数に（${n} ÷ ${d} ＝ ${saN(n / d)}）して くらべる。`); },
+  A2_v2() { const [n, d] = PK([[3, 8], [5, 8], [2, 5], [3, 4], [7, 10], [4, 5], [1, 4]]); let x, y; do { x = RND(1, 9) / 10; y = RND(1, 9) / 10; } while (Math.abs(x - n / d) < 1e-9 || Math.abs(y - n / d) < 1e-9 || x === y);
+    const v = [[`${n}/${d}`, n / d], [saN(x), x], [saN(y), y]], big = v.reduce((a, b) => b[1] > a[1] ? b : a);
+    return hc(`${saF(n, d)}・${saN(x)}・${saN(y)} の うち、いちばん 大きいのは どれ？`, shuf(v.map(z => z[0])), big[0], `${saF(n, d)} を 小数に（${n} ÷ ${d} ＝ ${saN(n / d)}）して くらべる。`); },
   A3_v1() { const a = RND(2, 20), b = RND(11, a * 10 - 1) / 10; return hq(`${a} − ${saN(b)} ＝`, saN(saD(a - b, 2)), `${a} を ${a}.0 と 考えて 小数点を そろえる。`); },
   A3_v2() { const b = RND(110, 899) / 100, c = saD(b + RND(110, 999) / 100, 2); return hq(`□ ＋ ${saN(b)} ＝ ${saN(c)}　□に 入る 数は？`, saN(saD(c - b, 2)), `□ ＝ ${saN(c)} − ${saN(b)}。`); },
   A4_v1() { const d = PK([5, 7, 8, 9, 10, 12]); let a, b, p; do { a = RND(1, d - 1); b = RND(1, d - 1); p = Math.random() < 0.6; } while ((!p && a <= b) || (p && a + b === d));
