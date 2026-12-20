@@ -1,0 +1,64 @@
+// ===== カズモン：けしきと アイコンの 絵（SVG。絵文字の かわり）=====
+// 線は こい色の ふちどり・平らな ぬり・白い ハイライトで そろえる
+const OL = '#2A2340';   // ふちどりの 色
+const ICON = {
+  // ---- メニュー ----
+  party: `<circle cx="22" cy="30" r="13" fill="#FFB0C8" stroke="${OL}" stroke-width="3"/><circle cx="42" cy="30" r="13" fill="#9FD8FF" stroke="${OL}" stroke-width="3"/><path d="M12 22 l3-9 6 6M32 22 l3-9 6 6" fill="#9FD8FF" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="30" r="2" fill="${OL}"/><circle cx="26" cy="30" r="2" fill="${OL}"/><circle cx="38" cy="30" r="2" fill="${OL}"/><circle cx="46" cy="30" r="2" fill="${OL}"/><path d="M8 54 q14-12 28 0 M28 54 q14-12 28 0" fill="none" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`,
+  book: `<path d="M8 14 q12-4 24 2 v38 q-12-6-24-2z" fill="#FF8A5B" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M56 14 q-12-4-24 2 v38 q12-6 24-2z" fill="#FFB08A" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="30" r="6" fill="#fff" stroke="${OL}" stroke-width="2"/><path d="M38 26 h12 M38 33 h12 M38 40 h8" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`,
+  shirt: `<path d="M22 8 l-14 8 6 12 6-3 v30 h24 v-30 l6 3 6-12 -14-8 q-10 8-20 0z" fill="#7BD88F" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M28 30 l4 4 4-4 -4-4z" fill="#FFD84D" stroke="${OL}" stroke-width="2"/><path d="M24 12 q8 6 16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`,
+  gear: `<path d="M28 6 h8 l2 7 6 3 6-4 6 6 -4 6 3 6 7 2 v8 l-7 2 -3 6 4 6 -6 6 -6-4 -6 3 -2 7 h-8 l-2-7 -6-3 -6 4 -6-6 4-6 -3-6 -7-2 v-8 l7-2 3-6 -4-6 6-6 6 4 6-3z" fill="#B8C2E0" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="${OL}" stroke-width="3"/>`,
+  tower: `<path d="M20 58 l4-40 h16 l4 40z" fill="#9C8CFF" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M18 18 h28 l-3-8 h-22z" fill="#6B5BE0" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M32 10 v-6 l8 3 -8 3" fill="#FF5FA2" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><rect x="28" y="26" width="8" height="9" rx="4" fill="#FFE45C" stroke="${OL}" stroke-width="2"/><rect x="28" y="42" width="8" height="9" rx="4" fill="#FFE45C" stroke="${OL}" stroke-width="2"/>`,
+  swords: `<path d="M12 8 l30 30 -4 4 -30-30z" fill="#E4EAF8" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M52 8 l-30 30 4 4 30-30z" fill="#E4EAF8" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M36 40 l10 10 M28 40 l-10 10" stroke="#FF5FA2" stroke-width="8" stroke-linecap="round"/><path d="M36 40 l10 10 M28 40 l-10 10" stroke="${OL}" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="50" cy="54" r="5" fill="#FFD84D" stroke="${OL}" stroke-width="2.5"/><circle cx="14" cy="54" r="5" fill="#FFD84D" stroke="${OL}" stroke-width="2.5"/>`,
+  bag: `<path d="M22 20 q0-12 10-12 q10 0 10 12" fill="none" stroke="${OL}" stroke-width="4"/><path d="M10 24 q0-6 6-6 h32 q6 0 6 6 l-3 28 q-1 6-7 6 h-24 q-6 0-7-6z" fill="#FF9F43" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M10 32 h44" stroke="${OL}" stroke-width="3"/><rect x="27" y="28" width="10" height="9" rx="2" fill="#FFD84D" stroke="${OL}" stroke-width="2.5"/>`,
+  map: `<path d="M6 14 l16-6 20 6 16-6 v42 l-16 6 -20-6 -16 6z" fill="#FFF1C9" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M22 8 v42 M42 14 v42" stroke="${OL}" stroke-width="2" opacity=".4"/><path d="M12 40 q8-12 16-4 t16-10" fill="none" stroke="#F0643C" stroke-width="3" stroke-dasharray="4 4" stroke-linecap="round"/><path d="M46 20 l6 6 M52 20 l-6 6" stroke="#F0643C" stroke-width="4" stroke-linecap="round"/>`,
+  // ---- バトルの しるし ----
+  easy: `<circle cx="32" cy="32" r="24" fill="#fff" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="32" r="16" fill="#FF6B6B" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="32" r="8" fill="#fff" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="32" r="3" fill="${OL}"/>`,
+  boss: `<path d="M14 22 l-4-14 12 8 M50 22 l4-14 -12 8" fill="#FFD84D" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="36" r="20" fill="#9B5DE5" stroke="${OL}" stroke-width="3"/><path d="M20 30 l8 4 M44 30 l-8 4" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="37" r="3" fill="#FFE45C"/><circle cx="39" cy="37" r="3" fill="#FFE45C"/><path d="M24 46 l4-3 4 3 4-3 4 3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`,
+  chal: `<path d="M32 4 q14 14 12 26 q6-4 6-12 q8 10 8 20 q0 20-26 22 q-26-2-26-22 q0-12 10-20 q0 8 6 12 q-2-14 10-26z" fill="#FF7A2E" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M32 26 q10 10 8 20 q-2 8-8 8 q-8 0-9-8 q0-8 9-20z" fill="#FFE45C"/>`,
+  check: `<circle cx="32" cy="32" r="24" fill="#fff"/><path d="M18 33 l9 9 19-20" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+  // ---- ばしょ・もの ----
+  grass: `<ellipse cx="32" cy="54" rx="26" ry="6" fill="#1E7F44" opacity=".5"/><path d="M8 54 q2-24 8-34 q2 16 4 34 M18 54 q2-30 12-44 q-2 22 2 44 M30 54 q4-28 14-38 q-4 18-4 38 M40 54 q4-20 16-26 q-6 12-6 26" fill="#7BE08F" stroke="#14532C" stroke-width="3" stroke-linejoin="round"/><circle cx="48" cy="40" r="4" fill="#FFE45C" stroke="#14532C" stroke-width="2"/>`,
+  castle: `<path d="M8 58 v-30 h8 v-8 h6 v8 h4 v-14 h12 v14 h4 v-8 h6 v8 h8 v30z" fill="#E6E2F5" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M26 58 v-12 q6-8 12 0 v12" fill="#6B4A2B" stroke="${OL}" stroke-width="3"/><path d="M32 6 v-4 l10 4 -10 4" fill="#FF5FA2" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><rect x="13" y="34" width="5" height="7" rx="2" fill="#5A6BC0"/><rect x="46" y="34" width="5" height="7" rx="2" fill="#5A6BC0"/>`,
+  lock: `<path d="M20 28 v-8 q0-12 12-12 q12 0 12 12 v8" fill="none" stroke="${OL}" stroke-width="5"/><rect x="12" y="26" width="40" height="32" rx="7" fill="#FFC21A" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="40" r="4" fill="${OL}"/><path d="M32 42 v8" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`,
+  medal: `<path d="M20 4 h10 l6 22 h-10z M44 4 h-10 l-6 22 h10z" fill="#4D8DFF" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="40" r="18" fill="#FFC21A" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="40" r="11" fill="#FFE45C" stroke="#C98A00" stroke-width="2"/><path d="M32 33 l2.5 5 5.5 .8 -4 3.9 1 5.5 -5-2.6 -5 2.6 1-5.5 -4-3.9 5.5-.8z" fill="#fff"/>`,
+  crown: `<path d="M6 48 l4-30 12 14 10-22 10 22 12-14 4 30z" fill="#FFC21A" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><rect x="6" y="48" width="52" height="8" rx="3" fill="#FFB000" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="40" r="4" fill="#FF5FA2" stroke="${OL}" stroke-width="2"/><circle cx="18" cy="42" r="3" fill="#4DD0FF" stroke="${OL}" stroke-width="2"/><circle cx="46" cy="42" r="3" fill="#4DD0FF" stroke="${OL}" stroke-width="2"/>`,
+  scroll: `<rect x="14" y="10" width="36" height="44" rx="4" fill="#FFF1C9" stroke="${OL}" stroke-width="3"/><rect x="8" y="6" width="48" height="10" rx="5" fill="#D9A55B" stroke="${OL}" stroke-width="3"/><rect x="8" y="48" width="48" height="10" rx="5" fill="#D9A55B" stroke="${OL}" stroke-width="3"/><path d="M22 24 h20 M22 31 h20 M22 38 h14" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`,
+  egg: `<path d="M32 4 q20 0 22 32 q0 24-22 24 q-22 0-22-24 q2-32 22-32z" fill="#FFF8EC" stroke="${OL}" stroke-width="3"/><circle cx="24" cy="30" r="5" fill="#7FD3FF"/><circle cx="40" cy="22" r="4" fill="#FF9FC4"/><circle cx="42" cy="42" r="6" fill="#B79BF2"/><circle cx="24" cy="48" r="3.5" fill="#FFD84D"/><path d="M20 16 q4-6 8-7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+};
+const art = (k, size = 40, cls = '') => `<svg class="art ${cls}" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">${ICON[k] || ''}</svg>`;
+
+// ---- けしき（看板の 絵）----
+const LAND = {
+  A: `<defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7A4D"/><stop offset="1" stop-color="#FFD0A8"/></linearGradient></defs>
+    <rect width="360" height="130" fill="url(#la)"/><circle cx="300" cy="28" r="16" fill="#FFF2B0" opacity=".9"/>
+    <path d="M0 110 l40-34 30 20 40-40 40 54z" fill="#C2563A" opacity=".55"/><path d="M230 110 l40-30 30 18 60-40 v52z" fill="#C2563A" opacity=".55"/>
+    <circle cx="178" cy="22" r="12" fill="#fff" opacity=".55"/><circle cx="192" cy="14" r="9" fill="#fff" opacity=".45"/><circle cx="168" cy="10" r="7" fill="#fff" opacity=".4"/>
+    <path d="M110 130 l46-84 q10-8 20 0 l48 84z" fill="#7A3B2A" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M156 46 q10-8 20 0 l-4 10 -4-4 -4 14 -4-12 -4 6z" fill="#FF4D2E" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M150 58 q-4 20-14 34 M182 58 q6 18 16 30" fill="none" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 130 v-12 q30-10 60-2 q40-10 80 0 v14z M240 130 v-10 q40-12 120-2 v12z" fill="#5A2C20"/>
+    <ellipse cx="40" cy="118" rx="16" ry="9" fill="#8C5A4A" stroke="${OL}" stroke-width="2.5"/><ellipse cx="320" cy="120" rx="20" ry="10" fill="#8C5A4A" stroke="${OL}" stroke-width="2.5"/>`,
+  B: `<defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FE3FF"/><stop offset="1" stop-color="#D9F7DF"/></linearGradient></defs>
+    <rect width="360" height="130" fill="url(#lb)"/><circle cx="60" cy="26" r="14" fill="#FFF2B0"/>
+    <ellipse cx="90" cy="130" rx="140" ry="50" fill="#6CCB7E"/><ellipse cx="290" cy="134" rx="140" ry="52" fill="#58B86C"/>
+    ${[[30, 70], [70, 56], [290, 60], [330, 72], [250, 74]].map(([x, y]) => `<path d="M${x} ${y} l-18 40 h36z M${x} ${y + 16} l-22 40 h44z" fill="#2E8B4E" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><rect x="${x - 4}" y="${y + 56}" width="8" height="10" fill="#7A4E2D" stroke="${OL}" stroke-width="2"/>`).join('')}
+    <circle cx="120" cy="88" r="20" fill="#43B05C" stroke="${OL}" stroke-width="2.5"/><circle cx="228" cy="90" r="18" fill="#43B05C" stroke="${OL}" stroke-width="2.5"/>
+    <path d="M100 124 q0-10 10-10 q10 0 10 10z" fill="#FF5A5A" stroke="${OL}" stroke-width="2.5"/><circle cx="106" cy="118" r="2" fill="#fff"/><circle cx="113" cy="120" r="1.6" fill="#fff"/><rect x="107" y="124" width="6" height="6" fill="#FFF1C9" stroke="${OL}" stroke-width="2"/>`,
+  C: `<defs><linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CB2FF"/><stop offset="1" stop-color="#CDEBFF"/></linearGradient></defs>
+    <rect width="360" height="130" fill="url(#lc)"/><circle cx="300" cy="30" r="18" fill="#FFF2B0"/>
+    <ellipse cx="70" cy="30" rx="26" ry="10" fill="#fff" opacity=".85"/><ellipse cx="90" cy="24" rx="16" ry="9" fill="#fff" opacity=".85"/>
+    <path d="M0 78 q30-10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 v52 h-360z" fill="#2F86E0"/>
+    <path d="M270 74 l0-40 26 36z" fill="#fff" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M246 76 h56 l-8 12 h-40z" fill="#FF7A4D" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M270 34 v42" stroke="${OL}" stroke-width="2.5"/>
+    <path d="M0 98 q30-12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 v32 h-360z" fill="#1F6CC4"/>
+    <path d="M0 98 q30-12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>
+    <path d="M30 128 q10-20 22 0z" fill="#FFB7C8" stroke="${OL}" stroke-width="2.5"/><path d="M36 128 l5-14 M41 128 v-15 M46 128 l-4-14" stroke="${OL}" stroke-width="1.5"/>`,
+  D: `<defs><linearGradient id="ld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2A8C"/><stop offset="1" stop-color="#B79BF2"/></linearGradient></defs>
+    <rect width="360" height="130" fill="url(#ld)"/>
+    ${[[30, 20], [80, 40], [130, 14], [220, 30], [250, 12], [330, 46], [190, 50], [20, 60]].map(([x, y], i) => `<path d="M${x} ${y - 6} l2 4 4 2 -4 2 -2 4 -2-4 -4-2 4-2z" fill="#FFF2B0" opacity="${.6 + (i % 3) * .15}"/>`).join('')}
+    <circle cx="300" cy="32" r="18" fill="#FFE98A" stroke="${OL}" stroke-width="2.5"/><circle cx="310" cy="26" r="16" fill="#4A3699"/>
+    <path d="M0 130 v-24 q20-18 44-6 q16-20 40-6 q20-14 40 2 q20-10 34 4 v30z" fill="#fff" stroke="#D6C8FF" stroke-width="3"/>
+    <path d="M200 130 v-20 q24-16 46-4 q20-18 44-2 q22-12 40 4 q20-6 30 6 v16z" fill="#F2ECFF" stroke="#D6C8FF" stroke-width="3"/>
+    <path d="M150 70 l6 12 13 2 -10 9 3 13 -12-7 -12 7 3-13 -10-9 13-2z" fill="#FFD84D" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/>`,
+};
+const land = d => `<svg class="land" viewBox="0 0 360 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${LAND[d]}</svg>`;
+const LAND_ICON = { A: 'chal', B: 'grass', C: 'map', D: 'crown' };

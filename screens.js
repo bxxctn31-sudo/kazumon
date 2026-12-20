@@ -43,8 +43,8 @@ function home() {
   const ico = (e, t, f, x = '') => `<button class="hico${x}" onclick="${f}"><span>${e}</span><small>${t}</small></button>`;
   $('#app').innerHTML = `<div class="scr night homescr" style="background:${SCENE[g.d].bg}">
     <div class="hhud" onclick="bagScreen()"><span class="hgems">${['A', 'B', 'C', 'D'].map(t => gem(t, S.kakera[t])).join('')}</span>
-      <span class="hbdg">${['A', 'B', 'C', 'D'].map(d => `<i class="${b.includes(d) ? 'on' : ''}" style="--bc:${TYPES[d].col}">${b.includes(d) ? '🏅' : ''}</i>`).join('')}</span></div>
-    <div class="hicos">${ico('👥', 'なかま', 'partyScreen()', ev && ev.ok ? ' alert' : '')}${ico('📖', 'ずかん', 'zukanScreen()')}${ico('👕', 'きせかえ', 'kiseScreen()')}${ico('⚙️', 'せってい', 'settingScreen()')}</div>
+      <span class="hbdg">${['A', 'B', 'C', 'D'].map(d => `<i class="${b.includes(d) ? 'on' : ''}" style="--bc:${TYPES[d].col}">${b.includes(d) ? art('medal', 18) : ''}</i>`).join('')}</span></div>
+    <div class="hicos">${ico(art('party', 34), 'なかま', 'partyScreen()', ev && ev.ok ? ' alert' : '')}${ico(art('book', 34), 'ずかん', 'zukanScreen()')}${ico(art('shirt', 34), 'きせかえ', 'kiseScreen()')}${ico(art('gear', 34), 'せってい', 'settingScreen()')}</div>
     <div class="hstage" onclick="pet()">
       <div class="hbub">${line}</div>
       ${mDraw(k, 210, { cls: 'bob' })}<div class="hplat"></div>
@@ -57,9 +57,9 @@ function home() {
       <div class="hchips">${m.st >= 2 ? '<span>👑 さいごの すがた</span>' : ev && ev.ok ? '<span class="go" onclick="event.stopPropagation();partyScreen()">✨ しんか できる！</span>' : `<span>✨ しんか Lv${m.st === 0 ? EVO.lv2 : EVO.lv3}</span>`}<span>⬆️ 上限 Lv${cap}</span></div>
     </div>
     ${goalCard(g)}
-    <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>🗺️</span>マップ</button>${eggCard()}</div>
+    <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>${art('map', 46)}</span>マップ</button>${eggCard()}</div>
     ${finalCard()}
-    <div class="hsub">${ico('🗼', 'むげんタワー', 'towerTop()')}${ico('⚔️', 'たいせん', 'vsTop()', ' pk')}${ico('🎒', 'かばん', 'bagScreen()')}</div>
+    <div class="hsub">${ico(art('tower', 42), 'むげんタワー', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
   </div>`;
 }
 function pet() {
@@ -76,26 +76,26 @@ const SCENE = {
   C: { land: 'あおい 海', bg: 'linear-gradient(180deg,#3D9BFF 0%,#8EC6FF 38%,#E0F0FF 100%)', deco: ['🌊', '🐚', '⛵'] },
   D: { land: 'ほしの 空', bg: 'linear-gradient(180deg,#7B52D6 0%,#C9A8F5 38%,#F1E8FF 100%)', deco: ['☁️', '⭐', '🌙'] },
 };
-const sceneBanner = (d, sub) => { const sc = SCENE[d]; return `<div class="sban"><span class="sd1">${sc.deco[0]}</span><span class="sd2">${sc.deco[1]}</span><span class="sd3">${sc.deco[2]}</span><b>${sc.land}</b><small>${sub}</small></div>`; };
+const sceneBanner = (d, sub) => `<div class="sban">${land(d)}<div class="sbt"><b>${SCENE[d].land}</b><small>${sub}</small></div></div>`;
 function mapScreen(d) {
   if (d) mapDom = d; window.scrollTo(0, 0);
   const t = TYPES[mapDom], units = UNITS.filter(u => u.id[0] === mapDom), nowI = units.findIndex(u => !us(u.id).norm);
-  const tab = x => `<button class="isl${x === mapDom ? ' on' : ''}" style="--ic:${TYPES[x].col};--id:${TYPES[x].dark}" onclick="mapScreen('${x}')"><span class="ib">${SCENE[x].deco[0]}</span><small>${TYPES[x].dom.split('・')[0]}</small>${S.gym[x] ? '<i class="ibd">🏅</i>' : ''}</button>`;
+  const tab = x => `<button class="isl${x === mapDom ? ' on' : ''}" style="--ic:${TYPES[x].col};--id:${TYPES[x].dark}" onclick="mapScreen('${x}')"><span class="ib">${land(x)}</span><small>${TYPES[x].dom.split('・')[0]}</small>${S.gym[x] ? `<i class="ibd">${art('medal', 22)}</i>` : ''}</button>`;
   const card = (u, i) => {
     const s = us(u.id), key = UNIT_MON[u.id], got = !!S.mons[key], all = s.easy && s.norm && s.chal;
-    const pip = (on, e, n) => `<span class="pip${on ? ' on' : ''}">${on ? '✔' : e}<small>${n}</small></span>`;
+    const pip = (on, e, n) => `<span class="pip${on ? ' on' : ''}">${art(on ? 'check' : e, 24)}<small>${n}</small></span>`;
     return `<button class="ucard${all ? ' gold' : ''}${i === nowI ? ' now' : ''}" style="--uc:${t.col};--ud:${t.dark}" onclick="unitScreen('${u.id}')">
-      ${i === nowI ? '<span class="unow">▶ いま ここ</span>' : ''}${all ? '<span class="unow gd">👑 せいは！</span>' : ''}
+      ${i === nowI ? '<span class="unow">▶ いま ここ</span>' : ''}${all ? `<span class="unow gd">${art('crown', 16)} せいは！</span>` : ''}
       <span class="ubg">${monSvg(key, got ? S.mons[key].st : 0, { size: 104, sh: !got, wear: got && S.mons[key].wear })}</span>
       <span class="ubd"><small class="uno">${i + 1}</small><b>${u.name}</b><span class="umn">${got ? monName(key, 0) : '？？？'}</span>
-        <span class="pips">${pip(s.easy, '🎯', 'やさしい')}${pip(s.norm, '👹', 'ボス')}${pip(s.chal, '🔥', 'ちょうせん')}</span></span></button>`; };
+        <span class="pips">${pip(s.easy, 'easy', 'やさしい')}${pip(s.norm, 'boss', 'ボス')}${pip(s.chal, 'chal', 'ちょうせん')}</span></span></button>`; };
   const gOpen = gymOpen(mapDom), won = S.gym[mapDom], bossN = units.filter(u => us(u.id).norm).length;
   $('#app').innerHTML = `<div class="scr mapscr" style="background:${SCENE[mapDom].bg}">${head('ぼうけん マップ')}
     <div class="isls">${['A', 'B', 'C', 'D'].map(tab).join('')}</div>
     ${sceneBanner(mapDom, `${t.dom}の 単元　ボス ${bossN} / ${units.length}`)}
-    <button class="bigc kusa2" onclick="kusaBattle()"><span class="bge">🌿</span><span class="bgt"><b>くさむら</b><small>${kusaPool().length ? 'なにが 出るかは おたのしみ！' : 'やさしいに かつと 入れる'}</small></span><span class="bga">▶</span></button>
+    <button class="bigc kusa2" onclick="kusaBattle()"><span class="bge">${art('grass', 64)}</span><span class="bgt"><b>くさむら</b><small>${kusaPool().length ? 'なにが 出るかは おたのしみ！' : 'やさしいに かつと 入れる'}</small></span><span class="bga">▶</span></button>
     ${units.map(card).join('')}
-    <button class="bigc gym2${gOpen ? '' : ' lock'}${won ? ' won' : ''}" style="--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${mapDom}')"><span class="bge">${won ? '🏅' : gOpen ? '🏰' : '🔒'}</span><span class="bgt"><b>${t.dom.split('・')[0]}の ジム</b><small>${won ? 'バッジ ゲットずみ！' : gOpen ? 'ジムリーダー ' + GYM[mapDom] + 'が まっている！' : 'ボスを 2体 たおすと ひらく（いま ' + bossN + '体）'}</small></span><span class="bga">${gOpen ? '▶' : ''}</span></button>
+    <button class="bigc gym2${gOpen ? '' : ' lock'}${won ? ' won' : ''}" style="--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${mapDom}')"><span class="bge">${art(won ? 'medal' : gOpen ? 'castle' : 'lock', 64)}</span><span class="bgt"><b>${t.dom.split('・')[0]}の ジム</b><small>${won ? 'バッジ ゲットずみ！' : gOpen ? 'ジムリーダー ' + GYM[mapDom] + 'が まっている！' : 'ボスを 2体 たおすと ひらく（いま ' + bossN + '体）'}</small></span><span class="bga">${gOpen ? '▶' : ''}</span></button>
   </div>`;
   const nw = $('.ucard.now'); if (nw && nowI > 1) setTimeout(() => nw.scrollIntoView({ block: 'center' }), 50);
 }
@@ -109,13 +109,13 @@ function unitScreen(id) {
       <span class="sno">STAGE<b>${no}</b></span>
       <span class="sen">${monSvg(key, est, { size: 64, sh: !open || (!got && kind === 'easy') })}</span>
       <span class="sbody"><b>${name}</b><span class="sic">${icons}</span><span class="spz">${prize}</span></span>
-      <span class="sgo">${open ? (cnt ? `<i class="scl">CLEAR</i>${'★'.repeat(no)}` : '▶') : '🔒'}</span></button>`;
+      <span class="sgo">${open ? (cnt ? `<i class="scl">CLEAR</i>${'★'.repeat(no)}` : '▶') : art('lock', 34)}</span></button>`;
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(`<span style="font-size:${u.name.length > 9 ? 21 : 28}px;line-height:1.2">${u.name}</span>`, `mapScreen('${id[0]}')`)}
     <div class="uhero" style="--hc:${t.col};--hd:${t.dark}">
       <div class="uhm">${monSvg(key, mst, { size: 150, sh: !got, cls: got ? 'bob' : '', wear: got && S.mons[key].wear })}<i class="uhp"></i></div>
       <div class="uhi">${typeTag(id[0])}<b>${got ? MON[key].name[mst] : '？？？'}</b><small>${got ? 'つかまえた！' : 'この 単元に かくれている…'}</small><small>${u.grade}の ないよう</small></div>
     </div>
-    <button class="uprep${s.seen ? ' done' : ''}" onclick="kaisetsu('${id}')"><span>📜</span><b>さくせんを たてる</b><small>${s.seen ? '✔ よんだ' : 'まずは ここから！ こつを おぼえよう'}</small></button>
+    <button class="uprep${s.seen ? ' done' : ''}" onclick="kaisetsu('${id}')"><span>${art('scroll', 44)}</span><b>さくせんを たてる</b><small>${s.seen ? '✔ よんだ' : 'まずは ここから！ こつを おぼえよう'}</small></button>
     ${stage('easy', 1, 'やさしい', 0, '🎯6 ❤9 💡', got ? 'けいけんちを ためよう' : '🎁 かつと つかまえる！', s.easy, true, '', '#3DBE4E')}
     ${stage('norm', 2, 'ボス', 1, '🎯8 ❤10 ⚠️', '💎 かけら ゲット', s.norm, s.easy > 0, 'STAGE 1を クリアしよう', '#F0643C')}
     ${stage('chal', 3, 'ちょうせん', 2, '🎯10 ⏱7分 ミス0', '💪+5 👕きせかえ', s.chal, s.norm > 0, 'STAGE 2を クリアしよう', '#7A3FD0')}
@@ -277,17 +277,17 @@ function gymCard(d) {
 }
 function finalCard() {
   const b = badges().length;
-  if (S.hof) return `<button class="finc done" onclick="finalBattle()">👑 でんどういり！<small>さいごの しれんに また いどむ</small></button>`;
-  return `<button class="finc${b < 4 ? ' lock' : ''}" onclick="finalBattle()">${b < 4 ? '🔒' : '👑'} さいごの しれん<small>${b < 4 ? `バッジ 4つで ひらく（いま ${b}つ）` : '4体 つづけて ぜんぶの 領域の 問題！ かてば でんどういり'}</small></button>`;
+  if (S.hof) return `<button class="finc done" onclick="finalBattle()">${art('crown', 34)} でんどういり！<small>さいごの しれんに また いどむ</small></button>`;
+  return `<button class="finc${b < 4 ? ' lock' : ''}" onclick="finalBattle()">${art(b < 4 ? 'lock' : 'crown', 34)} さいごの しれん<small>${b < 4 ? `バッジ 4つで ひらく（いま ${b}つ）` : '4体 つづけて ぜんぶの 領域の 問題！ かてば でんどういり'}</small></button>`;
 }
 // ---- たまご（1日 1こ。正解 10回で うまれる）----
 const EGG_N = 10;
 function eggDaily() { if (!S.egg || (S.egg.done && S.egg.day !== today())) { S.egg = { day: today(), n: 0 }; save(); } }
 function eggCard() {
   const e = S.egg; if (!e) return '';
-  if (e.done) return `<div class="eggc done"><span class="egg sm">🥚</span><span><b>きょうの たまごは かえった！</b><small>あしたも 1こ もらえるよ</small></span></div>`;
+  if (e.done) return `<div class="eggc done"><span class="egg sm">${art('egg', 36)}</span><span><b>きょうの たまごは かえった！</b><small>あしたも 1こ もらえるよ</small></span></div>`;
   const ok = e.n >= EGG_N;
-  return `<button class="eggc${ok ? ' ready' : ''}" onclick="${ok ? 'eggHatch()' : "toast('どこかで 正解すると たまごが そだつよ！')"}"><span class="egg${ok ? ' shake' : ''}">🥚</span><span style="flex:1"><b>${ok ? 'たまごが うごいている！ タッチ！' : 'きょうの たまご'}</b>
+  return `<button class="eggc${ok ? ' ready' : ''}" onclick="${ok ? 'eggHatch()' : "toast('どこかで 正解すると たまごが そだつよ！')"}"><span class="egg${ok ? ' shake' : ''}">${art('egg', 48)}</span><span style="flex:1"><b>${ok ? 'たまごが うごいている！ タッチ！' : 'きょうの たまご'}</b>
     <span class="egbar"><i style="width:${Math.min(1, e.n / EGG_N) * 100}%"></i></span><small>正解 ${Math.min(e.n, EGG_N)} / ${EGG_N}　${ok ? '' : 'どこで 正解しても そだつ'}</small></span></button>`;
 }
 function eggHatch() {
@@ -297,7 +297,7 @@ function eggHatch() {
   e.done = 1; if (shiny) S.shiny[key] = 1; else S.kakera[kd]++;
   giveExp(key, 30); addNk(S.mons[key]); save(); window.scrollTo(0, 0); sfx('sp');
   $('#app').innerHTML = `<div class="scr night" style="text-align:center"><div style="height:30px"></div>
-    <div class="hatch"><span class="egg big shake">🥚</span></div>
+    <div class="hatch"><span class="egg big shake">${art('egg', 170)}</span></div>
     <div class="hatched" style="display:none"><div class="flash" style="display:inline-block">${monSvg(key, S.mons[key].st, { size: 240, cls: 'bob', wear: shiny ? { c: 'shiny' } : S.mons[key].wear })}</div>
       <p style="font-size:26px;font-weight:900;margin:6px 0">${shiny ? `<span style="color:#FFD84D">✨キラキラの ${monName(key, S.mons[key].st)}</span>が うまれた！` : `${monName(key, S.mons[key].st)}の あかちゃんが うまれた！`}</p>
       <div class="dark" style="text-align:left">${shiny ? `めずらしい「キラキラ」の すがた。<b>きせかえ</b>で ${monName(key, S.mons[key].st)}に きせられるように なった！` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
