@@ -62,31 +62,51 @@ function pet() {
 let mapDom = 'A';
 function mapScreen(d) {
   if (d) mapDom = d; window.scrollTo(0, 0);
-  const t = TYPES[mapDom];
-  $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('ぼうけん マップ')}
-    <div class="row" style="margin-bottom:12px">${['A', 'B', 'C', 'D'].map(x => `<button class="btn" style="background:${x === mapDom ? TYPES[x].col : '#fff'};color:${x === mapDom ? '#fff' : TYPES[x].dark};box-shadow:0 5px 0 ${TYPES[x].dark};font-size:17px;padding:8px 12px" onclick="mapScreen('${x}')">${TYPES[x].dom}</button>`).join('')}</div>
-    ${kusaCard()}${gymCard(mapDom)}
-    ${UNITS.filter(u => u.id[0] === mapDom).map(u => {
-      const s = us(u.id), key = UNIT_MON[u.id], got = !!S.mons[key], pos = sgPos(u.id);
-      return `<button class="card" style="width:100%;text-align:left;border:none;display:flex;gap:12px;align-items:center" onclick="unitScreen('${u.id}')">
-        ${monSvg(key, 0, { size: 70, sh: !got })}<div style="flex:1"><b style="font-size:20px">${u.name}</b><div class="sub" style="font-size:13px">${u.grade}　ここに いる カズモン：${got ? monName(key, 0) : '？？？'}</div>
-        <div style="height:12px;border-radius:8px;background:#E6EAF3;margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${pos / 6 * 100}%;background:${t.col}"></i></div></div>
-        <div style="text-align:center;font-size:12px;font-weight:800;min-width:64px">${s.easy ? '★' : '☆'}${s.norm ? '★' : '☆'}${s.chal ? '★' : '☆'}<br>${pos}/6</div></button>`; }).join('')}</div>`;
+  const t = TYPES[mapDom], units = UNITS.filter(u => u.id[0] === mapDom);
+  const nowI = Math.max(0, units.findIndex(u => !us(u.id).norm)), XS = [28, 72, 50, 24, 70, 42, 76, 30], GAP = 178, TOP = 190;
+  const pts = units.map((u, i) => [XS[i % XS.length], TOP + i * GAP]), H = TOP + units.length * GAP + 150;
+  const path = [[50, 40], ...pts, [50, H - 80]].map(([x, y]) => `${x},${y}`).join(' ');
+  const tab = x => { const n = UNITS.filter(u => u.id[0] === x), c = n.filter(u => us(u.id).norm).length;
+    return `<button class="isl${x === mapDom ? ' on' : ''}" style="--ic:${TYPES[x].col};--id:${TYPES[x].dark}" onclick="mapScreen('${x}')"><span class="ib">${S.gym[x] ? '🏅' : TYPES[x].name}</span><small>${c}/${n.length}</small></button>`; };
+  const node = (u, i) => {
+    const s = us(u.id), key = UNIT_MON[u.id], got = !!S.mons[key], st = (s.easy ? 1 : 0) + (s.norm ? 1 : 0) + (s.chal ? 1 : 0), [x, y] = pts[i];
+    return `<button class="mnode${st === 3 ? ' gold' : ''}${i === nowI && !S.gym[mapDom] ? ' now' : ''}" style="left:${x}%;top:${y}px;--nc:${t.col};--nd:${t.dark}" onclick="unitScreen('${u.id}')">
+      <span class="mc">${monSvg(key, got ? S.mons[key].st : 0, { size: 74, sh: !got })}</span>${i === nowI && !S.gym[mapDom] ? `<span class="mme">${mDraw(lead(), 54, { cls: 'bob' })}</span>` : ''}
+      <span class="mst">${[0, 1, 2].map(n => n < st ? '★' : '☆').join('')}</span><span class="mnm">${u.short.replace('/', '<br>')}</span></button>`; };
+  const gOpen = gymOpen(mapDom);
+  $('#app').innerHTML = `<div class="scr mapscr" style="background:${t.bg}">${head('ぼうけん マップ')}
+    <div class="isls">${['A', 'B', 'C', 'D'].map(tab).join('')}</div>
+    <div class="mtitle" style="color:${t.dark}">${t.dom}の くに</div>
+    <div class="world" style="height:${H}px">
+      <svg class="mpath" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".85"/><polyline points="${path}" fill="none" stroke="${t.dark}" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".45"/></svg>
+      <button class="mkusa" onclick="kusaBattle()" style="top:0"><span class="kgr">🌿🌿🌿</span><b>くさむら</b><small>${kusaPool().length ? 'ランダムに 出る！' : 'やさしいに かつと 入れる'}</small></button>
+      ${units.map(node).join('')}
+      <button class="mgym${gOpen ? '' : ' lock'}${S.gym[mapDom] ? ' won' : ''}" style="top:${H - 140}px;--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${mapDom}')">
+        <span class="gcas">${S.gym[mapDom] ? '🏅' : gOpen ? '🏰' : '🔒'}</span><b>${t.dom}の ジム</b><small>${S.gym[mapDom] ? 'バッジ ゲットずみ' : gOpen ? 'ジムリーダー ' + GYM[mapDom] + 'が まっている！' : 'ボスを 2体 たおすと ひらく（いま ' + units.filter(u => us(u.id).norm).length + '体）'}</small></button>
+    </div></div>`;
+  const nw = $('.mnode.now'); if (nw && nowI > 1) setTimeout(() => nw.scrollIntoView({ block: 'center' }), 50);
 }
 // すごろくの いち：0 スタート 1 かいせつ 2 やさしい 3 ゲット 4 ボス 5 ちょうせん 6 ゴール
 function sgPos(id) { const s = us(id); return s.chal ? 6 : s.norm ? 5 : s.easy ? 4 : s.seen ? 2 : 0; }
 function unitScreen(id) {
   window.scrollTo(0, 0); BT = null;
-  const u = U(id), s = us(id), key = UNIT_MON[id], got = !!S.mons[key], pos = sgPos(id), t = TYPES[id[0]];
-  const sqs = [['スタート', '', null, ''], ['かいせつ', 'たたかう まえに こつを おぼえよう', `kaisetsu('${id}')`, ''], ['やさしい', '🎯6 ❤9　やせいの カズモンを つかまえろ！ 💡ヒントあり', `unitBattle('${id}','easy')`, s.easy ? `クリア ${s.easy}回` : ''],
-    ['ゲット！', got ? `${monName(key, 0)} を ゲットずみ` : 'やさしいを クリアすると…？', null, ''], ['ボス', '🎯8 ❤10　ボスを たおして かけら・バッジを ゲット！ ⚠️ひっかけわざを 見やぶれ！ ひっさつわざは 1回だけ', `unitBattle('${id}','norm')`, s.norm ? `クリア ${s.norm}回${s.normDay === today() ? '（きょうの かけらは もらった）' : ''}` : ''],
-    ['ちょうせん', '🎯10 ❤10　7分。1回でも まちがえると あいての ひっさつわざで まけ！ かつと こうげき+5と きせかえ', `unitBattle('${id}','chal')`, s.chal ? `クリア ${s.chal}回` : ''], ['ゴール', 'この 単元を せいは！', null, '']];
-  const open = i => i === 1 || i === 2 || (i === 4 && s.easy > 0) || (i === 5 && s.norm > 0);
-  $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(u.name, `mapScreen('${id[0]}')`)}
-    <div class="card" style="display:flex;gap:12px;align-items:center">${monSvg(key, got ? Math.max(0, S.mons[key].st) : 0, { size: 90, sh: !got, wear: got && S.mons[key].wear })}<div>${typeTag(id[0])} <b>${t.dom}</b><div class="sub">${u.grade}の ないよう。すむ カズモン：<b>${got ? MON[key].name.join(' → ') : '？？？'}</b></div></div></div>
-    <div class="sg">${sqs.map(([n, d, f, done], i) => `<button class="sq${i < pos ? ' done' : ''}${f && !open(i) ? ' lock' : ''}" ${f && open(i) ? `onclick="${f}"` : f ? `onclick="toast('${i === 4 ? 'さきに やさしいを クリアしよう' : 'さきに ボスに かとう'}')"` : ''}>
-      <span class="no" style="background:${i < pos ? t.col : i === pos ? '#FFB800' : '#B8C0D2'}">${i}</span><span>${n}<small>${d}${done ? '　✔ ' + done : ''}</small></span>${i === pos ? `<span class="me">${mDraw(lead(), 56)}</span>` : ''}</button>`).join('')}</div>
-    <p class="sub">${QZNOTE.replace('分数は 3/4、帯分数は 1と3/4 の ように 入れる。', '分数は「分数」ボタンで 上に 分子・下に 分母。')}</p></div>`;
+  const u = U(id), s = us(id), key = UNIT_MON[id], got = !!S.mons[key], t = TYPES[id[0]], mst = got ? S.mons[key].st : 0;
+  const stage = (kind, no, name, est, icons, prize, cnt, open, lockMsg, col) => `
+    <button class="stg${open ? '' : ' lock'}${cnt ? ' clr' : ''}" style="--sc:${col}" onclick="${open ? `unitBattle('${id}','${kind}')` : `toast('${lockMsg}')`}">
+      <span class="sno">STAGE<b>${no}</b></span>
+      <span class="sen">${monSvg(key, est, { size: 64, sh: !open || (!got && kind === 'easy') })}</span>
+      <span class="sbody"><b>${name}</b><span class="sic">${icons}</span><span class="spz">${prize}</span></span>
+      <span class="sgo">${open ? (cnt ? `<i class="scl">CLEAR</i>${'★'.repeat(no)}` : '▶') : '🔒'}</span></button>`;
+  $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(`<span style="font-size:${u.name.length > 9 ? 21 : 28}px;line-height:1.2">${u.name}</span>`, `mapScreen('${id[0]}')`)}
+    <div class="uhero" style="--hc:${t.col};--hd:${t.dark}">
+      <div class="uhm">${monSvg(key, mst, { size: 150, sh: !got, cls: got ? 'bob' : '', wear: got && S.mons[key].wear })}<i class="uhp"></i></div>
+      <div class="uhi">${typeTag(id[0])}<b>${got ? MON[key].name[mst] : '？？？'}</b><small>${got ? 'つかまえた！' : 'この 単元に かくれている…'}</small><small>${u.grade}の ないよう</small></div>
+    </div>
+    <button class="uprep${s.seen ? ' done' : ''}" onclick="kaisetsu('${id}')"><span>📜</span><b>さくせんを たてる</b><small>${s.seen ? '✔ よんだ' : 'まずは ここから！ こつを おぼえよう'}</small></button>
+    ${stage('easy', 1, 'やさしい', 0, '🎯6 ❤9 💡', got ? 'けいけんちを ためよう' : '🎁 かつと つかまえる！', s.easy, true, '', '#3DBE4E')}
+    ${stage('norm', 2, 'ボス', 1, '🎯8 ❤10 ⚠️', '💎 かけら ゲット', s.norm, s.easy > 0, 'STAGE 1を クリアしよう', '#F0643C')}
+    ${stage('chal', 3, 'ちょうせん', 2, '🎯10 ⏱7分 ミス0', '💪+5 👕きせかえ', s.chal, s.norm > 0, 'STAGE 2を クリアしよう', '#7A3FD0')}
+    <p class="sub" style="margin-top:12px">${QZNOTE.replace('分数は 3/4、帯分数は 1と3/4 の ように 入れる。', '分数は「分数」ボタンで 上に 分子・下に 分母。')}</p></div>`;
 }
 function kaisetsu(id) {
   const u = U(id), s = us(id); if (!s.seen) { s.seen = 1; save(); }
