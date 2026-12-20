@@ -295,3 +295,66 @@ textarea.tx{font-size:15px;height:160px}
 .mnode.now::before{content:'いま ここ';position:absolute;top:-24px;left:-6px;background:#FFD84D;color:#1E2A4A;font-size:12px;font-weight:900;border-radius:10px;padding:2px 7px;z-index:2}
 .top .t{word-break:keep-all}
 .top .back{flex:none;white-space:nowrap}
+
+/* ---- ホーム（第12版）---- */
+.homescr{padding-top:10px}
+.hhud{display:flex;justify-content:space-between;align-items:center;background:rgba(10,16,60,.7);border:2px solid #3C55B8;border-radius:30px;padding:6px 12px;color:#fff;font-weight:800;cursor:pointer}
+.hgems{display:flex;gap:8px;font-size:15px}.hbdg{display:flex;gap:4px}
+.hbdg i{width:24px;height:24px;border-radius:50%;background:#2E3B78;border:2px solid #4A5AA8;display:flex;align-items:center;justify-content:center;font-size:13px;font-style:normal}
+.hbdg i.on{background:var(--bc);border-color:#FFD84D}
+.hicos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}
+.hico{border:3px solid #3C55B8;background:#1A2560;color:#fff;border-radius:18px;padding:6px 0 5px;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #0C1240;position:relative}
+.hico span{display:block;font-size:26px;line-height:1.1}.hico small{display:block;font-size:12px;font-weight:800;white-space:nowrap}
+.hico.alert::after{content:'!';position:absolute;top:-8px;right:-4px;width:22px;height:22px;border-radius:50%;background:#FF5FA2;color:#fff;font-weight:900;font-size:15px;line-height:22px}
+.hico.pk{border-color:#FF5FA2}
+.hstage{position:relative;text-align:center;padding-top:62px;margin-bottom:-6px;cursor:pointer}
+.hbub{position:absolute;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#1E2A4A;font-weight:900;font-size:17px;border-radius:18px;padding:8px 16px;box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:2}
+.hbub::after{content:'';position:absolute;bottom:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.hstage .mon{margin:0 auto;position:relative;z-index:1}
+.hplat{width:250px;height:40px;margin:-28px auto 0;border-radius:50%;background:radial-gradient(ellipse,rgba(54,224,255,.45),rgba(54,224,255,0) 70%);border:4px solid #36E0FF;box-shadow:0 0 24px #36E0FF}
+.hpet{display:inline-block;margin-top:6px;font-size:13px;color:#9FB2F0;font-weight:800}
+.hplate{background:#1A2560;border:3px solid #3C55B8;border-radius:22px;padding:10px 14px;color:#fff;margin:10px 0 0}
+.hrow{display:flex;align-items:baseline;gap:8px}.hnm{font-size:26px}.hrow small{color:#9FB2F0;font-size:14px}
+.hlv{margin-left:auto;color:#FFD84D;font-weight:900;font-size:15px}.hlv b{font-size:28px;margin-left:2px}
+.hhrt{display:flex;gap:2px;margin:4px 0 6px}.hhrt svg{width:18px;height:16px}
+.hchips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.hchips span{background:#2E3B78;border-radius:12px;padding:3px 10px;font-size:13px;font-weight:800}
+.hchips .go{background:#FF5FA2;cursor:pointer;animation:npulse 1.4s infinite}
+.hgo{width:100%;height:92px;font-size:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.hgo span{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:44px}.hgo small{font-size:14px}
+.hsub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.hsub .hico{padding:10px 0 8px}.hsub .hico span{font-size:32px}.hsub .hico small{font-size:13px}
+
+/* ---- マップ：大きな カード（第12版）---- */
+.isl{position:relative}.isl .ib{font-size:24px}.isl small{font-size:11px;white-space:nowrap}
+.isl .ibd{position:absolute;top:-8px;right:-4px;font-style:normal;font-size:18px}
+.sban{position:relative;overflow:hidden;border-radius:24px;margin:12px 0;padding:22px 16px 16px;text-align:center;color:#fff;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.6);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.sban b{display:block;font-size:30px;letter-spacing:3px}.sban small{font-size:14px;font-weight:800}
+.sban span{position:absolute;opacity:.55;text-shadow:none}.sban .sd1{font-size:64px;left:-6px;bottom:-14px}.sban .sd2{font-size:34px;right:12px;top:4px}.sban .sd3{font-size:40px;right:-4px;bottom:-10px}
+.ucard{position:relative;width:100%;margin:0 0 16px;border:none;border-radius:26px;background:#fff;padding:12px;display:flex;align-items:center;gap:12px;text-align:left;font-family:inherit;cursor:pointer;color:#1E2A4A;box-shadow:0 7px 0 var(--ud)}
+.ucard .ubg{flex:none;width:112px;height:112px;border-radius:22px;background:radial-gradient(circle at 50% 60%,#fff 0%,color-mix(in srgb,var(--uc) 25%,#fff) 100%);display:flex;align-items:center;justify-content:center}
+.ucard .ubd{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ucard .uno{align-self:flex-start;background:var(--uc);color:#fff;border-radius:10px;padding:0 8px;font-weight:900;font-size:13px}
+.ucard b{font-size:21px;line-height:1.25}.ucard .umn{font-size:13px;color:#55607E;font-weight:800}
+.pips{display:flex;gap:5px;margin-top:4px}.pip{flex:1;border-radius:12px;background:#EEF1F7;text-align:center;font-size:17px;padding:3px 0 2px;color:#8A93AB}
+.pip small{display:block;font-size:9px;font-weight:800}.pip.on{background:var(--uc);color:#fff}
+.ucard.now{outline:5px solid #FFD84D;animation:cglow 1.6s ease-in-out infinite}
+@keyframes cglow{0%,100%{box-shadow:0 7px 0 var(--ud),0 0 0 rgba(255,216,77,0)}50%{box-shadow:0 7px 0 var(--ud),0 0 22px rgba(255,216,77,.9)}}
+.ucard.gold{background:linear-gradient(135deg,#FFF6CC,#fff)}
+.unow{position:absolute;top:-12px;right:14px;background:#FFD84D;color:#1E2A4A;font-weight:900;font-size:13px;border-radius:12px;padding:3px 10px;box-shadow:0 3px 0 #C98A00}
+.unow.gd{background:#FFC21A}
+.bigc{width:100%;margin:0 0 16px;border:none;border-radius:26px;padding:14px;display:flex;align-items:center;gap:12px;font-family:inherit;cursor:pointer;color:#fff;text-align:left}
+.bigc .bge{font-size:54px;flex:none;width:80px;text-align:center}.bigc .bgt{flex:1}.bigc b{display:block;font-size:24px}.bigc small{font-size:13px}.bigc .bga{font-size:30px}
+.kusa2{background:linear-gradient(135deg,#2FAE5A,#1E7F44);box-shadow:0 7px 0 #145C31}.kusa2 .bge{animation:sway 1.6s ease-in-out infinite}
+.gym2{background:linear-gradient(135deg,var(--gc),var(--gd));box-shadow:0 7px 0 rgba(0,0,0,.3)}.gym2.lock{filter:grayscale(.85);opacity:.85}.gym2.won{box-shadow:0 7px 0 rgba(0,0,0,.3),0 0 20px rgba(255,216,77,.8)}
+/* ---- ホーム：つぎの もくひょう ---- */
+.homescr .hstage{padding-top:58px}.homescr .hstage .mon{width:170px!important;height:170px!important}.homescr .hplat{width:210px}
+.goal{position:relative;width:100%;margin-top:14px;border:4px solid #FFD84D;border-radius:26px;background:linear-gradient(135deg,var(--gc),var(--gd));color:#fff;padding:22px 12px 12px;display:flex;align-items:center;gap:10px;font-family:inherit;cursor:pointer;text-align:left;box-shadow:0 7px 0 rgba(0,0,0,.3),0 0 22px rgba(255,216,77,.55)}
+.goal .gl{position:absolute;top:-14px;left:14px;background:#FFD84D;color:#1E2A4A;font-weight:900;font-size:14px;border-radius:12px;padding:3px 12px}
+.goal .gtag{position:absolute;top:8px;right:12px;background:rgba(0,0,0,.25);border-radius:10px;padding:1px 9px;font-size:13px;font-weight:900}
+.goal .gm{flex:none;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}
+.goal .gt{flex:1}.goal b{display:block;font-size:24px;line-height:1.2}.goal small{font-size:13px}.goal .gp{font-size:34px;animation:npulse 1.4s infinite;border-radius:50%}
+.hpair{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px;align-items:stretch}
+.hpair .eggc{margin:0}.hgo2{height:auto;min-height:80px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}.hgo2 span{font-size:32px}
+.hpair .eggc{padding:8px 10px;gap:8px}.hpair .eggc b{font-size:15px}.hpair .egg{font-size:34px}
+.hgems{gap:6px;font-size:13px}
+.homescr .hpet{background:rgba(10,16,60,.6);color:#fff;border-radius:12px;padding:2px 10px}

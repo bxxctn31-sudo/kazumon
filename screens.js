@@ -38,20 +38,29 @@ function home() {
   window.scrollTo(0, 0); BT = null;
   const k = lead(), m = S.mons[k], ev = evoCheck(k), cap = lvCap(); eggDaily();
   const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう' : ['きょうは どこへ いく？', 'もんだい、いっしょに とこう！', 'ボスに いどもう！'][new Date().getDate() % 3];
-  $('#app').innerHTML = `<div class="scr night">
-    <div class="row" style="justify-content:space-between"><div class="row"><button class="btn nv" onclick="partyScreen()">なかま</button><button class="btn nv" onclick="zukanScreen()">ずかん</button><button class="btn nv" onclick="kiseScreen()">きせかえ</button></div><button class="btn nv" onclick="settingScreen()">せってい</button></div>
-    <div style="text-align:center;margin-top:16px"><div style="display:inline-block;background:#101845;border:4px solid #36E0FF;border-radius:20px;padding:10px 18px;font-size:20px;font-weight:800;box-shadow:0 0 16px #36E0FF">${line}</div></div>
-    <div style="text-align:center;position:relative" onclick="pet()">${mDraw(k, 250, { cls: 'bob' })}<div style="width:300px;height:40px;margin:-24px auto 0;border-radius:50%;border:5px solid #36E0FF;box-shadow:0 0 24px #36E0FF;opacity:.8"></div></div>
-    <div class="dark"><div class="row" style="justify-content:space-between"><span style="font-size:30px;font-weight:900">${esc(leadName())} <small style="font-size:15px;color:#9FB2F0">${monName(k, m.st)}</small></span><span style="font-size:26px;font-weight:900;color:#FFD84D">Lv ${m.lv}</span></div>
-      <div class="row" style="gap:3px;margin:6px 0;font-size:15px;color:#C9D4FF">なかよし ${Array.from({ length: 10 }, (_, i) => heart(i < (m.nk || 0))).join('')}${S.pet !== today() ? '<span style="margin-left:6px">（タッチで なでる）</span>' : ''}</div>
+  const sp = monName(k, m.st), nm = dispName(k), b = badges();
+  const g = nextGoal();
+  const ico = (e, t, f, x = '') => `<button class="hico${x}" onclick="${f}"><span>${e}</span><small>${t}</small></button>`;
+  $('#app').innerHTML = `<div class="scr night homescr" style="background:${SCENE[g.d].bg}">
+    <div class="hhud" onclick="bagScreen()"><span class="hgems">${['A', 'B', 'C', 'D'].map(t => gem(t, S.kakera[t])).join('')}</span>
+      <span class="hbdg">${['A', 'B', 'C', 'D'].map(d => `<i class="${b.includes(d) ? 'on' : ''}" style="--bc:${TYPES[d].col}">${b.includes(d) ? '🏅' : ''}</i>`).join('')}</span></div>
+    <div class="hicos">${ico('👥', 'なかま', 'partyScreen()', ev && ev.ok ? ' alert' : '')}${ico('📖', 'ずかん', 'zukanScreen()')}${ico('👕', 'きせかえ', 'kiseScreen()')}${ico('⚙️', 'せってい', 'settingScreen()')}</div>
+    <div class="hstage" onclick="pet()">
+      <div class="hbub">${line}</div>
+      ${mDraw(k, 210, { cls: 'bob' })}<div class="hplat"></div>
+      ${S.pet !== today() ? '<span class="hpet">👆 タッチで なでる</span>' : ''}
+    </div>
+    <div class="hplate">
+      <div class="hrow"><b class="hnm">${esc(nm)}</b>${nm !== sp ? `<small>${sp}</small>` : ''}<span class="hlv">Lv<b>${m.lv}</b></span></div>
+      <div class="hhrt">${Array.from({ length: 10 }, (_, i) => heart(i < (m.nk || 0))).join('')}</div>
       <div class="xp"><i style="width:${m.lv >= cap ? 100 : m.exp / needExp(m.lv) * 100}%"></i></div>
-      <div class="sub" style="margin-top:4px">${m.st < 2 ? (ev && ev.ok ? '<b style="color:#FFD84D">しんか できる！「なかま」へ</b>' : `つぎの しんか：レベル ${m.st === 0 ? EVO.lv2 : EVO.lv3}＋かけら`) : 'さいごの すがた'}　／　レベル上限 ${cap}</div></div>
-    ${eggCard()}
-    <button class="btn y" style="width:100%;height:96px;font-size:32px" onclick="mapScreen()">ぼうけん マップ<small>25の 単元・くさむら・ジム</small></button>
+      <div class="hchips">${m.st >= 2 ? '<span>👑 さいごの すがた</span>' : ev && ev.ok ? '<span class="go" onclick="event.stopPropagation();partyScreen()">✨ しんか できる！</span>' : `<span>✨ しんか Lv${m.st === 0 ? EVO.lv2 : EVO.lv3}</span>`}<span>⬆️ 上限 Lv${cap}</span></div>
+    </div>
+    ${goalCard(g)}
+    <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>🗺️</span>マップ</button>${eggCard()}</div>
     ${finalCard()}
-    <div class="grid3" style="margin-top:14px"><button class="btn nv" style="height:70px" onclick="towerTop()">むげんタワー</button><button class="btn nv" style="height:70px;border-color:#FF5FA2" onclick="vsTop()">たいせん</button><button class="btn nv" style="height:70px" onclick="bagScreen()">かばん</button></div>
-    <div class="dark" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" onclick="bagScreen()">
-      <span>${['A', 'B', 'C', 'D'].map(t => gem(t, S.kakera[t])).join('　')}</span><span>${['A', 'B', 'C', 'D'].map(d => `<span class="badge${badges().includes(d) ? '' : ' off'}" style="background:${TYPES[d].col};width:34px;height:34px;font-size:11px;border-width:3px">${TYPES[d].name.slice(0, 2)}</span>`).join(' ')}</span></div></div>`;
+    <div class="hsub">${ico('🗼', 'むげんタワー', 'towerTop()')}${ico('⚔️', 'たいせん', 'vsTop()', ' pk')}${ico('🎒', 'かばん', 'bagScreen()')}</div>
+  </div>`;
 }
 function pet() {
   if (S.pet === today()) return toast(`${esc(leadName())}は うれしそう！`);
@@ -60,31 +69,35 @@ function pet() {
 
 // ---- マップ ----
 let mapDom = 'A';
+// 領域ごとの けしき（数と計算＝火山・図形＝森・測定＝海・データ＝空）
+const SCENE = {
+  A: { land: 'ほのおの 火山', bg: 'linear-gradient(180deg,#FF7A4D 0%,#FFB08A 38%,#FFE3CF 100%)', deco: ['🌋', '🔥', '🪨'] },
+  B: { land: 'みどりの 森', bg: 'linear-gradient(180deg,#43C06A 0%,#8FE0A0 38%,#E2F8E6 100%)', deco: ['🌲', '🌳', '🍄'] },
+  C: { land: 'あおい 海', bg: 'linear-gradient(180deg,#3D9BFF 0%,#8EC6FF 38%,#E0F0FF 100%)', deco: ['🌊', '🐚', '⛵'] },
+  D: { land: 'ほしの 空', bg: 'linear-gradient(180deg,#7B52D6 0%,#C9A8F5 38%,#F1E8FF 100%)', deco: ['☁️', '⭐', '🌙'] },
+};
+const sceneBanner = (d, sub) => { const sc = SCENE[d]; return `<div class="sban"><span class="sd1">${sc.deco[0]}</span><span class="sd2">${sc.deco[1]}</span><span class="sd3">${sc.deco[2]}</span><b>${sc.land}</b><small>${sub}</small></div>`; };
 function mapScreen(d) {
   if (d) mapDom = d; window.scrollTo(0, 0);
-  const t = TYPES[mapDom], units = UNITS.filter(u => u.id[0] === mapDom);
-  const nowI = Math.max(0, units.findIndex(u => !us(u.id).norm)), XS = [28, 72, 50, 24, 70, 42, 76, 30], GAP = 178, TOP = 190;
-  const pts = units.map((u, i) => [XS[i % XS.length], TOP + i * GAP]), H = TOP + units.length * GAP + 150;
-  const path = [[50, 40], ...pts, [50, H - 80]].map(([x, y]) => `${x},${y}`).join(' ');
-  const tab = x => { const n = UNITS.filter(u => u.id[0] === x), c = n.filter(u => us(u.id).norm).length;
-    return `<button class="isl${x === mapDom ? ' on' : ''}" style="--ic:${TYPES[x].col};--id:${TYPES[x].dark}" onclick="mapScreen('${x}')"><span class="ib">${S.gym[x] ? '🏅' : TYPES[x].name}</span><small>${c}/${n.length}</small></button>`; };
-  const node = (u, i) => {
-    const s = us(u.id), key = UNIT_MON[u.id], got = !!S.mons[key], st = (s.easy ? 1 : 0) + (s.norm ? 1 : 0) + (s.chal ? 1 : 0), [x, y] = pts[i];
-    return `<button class="mnode${st === 3 ? ' gold' : ''}${i === nowI && !S.gym[mapDom] ? ' now' : ''}" style="left:${x}%;top:${y}px;--nc:${t.col};--nd:${t.dark}" onclick="unitScreen('${u.id}')">
-      <span class="mc">${monSvg(key, got ? S.mons[key].st : 0, { size: 74, sh: !got })}</span>${i === nowI && !S.gym[mapDom] ? `<span class="mme">${mDraw(lead(), 54, { cls: 'bob' })}</span>` : ''}
-      <span class="mst">${[0, 1, 2].map(n => n < st ? '★' : '☆').join('')}</span><span class="mnm">${u.short.replace('/', '<br>')}</span></button>`; };
-  const gOpen = gymOpen(mapDom);
-  $('#app').innerHTML = `<div class="scr mapscr" style="background:${t.bg}">${head('ぼうけん マップ')}
+  const t = TYPES[mapDom], units = UNITS.filter(u => u.id[0] === mapDom), nowI = units.findIndex(u => !us(u.id).norm);
+  const tab = x => `<button class="isl${x === mapDom ? ' on' : ''}" style="--ic:${TYPES[x].col};--id:${TYPES[x].dark}" onclick="mapScreen('${x}')"><span class="ib">${SCENE[x].deco[0]}</span><small>${TYPES[x].dom.split('・')[0]}</small>${S.gym[x] ? '<i class="ibd">🏅</i>' : ''}</button>`;
+  const card = (u, i) => {
+    const s = us(u.id), key = UNIT_MON[u.id], got = !!S.mons[key], all = s.easy && s.norm && s.chal;
+    const pip = (on, e, n) => `<span class="pip${on ? ' on' : ''}">${on ? '✔' : e}<small>${n}</small></span>`;
+    return `<button class="ucard${all ? ' gold' : ''}${i === nowI ? ' now' : ''}" style="--uc:${t.col};--ud:${t.dark}" onclick="unitScreen('${u.id}')">
+      ${i === nowI ? '<span class="unow">▶ いま ここ</span>' : ''}${all ? '<span class="unow gd">👑 せいは！</span>' : ''}
+      <span class="ubg">${monSvg(key, got ? S.mons[key].st : 0, { size: 104, sh: !got, wear: got && S.mons[key].wear })}</span>
+      <span class="ubd"><small class="uno">${i + 1}</small><b>${u.name}</b><span class="umn">${got ? monName(key, 0) : '？？？'}</span>
+        <span class="pips">${pip(s.easy, '🎯', 'やさしい')}${pip(s.norm, '👹', 'ボス')}${pip(s.chal, '🔥', 'ちょうせん')}</span></span></button>`; };
+  const gOpen = gymOpen(mapDom), won = S.gym[mapDom], bossN = units.filter(u => us(u.id).norm).length;
+  $('#app').innerHTML = `<div class="scr mapscr" style="background:${SCENE[mapDom].bg}">${head('ぼうけん マップ')}
     <div class="isls">${['A', 'B', 'C', 'D'].map(tab).join('')}</div>
-    <div class="mtitle" style="color:${t.dark}">${t.dom}の くに</div>
-    <div class="world" style="height:${H}px">
-      <svg class="mpath" viewBox="0 0 100 ${H}" preserveAspectRatio="none"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".85"/><polyline points="${path}" fill="none" stroke="${t.dark}" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".45"/></svg>
-      <button class="mkusa" onclick="kusaBattle()" style="top:0"><span class="kgr">🌿🌿🌿</span><b>くさむら</b><small>${kusaPool().length ? 'ランダムに 出る！' : 'やさしいに かつと 入れる'}</small></button>
-      ${units.map(node).join('')}
-      <button class="mgym${gOpen ? '' : ' lock'}${S.gym[mapDom] ? ' won' : ''}" style="top:${H - 140}px;--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${mapDom}')">
-        <span class="gcas">${S.gym[mapDom] ? '🏅' : gOpen ? '🏰' : '🔒'}</span><b>${t.dom}の ジム</b><small>${S.gym[mapDom] ? 'バッジ ゲットずみ' : gOpen ? 'ジムリーダー ' + GYM[mapDom] + 'が まっている！' : 'ボスを 2体 たおすと ひらく（いま ' + units.filter(u => us(u.id).norm).length + '体）'}</small></button>
-    </div></div>`;
-  const nw = $('.mnode.now'); if (nw && nowI > 1) setTimeout(() => nw.scrollIntoView({ block: 'center' }), 50);
+    ${sceneBanner(mapDom, `${t.dom}の 単元　ボス ${bossN} / ${units.length}`)}
+    <button class="bigc kusa2" onclick="kusaBattle()"><span class="bge">🌿</span><span class="bgt"><b>くさむら</b><small>${kusaPool().length ? 'なにが 出るかは おたのしみ！' : 'やさしいに かつと 入れる'}</small></span><span class="bga">▶</span></button>
+    ${units.map(card).join('')}
+    <button class="bigc gym2${gOpen ? '' : ' lock'}${won ? ' won' : ''}" style="--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${mapDom}')"><span class="bge">${won ? '🏅' : gOpen ? '🏰' : '🔒'}</span><span class="bgt"><b>${t.dom.split('・')[0]}の ジム</b><small>${won ? 'バッジ ゲットずみ！' : gOpen ? 'ジムリーダー ' + GYM[mapDom] + 'が まっている！' : 'ボスを 2体 たおすと ひらく（いま ' + bossN + '体）'}</small></span><span class="bga">${gOpen ? '▶' : ''}</span></button>
+  </div>`;
+  const nw = $('.ucard.now'); if (nw && nowI > 1) setTimeout(() => nw.scrollIntoView({ block: 'center' }), 50);
 }
 // すごろくの いち：0 スタート 1 かいせつ 2 やさしい 3 ゲット 4 ボス 5 ちょうせん 6 ゴール
 function sgPos(id) { const s = us(id); return s.chal ? 6 : s.norm ? 5 : s.easy ? 4 : s.seen ? 2 : 0; }
@@ -290,4 +303,27 @@ function eggHatch() {
       <div class="dark" style="text-align:left">${shiny ? `めずらしい「キラキラ」の すがた。<b>きせかえ</b>で ${monName(key, S.mons[key].st)}に きせられるように なった！` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
       ${nextBtn('home()', 'ホームへ ▶')}</div></div>`;
   setTimeout(() => { const h = $('.hatch'), d = $('.hatched'); if (h && d) { h.style.display = 'none'; d.style.display = ''; sfx('win'); } }, 1600);
+}
+
+// ---- つぎの もくひょう（ホームの まんなか）----
+function nextGoal() {
+  for (const d of ['A', 'B', 'C', 'D']) {
+    const us_ = UNITS.filter(u => u.id[0] === d);
+    const e = us_.find(u => !us(u.id).easy && us(u.id).seen) || null;
+    if (e) return { d, kind: 'easy', u: e, f: `unitBattle('${e.id}','easy')`, t: `${e.name}`, sub: 'やせいの カズモンを つかまえよう！', key: UNIT_MON[e.id], st: 0, tag: 'やさしい' };
+    const b = us_.find(u => us(u.id).easy && !us(u.id).norm);
+    if (b) return { d, kind: 'norm', u: b, f: `unitBattle('${b.id}','norm')`, t: `${b.name}`, sub: 'ボスが まっている！ かけらを ゲット', key: UNIT_MON[b.id], st: 1, tag: 'ボス' };
+    if (gymOpen(d) && !S.gym[d]) return { d, kind: 'gym', f: `gymBattle('${d}')`, t: `${TYPES[d].dom.split('・')[0]}の ジム`, sub: `ジムリーダー ${GYM[d]}に かって バッジを！`, key: UNIT_MON[us_[0].id], st: 2, tag: 'ジム' };
+  }
+  if (badges().length >= 4 && !S.hof) return { d: 'D', kind: 'final', f: 'finalBattle()', t: 'さいごの しれん', sub: 'かてば でんどういり！', key: lead(), st: 2, tag: '👑' };
+  const n = UNITS.find(u => !us(u.id).easy);
+  if (n) { if (!us(n.id).seen) return { d: n.id[0], kind: 'new', u: n, f: `unitScreen('${n.id}')`, t: n.name, sub: 'あたらしい 単元を たんけん しよう！', key: UNIT_MON[n.id], st: 0, sh: !S.mons[UNIT_MON[n.id]], tag: 'NEW' }; }
+  return { d: 'B', kind: 'kusa', f: 'kusaBattle()', t: 'くさむら', sub: 'ふくしゅうで もっと 強く！', key: lead(), st: S.mons[lead()].st, tag: '🌿' };
+}
+function goalCard(g) {
+  const t = TYPES[g.d];
+  return `<button class="goal" style="--gc:${t.col};--gd:${t.dark}" onclick="${g.f}">
+    <span class="gl">つぎの もくひょう</span><span class="gtag">${g.tag}</span>
+    <span class="gm">${monSvg(g.key, g.st, { size: 92, sh: !!g.sh || !S.mons[g.key] })}</span>
+    <span class="gt"><b>${g.t}</b><small>${g.sub}</small></span><span class="gp">▶</span></button>`;
 }
