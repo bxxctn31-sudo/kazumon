@@ -37,7 +37,7 @@ const leadName = () => dispName(lead());
 function home() {
   window.scrollTo(0, 0); BT = null;
   const k = lead(), m = S.mons[k], ev = evoCheck(k), cap = lvCap(); eggDaily();
-  const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう' : persOf(k).home[(new Date().getDate() + new Date().getHours()) % persOf(k).home.length];
+  const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう（いまの けいけんちは かけらに なるよ）' : persOf(k).home[(new Date().getDate() + new Date().getHours()) % persOf(k).home.length];
   const sp = monName(k, m.st), nm = dispName(k), b = badges();
   const g = nextGoal();
   const ico = (e, t, f, x = '') => `<button class="hico${x}" onclick="${f}"><span>${e}</span><small>${t}</small></button>`;

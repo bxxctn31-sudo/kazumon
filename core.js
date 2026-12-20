@@ -1,4 +1,4 @@
-const APP_VER = '17';
+const APP_VER = '18';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -45,12 +45,16 @@ const badges = () => ['A', 'B', 'C', 'D'].filter(d => S.gym && S.gym[d]);   // �
 const lvCap = () => LV_CAP[badges().length];
 const statAtk = m => 8 + m.lv * 2 + m.st * 6 + (m.atk || 0);
 const statHp = m => 30 + m.lv * 4 + m.st * 15;
+let capGot = [];   // さいごの giveExp で、あまった けいけんちから できた かけら
 function giveExp(key, n) {   // けいけんち。上がった レベルを かえす
   const m = S.mons[key]; if (!m) return 0;
   const nk = m.nk || 0; n = Math.round(n * (nk >= 10 ? 1.2 : nk >= 5 ? 1.1 : 1));
   const cap = lvCap(), lv0 = m.lv; m.exp += n;
   while (m.lv < cap && m.exp >= needExp(m.lv)) { m.exp -= needExp(m.lv); m.lv++; }
-  if (m.lv >= cap) m.exp = Math.min(m.exp, needExp(m.lv) - 1);
+  capGot = [];
+  if (m.lv >= cap) { const keep = needExp(m.lv) - 1;
+    if (m.exp > keep) { m.over = (m.over || 0) + m.exp - keep; m.exp = keep;
+      while (m.over >= CAP_GEM) { m.over -= CAP_GEM; const t = ['A', 'B', 'C', 'D'].sort((a, b) => S.kakera[a] - S.kakera[b])[0]; S.kakera[t]++; capGot.push(t); } } }
   return m.lv - lv0;
 }
 function addMon(key) {
