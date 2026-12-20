@@ -15,16 +15,16 @@ Object.assign(ICON, {
   t_eye: `<path d="M4 32 q28-28 56 0 q-28 28-56 0z" fill="#fff" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="11" fill="#9161D6" stroke="${OL}" stroke-width="3"/><circle cx="32" cy="32" r="4" fill="${OL}"/><circle cx="36" cy="28" r="2.5" fill="#fff"/>`,
 });
 const TOKU = {
-  tenten: { ic: 't_gem', name: 'あつめじょうず', d: 'ボス・ジムに かつと かけらが 1こ ふえる' },
+  tenten: { ic: 't_gem', name: 'あつめじょうず', d: 'かけらを もらえた とき、もう 1こ ふえる' },
   kake: { ic: 't_horn', name: 'するどい つの', d: 'ひっさつわざの ダメージが +1' },
   placchi: { ic: 't_fist', name: 'さきどり', d: 'さいしょの 正解は 2ダメージ' },
-  moji: { ic: 't_bulb', name: 'ひらめき', d: 'ひっさつわざが 2れんぞく 正解で 出る' },
+  moji: { ic: 't_bulb', name: 'ひらめき', d: 'はじめから ひっさつゲージが 1つ たまっている' },
   koron: { ic: 't_heart', name: 'がんばりや', d: 'HPが 0に なっても 1回だけ ふんばる' },
   kame: { ic: 't_shell', name: 'かたい こうら', d: 'さいしょの はんげきを ふせぐ' },
-  tile: { ic: 't_wall', name: 'しきつめ', d: 'はじめから HP +2' },
+  tile: { ic: 't_wall', name: 'しきつめ', d: 'バリアで 2回 ふせげる（わざが バリアの とき）' },
   enban: { ic: 't_spin', name: 'かいてん', d: 'まちがえても コンボが 0に ならない（1へる だけ）' },
   toke: { ic: 't_clock', name: 'とけいの ちから', d: 'ちょうせんの じかんが +1分' },
-  hayate: { ic: 't_bolt', name: 'しっぷう', d: '5びょう いないに 正解すると 2ダメージ（1バトル 2回まで）' },
+  hayate: { ic: 't_bolt', name: 'しっぷう', d: 'あいての HPが のこり 2いかの とき、1回だけ 2ダメージ' },
   shark: { ic: 't_wave', name: 'うみの めぐみ', d: 'かつと けいけんちが 1.3ばい' },
   graphy: { ic: 't_eye', name: 'よみとり', d: 'ひっかけわざを まちがえても はんげきを うけない' },
 };

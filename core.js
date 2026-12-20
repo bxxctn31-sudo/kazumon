@@ -1,4 +1,4 @@
-const APP_VER = '14';
+const APP_VER = '15';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -118,3 +118,7 @@ function judgeQ(q, ans) {
   return qjudge(ans, q.a);
 }
 const ansText = q => Array.isArray(q.a) ? q.a.join(' ： ') : fr(String(q.a).split('|')[0].replace(/^R:([\d.]+):([\d.]+)$/, '$1〜$2')) + (q.u ? ' ' + esc(q.u) : '');
+
+// その すがたを もう 見たか（つかまえた・しんかさせた・バトルで 出あった）
+function seenForm(key, st) { const m = S.mons[key]; return (m && m.st >= st) || ((S.seenSt || {})[key] || -1) >= st; }
+function markSeen(key, st) { S.seenSt = S.seenSt || {}; if ((S.seenSt[key] ?? -1) < st) S.seenSt[key] = st; }

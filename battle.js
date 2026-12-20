@@ -100,14 +100,15 @@ function battleCore(c) {
   const myN = () => dispName(me);
   const rest = () => c.enemies.slice(BT.ei + 1).map(x => x.hp);
   const total = () => BT.enHp + rest().reduce((a, x) => a + x, 0);
-  const T = (TOKU[me] && me) || '', spNeed = T === 'moji' ? 2 : 3, spPlus = T === 'kake' ? 1 : 0, meHp0 = c.meHp + (T === 'tile' ? 2 : 0);
+  const T = (TOKU[me] && me) || '', spNeed = 3, spPlus = T === 'kake' ? 1 : 0, meHp0 = c.meHp, gN = T === 'tile' ? 2 : 1;
   const adv = () => typeMul(MON[me].type, E.type) > 1, dis = () => typeMul(E.type, MON[me].type) > 1;
-  BT = { kind, uid: c.uid, c, ei: 0, n: 0, ok: 0, exp: 0, enHp: E.hp, enMax: E.hp, meMax: meHp0, meHp: meHp0, combo: 0, guard: T === 'kame', hardUsed: false, qi: 0, hintBtn: !!c.hint, msg: c.intro, fastN: 0, endured: false };
+  markSeen(E.key, E.st);
+  BT = { kind, uid: c.uid, c, ei: 0, n: 0, ok: 0, exp: 0, enHp: E.hp, enMax: E.hp, meMax: meHp0, meHp: meHp0, combo: T === 'moji' ? 1 : 0, guard: T === 'kame' ? 1 : 0, hardUsed: false, qi: 0, hintBtn: !!c.hint, msg: c.intro, fastN: 0, endured: false };
   BT.view = () => {
     const m = S.mons[me], left = c.enemies.length - BT.ei;
     return { type: E.type, title: c.title, qhead: `${BT.n + (BT.wait ? 0 : 1)}もんめ${c.mixed && BT.q && BT.q._u ? '　' + BT.q._u.name : ''}${c.hint ? '' : '　ヒントなし'}${BT.q && BT.q.hard ? '　🔥 ほんきの 1問' : ''}${BT.q && BT.q.trick ? '　⚠️ ひっかけ' : ''}`,
       en: { key, st: est, wear: E.shiny ? { c: 'shiny' } : undefined, name: E.name, lv: E.lv, hp: BT.enHp, max: BT.enMax, boss: !!c.boss, note: BT.enHp > 0 ? (left > 1 ? `のこり ${left}体・あと ${total()}回 正解` : `あと ${BT.enHp}回 正解で かち`) : '' },
-      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: c.spOnce && BT.spUsed ? null : Math.min(spNeed, BT.combo) * 3 / spNeed, guard: BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote() } };
+      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: c.spOnce && BT.spUsed ? null : Math.min(spNeed, BT.combo) * 3 / spNeed, guard: !!BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote() } };
   };
   BT.next = () => {
     BT.reveal = false; BT.hintOpen = false; BT.wait = false; BT.btn = '';
@@ -120,17 +121,17 @@ function battleCore(c) {
   // ひっかけわざを 出すか（ジムは 1体ごとに 2問め。単元の ボスは きまった 問題で、のこりが 多い とき）
   const trickHere = (hp, max, n, tk, done) => !done.includes(tk) && (c.trickEach ? hp === max - 1 : hp > 2 && (c.trickAt || []).includes(n));
   // まちがえて いい 回数（あいては 毎回 こうげき → じぶんの HP − あいての のこり。バリアで +1）
-  const missNote = () => { if (c.oneMiss) return 'ミスは 0回'; const k = BT.meHp - total() + (BT.guard ? 1 : 0) + (c.enemies.length - BT.ei - 1); return k > 0 ? `ミス OK あと ${k}回` : 'もう ミス できない！'; };
+  const missNote = () => { if (c.oneMiss) return 'ミスは 0回'; const k = BT.meHp - total() + (BT.guard || 0) + (c.enemies.length - BT.ei - 1); return k > 0 ? `ミス OK あと ${k}回` : 'もう ミス できない！'; };
   // ここから ぜんぶ 正解しても かてるか（ひっさつわざも ふくめて いちばん うまく いった ばあい）
   const canWin = () => {
-    const hs = [BT.enHp, ...rest()], mx = [BT.enMax, ...rest()], done = [...(BT.tricked || [])]; let h = BT.meHp, cb = BT.combo, g = BT.guard, used = BT.spUsed, first = BT.ok === 0, fast = T === 'hayate' ? 2 - BT.fastN : 0, end = T === 'koron' && !BT.endured;
+    const hs = [BT.enHp, ...rest()], mx = [BT.enMax, ...rest()], done = [...(BT.tricked || [])]; let h = BT.meHp, cb = BT.combo, g = BT.guard || 0, used = BT.spUsed, first = BT.ok === 0, fin = T === 'hayate' && !BT.finUsed, end = T === 'koron' && !BT.endured;
     for (let i = 0; i < 200; i++) {
       cb++; const sp = cb >= spNeed && !(c.spOnce && used); if (sp && c.spOnce) used = true;
       const qn = BT.n + i, ei = BT.ei + mx.length - hs.length, tk = c.trickEach ? 'e' + ei : qn, tr = c.trick && trickHere(hs[0], mx[mx.length - hs.length], qn, tk, done) ? 1 : 0; if (tr) done.push(tk);
-      let ex = tr; if (T === 'placchi' && first) ex++; first = false; if (fast > 0) { ex++; fast--; }
-      hs[0] -= ex; if (sp) { cb = 0; hs[0] -= spPlus; if (wazaOf(me) === 'double') hs[0] -= 2; else { hs[0] -= 1; g = true; } } else hs[0] -= 1;
+      let ex = tr; if (T === 'placchi' && first) ex++; first = false; if (fin && hs[0] <= 2) { ex++; fin = false; }
+      hs[0] -= ex; if (sp) { cb = 0; hs[0] -= spPlus; if (wazaOf(me) === 'double') hs[0] -= 2; else { hs[0] -= 1; g = gN; } } else hs[0] -= 1;
       if (hs[0] <= 0) { hs.shift(); if (!hs.length) return true; continue; }
-      if (g) g = false; else h--;
+      if (g) g--; else h--;
       if (h <= 0 && end) { h = 1; end = false; }
       if (h <= 0) return false;
     }
@@ -141,13 +142,13 @@ function battleCore(c) {
     if (!BT || BT.finishing) return; BT.finishing = true; BT.wait = true; BT.btn = ''; stopTimer();
     BT.msg = first; drawBattle();
     setTimeout(() => { if (!BT) return; cutIn(key, est, enS, WAZA[key] || 'ひっさつわざ', true);
-      setTimeout(() => { if (!BT) return; const all = BT.meHp; BT.guard = false; BT.fx = { me: `−${all}` }; BT.msg = `${enS}の <b>${WAZA[key] || 'ひっさつわざ'}</b>！ ${myN()}に ${all} ダメージ！`; sfx('dmg'); drawBattle('x');
+      setTimeout(() => { if (!BT) return; const all = BT.meHp; BT.guard = 0; BT.fx = { me: `−${all}` }; BT.msg = `${enS}の <b>${WAZA[key] || 'ひっさつわざ'}</b>！ ${myN()}に ${all} ダメージ！`; sfx('dmg'); drawBattle('x');
         const drain = setInterval(() => { if (!BT) return clearInterval(drain); BT.meHp = Math.max(0, BT.meHp - 1); BT.fx = {}; drawBattle(); if (BT.meHp <= 0) { clearInterval(drain);
           setTimeout(() => { if (!BT) return; BT.msg = `${myN()}は たおれた… ${lastMsg}`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); sfx('lose'); drawBattle(); }, 700); } }, 90);
       }, 1300); }, 900);
   };
   const enemyTurn = after => {
-    if (BT.guard) { BT.guard = false; BT.msg = `${enS}の はんげき！ …バリアで ふせいだ！`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
+    if (BT.guard) { BT.guard--; BT.msg = `${enS}の はんげき！ …バリアで ふせいだ！${BT.guard ? '（バリア あと 1回）' : ''}`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
     else { BT.meHp--; BT.msg = `${enS}の はんげき！ ${myN()}に 1 ダメージ！${dis() ? ' <b>こうかは ばつぐんだ…！</b>' : ''}`; BT.fx = { me: '−1', big: dis() };
       if (BT.meHp <= 0 && T === 'koron' && !BT.endured) { BT.endured = true; BT.meHp = 1; BT.msg += ` …でも <b>がんばりや</b>で ふんばった！`; }
       sfx('dmg'); drawBattle('x'); if (dis()) shakeB(); }
@@ -157,7 +158,7 @@ function battleCore(c) {
   };
   // つぎの あいてを くりだす（ジム・さいごの しれん）
   const nextEnemy = () => {
-    BT.ei++; E = c.enemies[BT.ei]; key = E.key; est = E.st; enS = monName(key, est); BT.enHp = BT.enMax = E.hp; BT.exp += c.expEnemy || 0;
+    BT.ei++; E = c.enemies[BT.ei]; key = E.key; est = E.st; markSeen(key, est); enS = monName(key, est); BT.enHp = BT.enMax = E.hp; BT.exp += c.expEnemy || 0;
     BT.msg = `${c.leader ? c.leader + 'は ' : ''}<b>${enS}</b>を くりだした！（のこり ${c.enemies.length - BT.ei}体）`; sfx('go'); drawBattle();
     setTimeout(() => BT && BT.next(), 1500);
   };
@@ -167,11 +168,11 @@ function battleCore(c) {
     if (ok) {
       BT.ok++; BT.combo++; BT.exp += c.expQ;
       const sp = BT.combo >= spNeed && !(c.spOnce && BT.spUsed), m = S.mons[me]; if (sp && c.spOnce) BT.spUsed = true;
-      const dbl = sp && wazaOf(me) === 'double', isFirst = BT.ok === 1 && T === 'placchi', isFast = T === 'hayate' && BT.fastN < 2 && Date.now() - (BT.qt0 || 0) <= 5000;
-      if (isFast) BT.fastN++;
+      const dbl = sp && wazaOf(me) === 'double', isFirst = BT.ok === 1 && T === 'placchi', isFast = T === 'hayate' && !BT.finUsed && BT.enHp <= 2;
+      if (isFast) BT.finUsed = true;
       const tk = [isFirst ? 'さきどり' : '', isFast ? 'しっぷう' : '', sp && spPlus ? 'するどい つの' : ''].filter(Boolean), dmg = 1 + (dbl ? 1 : 0) + (q.trick ? 1 : 0) + (isFirst ? 1 : 0) + (isFast ? 1 : 0) + (sp ? spPlus : 0);
       const hitNow = () => {
-        if (sp) BT.combo = 0; if (sp && !dbl) BT.guard = true;
+        if (sp) BT.combo = 0; if (sp && !dbl) BT.guard = gN;
         BT.enHp = Math.max(0, BT.enHp - dmg);
         BT.msg = `${q.trick ? '<b>見やぶった！</b> ' : ''}${sp ? `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！` : `${myN()}の こうげき！`} ${enS}に ${dmg} ダメージ！${sp && !dbl ? ' さらに バリアを はった！' : ''}${tk.length ? `（とくせい「${tk.join('・')}」！）` : ''}${adv() ? ' <b class="batsu">こうかは ばつぐんだ！</b>' : ''}`;
         BT.fx = { en: '−' + dmg, big: adv(), combo: !sp && BT.combo >= 2 ? `${BT.combo} COMBO!` : '' }; sfx('hit'); drawBattle('o'); if (adv()) shakeB();
@@ -196,7 +197,7 @@ function battleCore(c) {
     let exp = BT.exp + (win ? c.winExp : 0), newMon = null, evoNote = '';
     if (win && c.onWin) newMon = c.onWin(out) || null;
     if (win && T === 'shark') exp = Math.round(exp * 1.3);
-    if (win && T === 'tenten' && ['norm', 'gym', 'final'].includes(kind)) { S.kakera[E.type]++; out.push(`${gem(E.type)}<br>あつめじょうず<br>+1`); }
+    if (win && T === 'tenten' && out.some(x => x.includes('かけら'))) { S.kakera[E.type]++; out.push(`${gem(E.type)}<br>あつめじょうず<br>+1`); }
     const lv0 = m.lv, up = giveExp(me, exp); if (win) addNk(m);
     if (exp) out.push(`✨<br>けいけんち<br>+${exp}`);
     const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<div class="evbox"><p class="evn">おや…？ ${esc(dispName(me))}の ようすが…！</p><button class="btn pk" style="width:100%" onclick="evolve('${me}')">✨ しんか させる！</button></div>`;
@@ -283,7 +284,7 @@ function gymBattle(d) {
     intro: `${ld}が しょうぶを しかけてきた！`, chip3: '🏛️ 3体<br>つづけて', winMsg: `${ld}に かった！`,
     retry: `gymBattle('${d}')`, back: `mapScreen('${d}')`, backLabel: 'マップへ ▶', loseTip: 'くさむらや ボスで しゅぎょう して、また いどもう！',
     toast: lb.adv ? 'タイプ ゆうり！ ライフ +2' : '',
-    onWin: out => { const first = !S.gym[d]; S.kakera[d] += 2; out.push(`${gem(d)}<br>${TYPES[d].kakera}<br>×2`);
+    onWin: out => { const first = !S.gym[d]; S.gymDay = S.gymDay || {}; if (S.gymDay[d] !== today()) { S.gymDay[d] = today(); S.kakera[d] += 2; out.push(`${gem(d)}<br>${TYPES[d].kakera}<br>×2`); }
       if (first) { S.gym[d] = today(); out.push(`🏅<br>${TYPES[d].name}<br>バッジ！`); out.push(`⬆️<br>レベル上限<br>${lvCap()}`); } } });
 }
 function finalBattle() {
