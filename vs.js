@@ -1,39 +1,42 @@
-// ===== カズモン：むげんタワー・たいせん（コード・ゴースト・1台で こうたい・先生の 大会） =====
+// ===== カズモン：夢幻の塔・たいせん（コード・ゴースト・1台で こうたい・先生の 大会） =====
 const pickUnitQ = (normAfter = 99, floor = 0) => {
   let pool = UNITS.filter(u => us(u.id).easy > 0); if (pool.length < 3) pool = UNITS;
   const u = PK(pool), q = GEN[PK(floor > normAfter ? u.norm : u.easy)](); q._u = u; return q;
 };
 
-// ---------------- むげんタワー ----------------
+// ---------------- 夢幻の塔（10かいごとに 中ボス、25かいごとに とうの ばんにん）----------------
+const twKind = f => f % 25 === 0 ? 'big' : f % 10 === 0 ? 'mid' : '';
 let TW = null;
 function towerTop() {
   window.scrollTo(0, 0);
-  $('#app').innerHTML = `<div class="scr night">${head('むげんタワー')}
+  $('#app').innerHTML = `<div class="scr night">${head('<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>')}
     <div class="dark" style="text-align:center"><div style="font-size:60px;font-weight:900;color:#FFD84D">${S.tower.best}<small style="font-size:22px">かい</small></div>さいこう きろく</div>
-    <div class="dark"><b>ルール</b><div class="sub">チーム 3体で どこまで のぼれるか！ 正解で こうげき、まちがえると あいての こうげき。3体とも たおれたら おわり。<br>5かいごとに かけら、10かいごとに きせかえを ゲット！<br>タイプ：カズ → カタチ → ハカリ → グラフ → カズ の じゅんに つよい（ダメージ 1.5ばい）。</div></div>
+    <div class="dark"><b>ルール</b><div class="sub">チーム 3体で どこまで のぼれるか！ 正解で こうげき、まちがえると あいての こうげき。3体とも たおれたら おわり。<br><b>10かいごと</b>に 中ボス（2だんかいの 問題）。<b>25・50・75・100かい</b>には とうの ばんにん！ 入試レベルの 問題に 3問 正解すると たおせる。<br>5かいごとに かけら（ばんにんは 2こ）、10かいごとに きせかえを ゲット！<br>タイプ：カズ → カタチ → ハカリ → グラフ → カズ の じゅんに つよい（ダメージ 1.5ばい）。</div></div>
     <div class="row" style="justify-content:center;margin:10px 0">${S.party.map(k => `<div style="text-align:center">${mDraw(k, 90)}<div style="font-size:13px">${typeTag(MON[k].type)} Lv${S.mons[k].lv}</div></div>`).join('')}</div>
-    ${nextBtn('towerGo()', 'タワーに いどむ！')}<button class="link" onclick="partyScreen()">チームを かえる</button></div>`;
+    ${nextBtn('towerGo()', '塔に いどむ！')}<button class="link" onclick="partyScreen()">チームを かえる</button></div>`;
 }
 function towerGo() {
   TW = { floor: 1, team: S.party.map(k => ({ key: k, hp: statHp(S.mons[k]), max: statHp(S.mons[k]) })), a: 0, got: [], exp: 0 };
   towerEnemy();
-  BT = { msg: `1かい。<b>${monName(TW.en.key, TW.en.st)}</b> が あらわれた！` };
+  BT = { msg: `1かい。<b>${monName(TW.en.key, TW.en.st)}</b> が あらわれた！` }; TW.used = [];
   BT.view = () => { const t = TW.team[TW.a], m = S.mons[t.key];
-    return { type: TW.en.type, title: `むげんタワー ${TW.floor}かい`, qhead: `${TYPES[BT.q && BT.q._u ? BT.q._u.id[0] : 'A'].dom}　${BT.q && BT.q._u ? BT.q._u.name : ''}`,
-      en: { key: TW.en.key, st: TW.en.st, name: (TW.floor % 5 ? '' : 'フロアボス ') + monName(TW.en.key, TW.en.st), lv: TW.en.lv, hp: TW.en.hp, max: TW.en.max, sub: typeTag(TW.en.type), boss: TW.floor % 5 === 0 },
+    return { type: TW.en.type, title: `夢幻の塔 ${TW.floor}かい`, qhead: `${TYPES[BT.q && BT.q._u ? BT.q._u.id[0] : 'A'].dom}　${BT.q && BT.q._u ? BT.q._u.name : ''}`,
+      en: { key: TW.en.key, st: TW.en.st, name: ({ big: 'とうの ばんにん ', mid: '中ボス ' }[TW.en.kind] || '') + monName(TW.en.key, TW.en.st), lv: TW.en.lv, hp: TW.en.hp, max: TW.en.max, sub: typeTag(TW.en.type), boss: !!TW.en.kind,
+        note: TW.en.kind === 'big' ? `入試レベル！ あと ${Math.ceil(TW.en.hp / Math.ceil(TW.en.max / 3))}問 正解で かち` : '' },
       me: { key: t.key, st: m.st, wear: m.wear, name: dispName(t.key), lv: m.lv, hp: t.hp, max: t.max, sub: typeTag(MON[t.key].type) },
       team: TW.team.map(x => ({ key: x.key, st: S.mons[x.key].st, down: x.hp <= 0 })) }; };
-  BT.next = () => { BT.reveal = false; BT.q = pickUnitQ(10, TW.floor); BT.wait = false; inReset(BT.q); drawBattle(); };
+  BT.next = () => { BT.reveal = false; BT.q = TW.en.kind === 'big' ? nyushiQ(TW.used) : TW.en.kind === 'mid' ? chalUnitQ() : pickUnitQ(10, TW.floor); BT.wait = false; inReset(BT.q); drawBattle(); };
   BT.answer = (ok, q) => {
     rec(q._u.id[0], ok); const t = TW.team[TW.a], m = S.mons[t.key];
     if (ok) {
-      const mul = typeMul(MON[t.key].type, TW.en.type), d = Math.round(statAtk(m) * mul);
-      TW.en.hp -= d; giveExp(t.key, 6); TW.exp += 6;
-      BT.fx = { en: '−' + d }; sfx('hit'); BT.msg = `${dispName(t.key)}の こうげき！ ${d}の ダメージ${mul > 1 ? '　<b>こうかは ばつぐんだ！</b>' : ''}`;
+      const mul = typeMul(MON[t.key].type, TW.en.type), big = TW.en.kind === 'big', d = big ? Math.ceil(TW.en.max / 3) : Math.round(statAtk(m) * mul), xp = big ? 15 : TW.en.kind ? 10 : 6;
+      TW.en.hp = Math.max(0, TW.en.hp - d); giveExp(t.key, xp); TW.exp += xp;
+      BT.fx = { en: '−' + d }; sfx('hit'); BT.msg = `${dispName(t.key)}の こうげき！ ${d}の ダメージ${!big && mul > 1 ? '　<b>こうかは ばつぐんだ！</b>' : ''}${big ? '　<b>みごと 正解！</b>' : ''}`;
       
       if (TW.en.hp <= 0) {
         const f = TW.floor, out = [];
-        if (f % 5 === 0) { S.kakera[TW.en.type]++; out.push(`${gem(TW.en.type)}${TYPES[TW.en.type].kakera} ゲット！`); TW.got.push(TW.en.type); }
+        if (f % 5 === 0) { const g = TW.en.kind === 'big' ? 2 : 1; S.kakera[TW.en.type] += g; out.push(`${gem(TW.en.type)}${TYPES[TW.en.type].kakera} ${g > 1 ? g + 'こ ' : ''}ゲット！`); for (let i = 0; i < g; i++) TW.got.push(TW.en.type); }
+        if (TW.en.kind === 'big') out.unshift('とうの ばんにんを たおした！');
         if (f % 10 === 0 && f > S.tower.kiseAt) { S.tower.kiseAt = f; const k = nextKise(); if (k) out.push(`きせかえ「${k.name}」ゲット！`); }
         S.tower.best = Math.max(S.tower.best, f); TW.team.forEach(x => { if (x.hp > 0) x.hp = Math.min(x.max, x.hp + Math.round(x.max * .25)); });
         TW.floor++; save();
@@ -52,14 +55,19 @@ function towerGo() {
   BT.next();
 }
 function towerEnemy() {
-  const f = TW.floor, key = PK(SPECIES), boss = f % 5 === 0;
-  TW.en = { key, st: f < 8 ? 0 : f < 20 ? 1 : 2, type: MON[key].type, lv: Math.round(f * 1.4) + 1, max: Math.round((20 + f * 9) * (boss ? 1.5 : 1)), atk: Math.round(5 + f * 2.2) };
+  const f = TW.floor, key = PK(SPECIES), kind = twKind(f);
+  TW.en = { key, kind, st: kind === 'big' || f >= 20 ? 2 : f >= 8 || kind ? 1 : 0, type: MON[key].type, lv: Math.round(f * 1.4) + 1,
+    max: Math.round((20 + f * 9) * (kind === 'big' ? 2 : kind ? 1.8 : 1)), atk: Math.round((5 + f * 2.2) * (kind === 'big' ? 1.2 : kind ? 1.1 : 1)) };
   TW.en.hp = TW.en.max;
 }
-function towerNextFloor() { towerEnemy(); BT.msg = `${TW.floor}かい。<b>${monName(TW.en.key, TW.en.st)}</b> が あらわれた！`; BT.next(); }
+// 中ボス：あそんだ 単元の「ちょうせん」用 2だんかいの 問題
+function chalUnitQ() { let pool = UNITS.filter(u => us(u.id).easy > 0 && u.chal); if (pool.length < 3) pool = UNITS.filter(u => u.chal); const u = PK(pool), q = GEN[PK(u.chal)](); q._u = u; return q; }
+function towerNextFloor() { towerEnemy(); const k = TW.en.kind, nm = monName(TW.en.key, TW.en.st);
+  BT.msg = k === 'big' ? `${TW.floor}かい。<b>とうの ばんにん ${nm}</b> が まちうけて いた！ 入試レベルの 問題だ。3問 正解で たおせる！`
+    : k === 'mid' ? `${TW.floor}かい。<b>中ボス ${nm}</b> が あらわれた！ 2だんかいで 考える 問題だ。` : `${TW.floor}かい。<b>${nm}</b> が あらわれた！`; BT.next(); }
 function towerEnd() {
   const f = TW.floor - 1; save(); BT = null;
-  $('#app').innerHTML = `<div class="scr night" style="text-align:center"><h1 class="t" style="margin-top:20px">むげんタワー</h1>
+  $('#app').innerHTML = `<div class="scr night" style="text-align:center"><h1 class="t" style="margin-top:20px"><ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby></h1>
     <div style="font-size:70px;font-weight:900;color:#FFD84D">${f}<small style="font-size:24px">かい まで</small></div><p>さいこう きろく ${S.tower.best}かい</p>
     <div class="row" style="justify-content:center">${TW.team.map(x => mDraw(x.key, 90)).join('')}</div>
     <p>けいけんち +${TW.exp}（たたかった カズモンに）${TW.got.length ? '<br>かけら ' + TW.got.map(t => gem(t)).join(' ') : ''}</p>${nextBtn('home()', 'ホームへ')}<button class="link" onclick="towerTop()">もう一度</button></div>`;
@@ -246,7 +254,7 @@ function senseiMake() {
     <div class="stbl"><table><tr><th>No.</th><th>ニックネーム</th>${D.map(d => `<th style="color:${TYPES[d].col}">${TYPES[d].dom}</th>`).join('')}<th>Lv</th><th>ボスまで<br>たおした 単元</th><th>気になる 領域</th><th>つまずき 単元</th></tr>
       ${ps.map(p => `<tr><td>${p.no || ''}</td><td>${esc(p.nick)}</td>${D.map(d => cell(p, d)).join('')}<td>${lvMax(p)}</td><td>${p.units ? Object.values(p.units).filter(x => x >= 2).length + ' / ' + UNITS.length : '—'}</td><td class="wk">${weak(p)}</td><td class="wk">${p.stum ? UNITS.filter(u => p.stum[u.id]).map(u => u.name).join('・') : '—'}</td></tr>`).join('')}
       <tr class="avg"><td></td><td>クラス平均</td>${D.map(d => { const a = avg(d); return `<td>${a == null ? '—' : a + '%'}</td>`; }).join('')}<td></td><td></td><td></td><td></td></tr></table></div>
-    <p class="sub">正答率は ゲームの 中で 解いた 問題 ぜんぶ（やせい・ボス・ちょうせんしゃ・くさむら・ジム・タワー・たいせん）の 合計です。問題数が 少ない 子は ぶれやすいので、参考に して ください。</p></div>
+    <p class="sub">正答率は ゲームの 中で 解いた 問題 ぜんぶ（やせい・ボス・ちょうせんしゃ・くさむら・ジム・夢幻の塔・たいせん）の 合計です。問題数が 少ない 子は ぶれやすいので、参考に して ください。</p></div>
     ${v2.length ? `<div class="card"><b>単元ごとの すすみ</b>（新しい コードの ${v2.length}人）<span class="sub">　やせい／ボス／ちょうせんしゃ を たおした 人数</span>
     <div class="stbl"><table><tr><th>単元</th><th>学年</th><th>やせい</th><th>ボス</th><th>ちょうせんしゃ</th><th>つまずき</th><th>ヒント<br>多め</th></tr>
       ${UNITS.map(u => { const c = k => v2.filter(p => p.units[u.id] >= k).length, b = c(2), r = b / v2.length;

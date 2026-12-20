@@ -59,7 +59,7 @@ function home() {
     ${goalCard(g)}
     <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>${art('map', 46)}</span>マップ</button>${eggCard()}</div>
     ${finalCard()}${postCard()}
-    <div class="hsub">${ico(art('tower', 42), 'むげんタワー', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
+    <div class="hsub">${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
   </div>`;
 }
 function pet() {
@@ -229,7 +229,7 @@ function kiseScreen(k) {
     <div class="card" style="text-align:center">${monSvg(kiseK, m.st, { size: 220, wear: w, cls: 'bob' })}<b style="display:block;font-size:20px">${monName(kiseK, m.st)}</b></div>
     <div class="card"><b>いろちがい</b><div class="grid3" style="margin-top:8px">${item(null, !w.c)}${S.shiny && S.shiny[kiseK] ? item(SHINY, w.c === 'shiny') : ''}${own.filter(x => x.kind === 'c').map(x => item(x, w.c === x.id)).join('')}</div></div>
     <div class="card"><b>オーラ</b><div class="grid3" style="margin-top:8px">${item(null, !w.a).replace("wear('','')", "wear('','a')")}${own.filter(x => x.kind === 'a').map(x => item(x, w.a === x.id)).join('')}</div></div>
-    <p class="sub">もっている きせかえ ${own.length} / ${KISE.length}。「ちょうせん」で はじめて かつ・むげんタワー 10かいごと・なかよし MAX で 手に 入る！</p></div>`;
+    <p class="sub">もっている きせかえ ${own.length} / ${KISE.length}。「ちょうせん」で はじめて かつ・夢幻の塔 10かいごと・なかよし MAX で 手に 入る！</p></div>`;
 }
 function wear(id, kind) { const w = S.mons[kiseK].wear; if (!kind) { w.c = ''; } else w[kind] = id; save(); kiseScreen(); }
 
@@ -238,10 +238,10 @@ function bagScreen() {
   window.scrollTo(0, 0); const b = badges();
   $('#app').innerHTML = `<div class="scr paper">${head('かばん')}
     <div class="card"><b>💎 かけら</b>（しんかに つかう）${['A', 'B', 'C', 'D'].map(t => `<div style="font-size:19px;margin:6px 0">${gem(t, S.kakera[t])}　${TYPES[t].kakera}（${TYPES[t].dom}）</div>`).join('')}
-      <p class="sub">ボスに かつと その 色の かけらを ゲット！ はじめては 2こ、2回目からは 1こ（1つの 単元で 1日1回）。むげんタワーは 5かいごとに 1こ。</p></div>
+      <p class="sub">ボスに かつと その 色の かけらを ゲット！ はじめては 2こ、2回目からは 1こ（1つの 単元で 1日1回）。夢幻の塔は 5かいごとに 1こ（とうの ばんにんは 2こ）。</p></div>
     <div class="card"><b>🏅 バッジ ${b.length} / 4</b>　レベルの 上限 <b>${lvCap()}</b><div class="row" style="margin:8px 0">${['A', 'B', 'C', 'D'].map(d => `<div style="text-align:center"><span class="badge${b.includes(d) ? '' : ' off'}" style="background:${TYPES[d].col}">${TYPES[d].name}</span><div style="font-size:12px">${UNITS.filter(u => u.id[0] === d && us(u.id).norm).length}/2</div></div>`).join('')}</div>
       <p class="sub">おなじ 色の 単元で ボスを 2体 たおすと バッジ！ バッジが ふえると レベルの 上限が 上がる（0こ 20／1こ 30／2こ 40／3こ 50／4こ 上限なし）。</p></div>
-    <div class="card"><b>📊 ぼうけんの きろく</b><div class="sub">${['A', 'B', 'C', 'D'].map(d => `${TYPES[d].dom}：せいかい ${S.acc[d][0]} / ${S.acc[d][1]}問`).join('<br>')}<br>むげんタワー さいこう ${S.tower.best}かい</div></div></div>`;
+    <div class="card"><b>📊 ぼうけんの きろく</b><div class="sub">${['A', 'B', 'C', 'D'].map(d => `${TYPES[d].dom}：せいかい ${S.acc[d][0]} / ${S.acc[d][1]}問`).join('<br>')}<br>夢幻の塔 さいこう ${S.tower.best}かい</div></div></div>`;
 }
 
 // ---- せってい（データの ひっこし） ----
