@@ -104,12 +104,35 @@ function unitBattle(uid, kind) {
     inReset(BT.q); drawBattle();
   };
   // まちがえて いい 回数（あいては 毎回 こうげき → じぶんの HP − あいての HP。バリアで +1）
-  const missNote = () => { if (kind === 'chal') return 'ミスは 0回'; const k = BT.meHp - BT.enHp + (BT.guard ? 1 : 0); return k > 0 ? `ミス OK あと ${k}回` : k === 0 ? 'もう ミス できない！' : 'ピンチ！ れんぞく正解で バリアを'; };
+  const missNote = () => { if (kind === 'chal') return 'ミスは 0回'; const k = BT.meHp - BT.enHp + (BT.guard ? 1 : 0); return k > 0 ? `ミス OK あと ${k}回` : 'もう ミス できない！'; };
   // あいての こうげき
+  // ここから ぜんぶ 正解しても かてるか（ひっさつわざも ふくめて いちばん うまく いった ばあい）
+  const canWin = () => {
+    let e = BT.enHp, h = BT.meHp, c = BT.combo, g = BT.guard, used = BT.spUsed;
+    for (let i = 0; i < 99; i++) {
+      c++; const sp = c >= 3 && !(kind === 'norm' && used); if (sp && kind === 'norm') used = true;
+      if (sp) { c = 0; if (wazaOf(me) === 'double') e -= 2; else { e -= 1; g = true; } } else e -= 1;
+      if (e <= 0) return true;
+      if (g) g = false; else h--;
+      if (h <= 0) return false;
+    }
+    return true;
+  };
+  // もう かてない とき：あいての ひっさつわざで HPを いっきに 0 に
+  const finisher = (first, last) => {
+    if (!BT || BT.finishing) return; BT.finishing = true; BT.wait = true; BT.btn = ''; stopTimer();
+    BT.msg = first; drawBattle();
+    setTimeout(() => { if (!BT) return; cutIn(key, est, enS, WAZA[key] || 'ひっさつわざ', true);
+      setTimeout(() => { if (!BT) return; const all = BT.meHp; BT.guard = false; BT.fx = { me: `−${all}` }; BT.msg = `${enS}の <b>${WAZA[key] || 'ひっさつわざ'}</b>！ ${myN()}に ${all} ダメージ！`; sfx('dmg'); drawBattle('x');
+        const drain = setInterval(() => { if (!BT) return clearInterval(drain); BT.meHp = Math.max(0, BT.meHp - 1); BT.fx = {}; drawBattle(); if (BT.meHp <= 0) { clearInterval(drain);
+          setTimeout(() => { if (!BT) return; BT.msg = `${myN()}は たおれた… ${last}`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); sfx('lose'); drawBattle(); }, 700); } }, 90);
+      }, 1300); }, 900);
+  };
   const enemyTurn = after => {
     if (BT.guard) { BT.guard = false; BT.msg = `${enS}の はんげき！ …バリアで ふせいだ！`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
     else { BT.meHp--; BT.msg = `${enS}の はんげき！ ${myN()}に 1 ダメージ！`; BT.fx = { me: '−1' }; sfx('dmg'); drawBattle('x'); }
     if (BT.meHp <= 0) return setTimeout(() => BT && BT.finish(), 1000);
+    if (!canWin()) return setTimeout(() => finisher(`${enS}「もう にがさないぞ！」`, 'のこりを ぜんぶ 正解しても かてない ところまで きていた。'), 1300);
     after();
   };
   BT.answer = (ok, q) => {
@@ -130,13 +153,7 @@ function unitBattle(uid, kind) {
       setTimeout(() => { if (!BT) return; BT.enHp--; if (sp) { cutIn(me, m.st, myN(), WAZA[me] || 'ひっさつわざ'); setTimeout(() => BT && hitNow(), 1250); } else hitNow(); }, 900);
     } else {
       BT.combo = 0; BT.reveal = true; BT.msg = `<b>ざんねん…</b> ${myN()}の こうげきは はずれた！`; BT.fx = { en: 'MISS' }; bigWord('ざんねん…', '#F0643C'); sfx('miss'); drawBattle('miss');
-      if (kind === 'chal') { stopTimer(); BT.chalMiss = true;   // ちょうせんは ミス 0。あいての ひっさつわざで いっきに 0 に
-        return setTimeout(() => { if (!BT) return; BT.msg = `${enS}は チャンスを のがさない！`; drawBattle();
-          setTimeout(() => { if (!BT) return; cutIn(key, est, enS, WAZA[key] || 'ひっさつわざ', true);
-            setTimeout(() => { if (!BT) return; const all = BT.meHp; BT.fx = { me: `−${all}` }; BT.msg = `${enS}の <b>${WAZA[key] || 'ひっさつわざ'}</b>！ ${myN()}に ${all} ダメージ！`; sfx('dmg'); drawBattle('x');
-              const drain = setInterval(() => { if (!BT) return clearInterval(drain); BT.meHp = Math.max(0, BT.meHp - 1); BT.fx = {}; drawBattle(); if (BT.meHp <= 0) { clearInterval(drain);
-                setTimeout(() => { if (!BT) return; BT.msg = `${myN()}は たおれた… ちょうせんは 1回でも まちがえると まけ！`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); sfx('lose'); drawBattle(); }, 700); } }, 90);
-            }, 1300); }, 900); }, 900); }
+      if (kind === 'chal') { stopTimer(); BT.chalMiss = true; return setTimeout(() => finisher(`${enS}は チャンスを のがさない！`, 'ちょうせんは 1回でも まちがえると まけ！'), 900); }
       setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }), 1300);
     }
   };
