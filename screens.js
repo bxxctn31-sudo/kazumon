@@ -8,7 +8,7 @@ const KANA = /^[ぁ-ゖァ-ヺー]{1,6}$/;
 function titleScreen() {
   window.scrollTo(0, 0);
   $('#app').innerHTML = `<div class="scr sky" style="text-align:center;padding-top:15vh">${title()}
-    <div style="margin-top:16px;display:inline-block;background:#22306A;color:#fff;font-size:24px;font-weight:800;padding:6px 28px;border-radius:30px">算数の しあげ</div>
+    <div style="margin-top:16px;display:inline-block;background:#22306A;color:#fff;font-size:24px;font-weight:800;padding:6px 28px;border-radius:30px">算数の しあげ</div><div style="font-size:12px;color:#22306A;opacity:.6;margin-top:4px">だい ${APP_VER} はん</div>
     <div style="display:flex;justify-content:center;align-items:flex-end;margin:30px 0 20px">${monSvg('koron', 0, { size: 110 })}${monSvg('placchi', 0, { size: 150, cls: 'bob' })}${monSvg('hayate', 0, { size: 120 })}${monSvg('graphy', 0, { size: 100 })}</div>
     ${load() && S.party.length ? `<button class="btn y" style="width:80%;height:90px;font-size:34px" onclick="home()">つづきから</button>`
       : `<button class="btn y" style="width:80%;height:90px;font-size:34px" onclick="setup()">はじめる</button>`}

@@ -27,6 +27,7 @@ const pipsHtml = (hp, max) => max <= 16 ? `<div class="pips">${Array.from({ leng
 function drawBattle(anim) {
   const v = BT.view(), q = BT.q, t = TYPES[v.type || 'A'], fx = BT.fx || {};
   const plate = (s, cls) => `<div class="pl ${cls}"><b>${esc(s.name)}</b><span class="lv">${s.lv != null ? 'Lv ' + s.lv : ''}</span>${s.sub ? `<div class="psub">${s.sub}</div>` : ''}
+    ${s.max <= 16 ? `<div class="hpn">HP <b>${Math.max(0, s.hp)}</b> / ${s.max}${s.note ? `<span>${s.note}</span>` : ''}</div>` : ''}
     ${pipsHtml(Math.max(0, s.hp), s.max)}${s.gauge != null ? `<div class="gauge${s.gauge >= 2 ? ' full' : ''}"><i style="width:${s.gauge / 3 * 100}%"></i></div>` : ''}${s.guard ? '<span class="guard">🛡️</span>' : ''}${cls === 'm' && v.team ? `<div class="team">${v.team.map(m => `<div style="${m.down ? 'opacity:.3' : ''}">${monSvg(m.key, m.st, { size: 26 })}</div>`).join('')}</div>` : ''}</div>`;
   const enA = anim === 'o' ? 'hit' : anim === 'x' ? 'atkE' : '', meA = anim === 'o' || anim === 'miss' ? 'atk' : anim === 'x' ? 'hit' : '';
   $('#app').innerHTML = `<div class="bt" style="background:${t.bg}">
@@ -39,11 +40,12 @@ function drawBattle(anim) {
       <div class="mb" id="msg">${BT.msg || ''}</div></div>
     ${v.dots ? `<div class="dots">${v.dots.map(d => `<i class="${d}"></i>`).join('')}</div>` : ''}
     ${q ? `<div class="qcard${q.hard ? ' hard' : ''}">${v.qhead ? `<div class="unit">${v.qhead}</div>` : ''}${fr(q.q)}
-      ${BT.reveal ? `<div class="reveal">こたえ <b>${fr(ansText(q))}</b>${q.h ? `<div class="rh">💡 ${fr(q.h)}</div>` : ''}</div>` : BT.hintBtn && q.h ? (BT.hintOpen ? `<div class="rh">💡 ${fr(q.h)}</div>` : `<button class="hintb" onclick="BT.hintOpen=true;drawBattle()">💡 ヒント</button>`) : ''}</div>` : ''}
+      ${BT.reveal === 'ok' ? `<div class="reveal ok">○ せいかい！ <b>${fr(ansText(q))}</b></div>` : BT.reveal ? `<div class="reveal">こたえ <b>${fr(ansText(q))}</b>${q.h ? `<div class="rh">💡 ${fr(q.h)}</div>` : ''}</div>` : BT.hintBtn && q.h ? (BT.hintOpen ? `<div class="rh">💡 ${fr(q.h)}</div>` : `<button class="hintb" onclick="BT.hintOpen=true;drawBattle()">💡 ヒント</button>`) : ''}</div>` : ''}
     <div id="inp">${q && !BT.wait ? inHtml(q) : BT.btn || ''}</div></div>`;
   BT.fx = null;
 }
 const fmtT = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function bigWord(t, col) { const d = document.createElement('div'); d.className = 'res'; d.innerHTML = `<span class="bw" style="color:${col}">${t}</span>`; document.body.appendChild(d); setTimeout(() => d.remove(), 900); }
 function boom(ch, col) { const d = document.createElement('div'); d.className = 'res'; d.innerHTML = `<span style="color:${col};-webkit-text-stroke:8px #fff;paint-order:stroke fill">${ch}</span>`; document.body.appendChild(d); setTimeout(() => d.remove(), 750); }
 function quitBattle() { if (!confirm('バトルから にげる？（ここまでの けいけんちは もらえるよ）')) return; stopTimer(); if (BT.quit) BT.quit(); else home(); }
 function stopTimer() { if (BT && BT.iv) { clearInterval(BT.iv); BT.iv = null; } }
@@ -90,8 +92,8 @@ function unitBattle(uid, kind) {
   BT.view = () => {
     const m = S.mons[me];
     return { type: u.id[0], title: `${u.name}　${KIND[kind]}`, qhead: `${BT.n + (BT.wait ? 0 : 1)}もんめ${kind === 'easy' ? '' : '　ヒントなし'}${BT.q && BT.q.hard ? '　🔥 ほんきの 1問' : ''}`,
-      en: { key, st: est, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est], hp: BT.enHp, max: BT.enMax, boss: kind !== 'easy' },
-      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: BT.combo, guard: BT.guard } };
+      en: { key, st: est, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est], hp: BT.enHp, max: BT.enMax, boss: kind !== 'easy', note: BT.enHp > 0 ? `あと ${BT.enHp}回 正解で かち` : '' },
+      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: BT.combo, guard: BT.guard, note: missNote() } };
   };
   BT.next = () => {
     BT.reveal = false; BT.hintOpen = false; BT.wait = false; BT.btn = '';
@@ -99,10 +101,12 @@ function unitBattle(uid, kind) {
     else { BT.q = BT.gen(); if (BT.n > 0) BT.msg = `${myN()}は どうする？`; }
     inReset(BT.q); drawBattle();
   };
+  // まちがえて いい 回数（あいては 毎回 こうげき → じぶんの HP − あいての HP。バリアで +1）
+  const missNote = () => { if (kind === 'chal') return 'ミスは 0回'; const k = BT.meHp - BT.enHp + (BT.guard ? 1 : 0); return k > 0 ? `ミス OK あと ${k}回` : k === 0 ? 'もう ミス できない！' : 'ピンチ！ れんぞく正解で バリアを'; };
   // あいての こうげき
   const enemyTurn = after => {
-    if (BT.guard) { BT.guard = false; BT.msg = `${enS}の こうげき！ …バリアで ふせいだ！`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
-    else { BT.meHp--; BT.msg = `${enS}の こうげき！ ${myN()}に 1 ダメージ！`; BT.fx = { me: '−1' }; sfx('dmg'); drawBattle('x'); }
+    if (BT.guard) { BT.guard = false; BT.msg = `${enS}の はんげき！ …バリアで ふせいだ！`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
+    else { BT.meHp--; BT.msg = `${enS}の はんげき！ ${myN()}に 1 ダメージ！`; BT.fx = { me: '−1' }; sfx('dmg'); drawBattle('x'); }
     if (BT.meHp <= 0) return setTimeout(() => BT && BT.finish(), 1000);
     after();
   };
@@ -112,17 +116,19 @@ function unitBattle(uid, kind) {
       BT.ok++; BT.enHp--; BT.combo++; BT.exp += kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8;
       const sp = BT.combo >= 3, m = S.mons[me];
       const hitNow = () => {
-        if (sp) { BT.combo = 0; BT.guard = true; BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ バリアを はった！`; }
-        else BT.msg = `${myN()}の こうげき！`;
+        if (sp) { BT.combo = 0; BT.guard = true; BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ ${enS}に 1 ダメージ！ さらに バリアを はった！`; }
+        else BT.msg = `${myN()}の こうげき！ ${enS}に 1 ダメージ！`;
         BT.fx = { en: '−1', combo: !sp && BT.combo >= 2 ? `${BT.combo} COMBO!` : '' }; sfx('hit'); drawBattle('o');
-        if (BT.enHp <= 0) return setTimeout(() => BT && BT.finish(), 1000);
-        setTimeout(() => BT && enemyTurn(() => setTimeout(() => BT && BT.next(), 1000)), 900);
+        if (BT.enHp <= 0) return setTimeout(() => { if (!BT) return; BT.msg = `${enS}は たおれた！`; drawBattle(); setTimeout(() => BT && BT.finish(), 1100); }, 1100);
+        setTimeout(() => BT && enemyTurn(() => setTimeout(() => BT && BT.next(), 1300)), 1300);
       };
-      if (sp) { cutIn(me, m.st, myN(), WAZA[me] || 'ひっさつわざ'); setTimeout(() => BT && hitNow(), 1250); } else hitNow();
+      // ① せいかい！ → ② こちらの こうげき（ひっさつわざ）→ ③ あいての はんげき
+      BT.enHp++; BT.msg = '<b>せいかい！</b>'; BT.reveal = 'ok'; bigWord('せいかい！', '#3DBE4E'); sfx('go'); drawBattle();
+      setTimeout(() => { if (!BT) return; BT.enHp--; if (sp) { cutIn(me, m.st, myN(), WAZA[me] || 'ひっさつわざ'); setTimeout(() => BT && hitNow(), 1250); } else hitNow(); }, 900);
     } else {
-      BT.combo = 0; BT.reveal = true; BT.msg = `${myN()}の こうげきは はずれた！`; BT.fx = { en: 'MISS' }; sfx('miss'); drawBattle('miss');
+      BT.combo = 0; BT.reveal = true; BT.msg = `<b>ざんねん…</b> ${myN()}の こうげきは はずれた！`; BT.fx = { en: 'MISS' }; bigWord('ざんねん…', '#F0643C'); sfx('miss'); drawBattle('miss');
       if (kind === 'chal') { stopTimer(); BT.chalMiss = true; return setTimeout(() => { if (!BT) return; BT.msg = `ちょうせんは ミス 0 が じょうけん… ${enS}の かち！`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); drawBattle('x'); }, 900); }
-      setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }), 900);
+      setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }), 1300);
     }
   };
   if (kind === 'chal') { BT.limit = 7 * 60 * 1000; BT.t0 = Date.now(); BT.iv = setInterval(() => { if (!BT) return; const el = $('#tm'); const left = BT.limit - (Date.now() - BT.t0); if (el) el.textContent = fmtT(left); if (left <= 0) { stopTimer(); BT.wait = true; BT.timeout = true; BT.finish(); } }, 500); }
