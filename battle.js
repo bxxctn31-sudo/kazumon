@@ -53,8 +53,8 @@ function quitBattle() { if (!confirm('バトルから にげる？（ここま�
 function stopTimer() { if (BT && BT.iv) { clearInterval(BT.iv); BT.iv = null; } }
 
 // ひっさつわざの 演出
-function cutIn(key, st, name, waza) {
-  const d = document.createElement('div'); d.className = 'cutin';
+function cutIn(key, st, name, waza, foe) {
+  const d = document.createElement('div'); d.className = 'cutin' + (foe ? ' foe' : '');
   d.innerHTML = `<div class="rays"></div><div class="cm">${monSvg(key, st, { size: 230 })}</div><div class="band">${waza}！</div><div class="cn">${esc(name)}の ひっさつわざ！</div>`;
   document.body.appendChild(d); sfx('sp'); setTimeout(() => d.remove(), 1300);
 }
@@ -130,7 +130,13 @@ function unitBattle(uid, kind) {
       setTimeout(() => { if (!BT) return; BT.enHp--; if (sp) { cutIn(me, m.st, myN(), WAZA[me] || 'ひっさつわざ'); setTimeout(() => BT && hitNow(), 1250); } else hitNow(); }, 900);
     } else {
       BT.combo = 0; BT.reveal = true; BT.msg = `<b>ざんねん…</b> ${myN()}の こうげきは はずれた！`; BT.fx = { en: 'MISS' }; bigWord('ざんねん…', '#F0643C'); sfx('miss'); drawBattle('miss');
-      if (kind === 'chal') { stopTimer(); BT.chalMiss = true; return setTimeout(() => { if (!BT) return; BT.msg = `ちょうせんは ミス 0 が じょうけん… ${enS}の かち！`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); drawBattle('x'); }, 900); }
+      if (kind === 'chal') { stopTimer(); BT.chalMiss = true;   // ちょうせんは ミス 0。あいての ひっさつわざで いっきに 0 に
+        return setTimeout(() => { if (!BT) return; BT.msg = `${enS}は チャンスを のがさない！`; drawBattle();
+          setTimeout(() => { if (!BT) return; cutIn(key, est, enS, WAZA[key] || 'ひっさつわざ', true);
+            setTimeout(() => { if (!BT) return; const all = BT.meHp; BT.fx = { me: `−${all}` }; BT.msg = `${enS}の <b>${WAZA[key] || 'ひっさつわざ'}</b>！ ${myN()}に ${all} ダメージ！`; sfx('dmg'); drawBattle('x');
+              const drain = setInterval(() => { if (!BT) return clearInterval(drain); BT.meHp = Math.max(0, BT.meHp - 1); BT.fx = {}; drawBattle(); if (BT.meHp <= 0) { clearInterval(drain);
+                setTimeout(() => { if (!BT) return; BT.msg = `${myN()}は たおれた… ちょうせんは 1回でも まちがえると まけ！`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); sfx('lose'); drawBattle(); }, 700); } }, 90);
+            }, 1300); }, 900); }, 900); }
       setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }), 1300);
     }
   };

@@ -203,3 +203,5 @@ textarea.tx{font-size:15px;height:160px}
 .stbl td small{display:block;font-size:10px;color:#55607E}.stbl td.lo{background:#FFE1DC;color:#B3261E;font-weight:800}.stbl td.hi{background:#DDF5E3;color:#1F7A38;font-weight:800}
 .stbl td.na{color:#AAB}.stbl td.wk{color:#B3261E;font-size:12px;white-space:normal;text-align:left}.stbl tr.avg td{font-weight:900;background:#FFF6D6}
 @media print{.noprint,.top .back{display:none!important}.scr{background:#fff!important;padding:0}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.stbl table{min-width:0;font-size:11px}}
+
+.cutin.foe{background:radial-gradient(circle,#FFB0B0 0,#C62828 45%,#2A0A3A 85%)}.cutin.foe .cm{animation:slR .35s both}.cutin.foe .band{background:#2A0A3A;transform:rotate(6deg)}

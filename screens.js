@@ -77,7 +77,7 @@ function unitScreen(id) {
   const u = U(id), s = us(id), key = UNIT_MON[id], got = !!S.mons[key], pos = sgPos(id), t = TYPES[id[0]];
   const sqs = [['スタート', '', null, ''], ['かいせつ', 'たたかう まえに こつを おぼえよう', `kaisetsu('${id}')`, ''], ['やさしい', '🎯6 ❤9　やせいの カズモンを つかまえろ！ 💡ヒントあり', `unitBattle('${id}','easy')`, s.easy ? `クリア ${s.easy}回` : ''],
     ['ゲット！', got ? `${monName(key, 0)} を ゲットずみ` : 'やさしいを クリアすると…？', null, ''], ['ボス', '🎯8 ❤10　ボスを たおして かけら・バッジを ゲット！ ひっさつわざは 1回だけ。さいごに ほんきの 1問', `unitBattle('${id}','norm')`, s.norm ? `クリア ${s.norm}回${s.normDay === today() ? '（きょうの かけらは もらった）' : ''}` : ''],
-    ['ちょうせん', '🎯10 ❤10　7分・ミス0で こうげき+5と きせかえ！', `unitBattle('${id}','chal')`, s.chal ? `クリア ${s.chal}回` : ''], ['ゴール', 'この 単元を せいは！', null, '']];
+    ['ちょうせん', '🎯10 ❤10　7分。1回でも まちがえると あいての ひっさつわざで まけ！ かつと こうげき+5と きせかえ', `unitBattle('${id}','chal')`, s.chal ? `クリア ${s.chal}回` : ''], ['ゴール', 'この 単元を せいは！', null, '']];
   const open = i => i === 1 || i === 2 || (i === 4 && s.easy > 0) || (i === 5 && s.norm > 0);
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(u.name, `mapScreen('${id[0]}')`)}
     <div class="card" style="display:flex;gap:12px;align-items:center">${monSvg(key, got ? Math.max(0, S.mons[key].st) : 0, { size: 90, sh: !got, wear: got && S.mons[key].wear })}<div>${typeTag(id[0])} <b>${t.dom}</b><div class="sub">${u.grade}の ないよう。すむ カズモン：<b>${got ? MON[key].name.join(' → ') : '？？？'}</b></div></div></div>
