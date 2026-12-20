@@ -132,24 +132,46 @@ function zukanDetail(k) {
 }
 
 // ---- なかま（チーム・しんか） ----
+let partyDet = null;
+const redrawParty = () => { const y = window.scrollY; partyDet ? monDetail(partyDet) : partyScreen(); window.scrollTo(0, y); };
 function partyScreen() {
-  window.scrollTo(0, 0);
-  const keys = SPECIES.filter(k => S.mons[k]);
-  $('#app').innerHTML = `<div class="scr paper">${head('なかま')}
-    <div class="card"><b>⚔️ バトルチーム（3体まで・👑が リーダー）</b><div class="row" style="margin-top:8px">${S.party.map((k, i) => `<div style="text-align:center">${mDraw(k, 80)}<div style="font-size:13px;font-weight:800">${i === 0 ? '👑 ' : ''}${monName(k, S.mons[k].st)}</div></div>`).join('')}</div>
-      <p class="sub" style="margin:4px 0">👑 リーダーが バトルに でて けいけんちを もらう。タワーと たいせんは 3体 そうでで たたかう！</p></div>
-    ${keys.map(k => { const m = S.mons[k], ev = evoCheck(k), inP = S.party.indexOf(k);
-      return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${mDraw(k, 100)}<div style="flex:1"><b style="font-size:20px">${monName(k, m.st)}</b> ${typeTag(MON[k].type)}<div class="sub">Lv ${m.lv}（上限 ${lvCap()}）　こうげき ${statAtk(m)}${m.atk ? `（+${m.atk}）` : ''}　HP ${statHp(m)}　なかよし ${m.nk || 0}/10</div>
-        <div class="row" style="margin-top:6px">${inP === 0 ? '<span class="tag" style="background:#FFB800">リーダー</span>' : `<button class="btn wh" style="font-size:15px;padding:6px 12px" onclick="setLead('${k}')">リーダーにする</button>`}
-        ${inP > 0 ? `<button class="btn wh" style="font-size:15px;padding:6px 12px" onclick="togP('${k}')">チームから はずす</button>` : inP < 0 ? `<button class="btn wh" style="font-size:15px;padding:6px 12px" onclick="togP('${k}')">チームに 入れる</button>` : ''}</div></div></div>
-        <div class="wz"><b>ひっさつわざ「${WAZA[k]}」</b><div class="row">${Object.entries(WTYPE).map(([w, t]) => `<button class="${(m.waza || 'guard') === w ? 'on' : ''}" onclick="setWaza('${k}','${w}')">${t[0]} ${t[1]}<small>${t[2]}</small></button>`).join('')}</div></div>
-        ${ev ? `<div style="margin-top:8px;background:#F4F7FD;border-radius:14px;padding:8px 12px"><b>${MON[k].name[ev.to]} への しんか</b>${ev.items.map(([t, ok]) => `<div style="font-size:15px">${ok ? '✅' : '⬜'} ${t}</div>`).join('')}
-          ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:6px" onclick="evolve('${k}')">しんか させる！（${ev.use.map(t => TYPES[t].kakera).join('・')}を つかう）</button>` : ''}</div>` : '<div class="sub">さいごの すがた！</div>'}</div>`; }).join('')}
-    <p class="sub">まだ 見ぬ カズモンが 単元の どこかに かくれている…！「やさしい」で かつと なかまに なるぞ。</p></div>`;
+  window.scrollTo(0, 0); partyDet = null;
+  const own = SPECIES.filter(k => S.mons[k]);
+  const slot = i => { const k = S.party[i];
+    if (!k) return `<button class="pslot add" onclick="toast('下の カズモンを タッチして「チームに 入れる」')">＋</button>`;
+    return `<button class="pslot${i === 0 ? ' ld' : ''}" onclick="monDetail('${k}')">${i === 0 ? '<span class="crown">👑</span>' : ''}${mDraw(k, 64)}<b>${esc(dispName(k))}</b><small>Lv ${S.mons[k].lv}</small></button>`; };
+  const card = k => { const m = S.mons[k];
+    if (!m) return `<div class="pcard none">${monSvg(k, 0, { size: 64, sh: true })}<b>？？？</b></div>`;
+    const ev = evoCheck(k), inP = S.party.indexOf(k);
+    return `<button class="pcard${ev && ev.ok ? ' evo' : ''}" onclick="monDetail('${k}')">${ev && ev.ok ? '<span class="evtag">しんか!</span>' : ''}${inP >= 0 ? `<span class="intag">${inP === 0 ? '👑' : 'チーム'}</span>` : ''}
+      ${mDraw(k, 72)}<b>${esc(dispName(k))}</b><small>Lv ${m.lv}</small>${typeTag(MON[k].type)}</button>`; };
+  $('#app').innerHTML = `<div class="scr paper">${head(`なかま　${own.length} / ${SPECIES.length}`)}
+    <div class="ptitle">⚔️ バトルチーム</div><div class="pteam">${[0, 1, 2].map(slot).join('')}</div>
+    <div class="ptitle">もっている カズモン</div><div class="pgrid">${[...own, ...SPECIES.filter(k => !S.mons[k])].map(card).join('')}</div></div>`;
 }
-function setWaza(k, w) { S.mons[k].waza = w; save(); const y = window.scrollY; partyScreen(); window.scrollTo(0, y); toast(`${WTYPE[w][0]} ${WTYPE[w][1]} に した！`); }
-function setLead(k) { S.party = [k, ...S.party.filter(x => x !== k)].slice(0, 3); save(); partyScreen(); }
-function togP(k) { const i = S.party.indexOf(k); if (i > 0) S.party.splice(i, 1); else if (i < 0) { if (S.party.length >= 3) return toast('チームは 3体まで。だれかを はずしてね'); S.party.push(k); } save(); partyScreen(); }
+function monDetail(k) {
+  const m = S.mons[k]; if (!m) return; partyDet = k; window.scrollTo(0, 0);
+  const t = TYPES[MON[k].type], ev = evoCheck(k), inP = S.party.indexOf(k), w = m.waza || 'guard';
+  const bar = (ic, lb, v, mx, col) => `<div class="sbar"><span>${ic} ${lb}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100, v / mx * 100)}%;background:${col}"></i></div>`;
+  let evo = '<div class="pdone">✨ さいごの すがた！</div>';
+  if (ev) { const have = ['A', 'B', 'C', 'D'].filter(x => S.kakera[x] > 0).length;
+    const lb = m.st === 0 ? ['🏆<br>ボスを たおす', `⬆️<br>Lv ${m.lv}/${EVO.lv2}`, '💎<br>ほかの 色の かけら'] : [`⬆️<br>Lv ${m.lv}/${EVO.lv3}`, `💎<br>かけら ${Math.min(have, 3)}/3色`];
+    evo = `<div class="ptitle">しんかまで　<small>${MON[k].name[ev.to]} へ</small></div><div class="echips">${ev.items.map(([, ok], i) => `<div class="echip${ok ? ' ok' : ''}">${ok ? '<i>✔</i>' : ''}${lb[i]}</div>`).join('')}</div>
+      ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:8px" onclick="evolve('${k}')">✨ しんか させる！</button>` : ''}`; }
+  $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('なかま', 'partyScreen()').replace('>もどる<', '>とじる<')}
+    <div class="pcard big"><div style="position:absolute;right:12px;top:10px">${typeTag(MON[k].type)}</div>${mDraw(k, 150, { cls: 'bob' })}<div class="pname">${esc(dispName(k))}</div><div class="sub">${monName(k, m.st)}　Lv ${m.lv}${m.lv >= lvCap() ? '（上限）' : ''}</div>
+      <div class="pstats">${bar('⚔️', 'こうげき', statAtk(m), 150, '#F0643C')}${bar('❤️', 'HP', statHp(m), 300, '#3DB45C')}</div></div>
+    <div class="ptitle">ひっさつわざ「${WAZA[k]}」</div>
+    <div class="wchips">${Object.entries(WTYPE).map(([x, tt]) => `<button class="wchip${w === x ? ' on' : ''}" onclick="setWaza('${k}','${x}')"><span>${tt[0]}</span>${tt[1]}</button>`).join('')}</div>
+    <div class="sub" style="margin:-2px 0 6px;text-align:center">${WTYPE[w][2]}</div>
+    ${evo}
+    <div class="pbtns">${inP === 0 ? '<div class="pbtn lead">👑 リーダー</div>' : `<button class="pbtn lead" onclick="setLead('${k}')">👑 リーダーに</button>`}
+      ${inP > 0 ? `<button class="pbtn" onclick="togP('${k}')">チームから はずす</button>` : inP < 0 ? `<button class="pbtn" onclick="togP('${k}')">チームに 入れる</button>` : ''}</div>
+    <button class="link" onclick="kiseScreen('${k}')">きせかえ ▶</button></div>`;
+}
+function setWaza(k, w) { S.mons[k].waza = w; save(); redrawParty(); toast(`${WTYPE[w][0]} ${WTYPE[w][1]} に した！`); }
+function setLead(k) { S.party = [k, ...S.party.filter(x => x !== k)].slice(0, 3); save(); redrawParty(); }
+function togP(k) { const i = S.party.indexOf(k); if (i > 0) S.party.splice(i, 1); else if (i < 0) { if (S.party.length >= 3) return toast('チームは 3体まで。だれかを はずしてね'); S.party.push(k); } save(); redrawParty(); }
 function evolve(k) {
   const ev = evoCheck(k); if (!ev || !ev.ok) return;
   ev.use.forEach(t => S.kakera[t]--); const m = S.mons[k], from = m.st; m.st = ev.to; save();
