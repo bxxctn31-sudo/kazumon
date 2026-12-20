@@ -1,27 +1,69 @@
 // ===== カズモン：バトル（問題を とくと こうげき）。単元・タワー・たいせん で つかう =====
 let BT = null;
-const KIND = { easy: 'やさしい', norm: 'ふつう（ボス）', chal: 'ちょうせん' };
+const KIND = { easy: 'やさしい', norm: 'ボス', chal: 'ちょうせん' };
+const WAZA = { tenten: 'くらいどり タックル', kake: 'かけざん ホーン', placchi: 'つうぶん パンチ', moji: 'エックス スパーク', koron: 'かくど ローリング', kame: 'そうじ シールド',
+  tile: 'タイル スタンプ', enban: 'えんしゅう ビーム', toke: 'とけい ベル', hayate: 'はやさ ダッシュ', shark: 'パーセント バイト', graphy: 'グラフ ウェーブ' };
+// ライフ：あいて / じぶん（＋ おまけ）。ボスの おまけは +2 まで、ちょうせんは おまけなし
+const LIFE = { easy: [6, 9], norm: [8, 10], chal: [10, 10] };
+const BONUS_CAP = { easy: 99, norm: 2, chal: 0 };
 
-// 画面（BT.view() が 敵・みかたの 様子を かえす）
+// ---------- 効果音（ファイルなし。ブラウザで 音を 作る）----------
+let AC = null;
+function sfx(t) {
+  if (S && S.snd === false) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const N = { hit: [[660, 'square', 0, .07], [990, 'square', .06, .09]], dmg: [[180, 'sawtooth', 0, .16], [110, 'sawtooth', .1, .18]], miss: [[300, 'triangle', 0, .12], [220, 'triangle', .1, .16]],
+      sp: [[523, 'square', 0, .08], [659, 'square', .08, .08], [784, 'square', .16, .08], [1046, 'square', .24, .22]], win: [[523, 'square', 0, .12], [659, 'square', .12, .12], [784, 'square', .24, .12], [1046, 'square', .36, .4]],
+      lose: [[392, 'triangle', 0, .2], [330, 'triangle', .2, .2], [262, 'triangle', .4, .45]], go: [[440, 'square', 0, .08], [880, 'square', .1, .14]], guard: [[880, 'sine', 0, .1], [1320, 'sine', .08, .2]] }[t] || [];
+    for (const [f, w, at, d] of N) { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + at;
+      o.type = w; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(.12, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + .02); }
+  } catch (e) { }
+}
+
+// ---------- 画面（BT.view() が 敵・みかたの 様子を かえす）----------
+const pipsHtml = (hp, max) => max <= 16 ? `<div class="pips">${Array.from({ length: max }, (_, i) => `<i class="${i < hp ? (hp / max <= .3 ? 'low' : '') : 'off'}"></i>`).join('')}</div>`
+  : `<div class="hp${hp / max <= .3 ? ' low' : ''}" style="margin-top:5px"><i style="width:${Math.max(0, hp / max * 100)}%"></i></div>`;
 function drawBattle(anim) {
-  const v = BT.view(), q = BT.q, t = TYPES[v.type || 'A'];
-  const stat = (s, cls) => `<div class="st ${cls}"><b>${esc(s.name)}</b><span class="lv">${s.lv != null ? 'Lv ' + s.lv : ''}</span>${s.sub ? `<div style="font-size:13px;font-weight:700;color:#55607E">${s.sub}</div>` : ''}
-    <div class="hp${s.hp / s.max <= .3 ? ' low' : ''}" style="margin-top:4px"><i style="width:${Math.max(0, s.hp / s.max * 100)}%"></i></div></div>`;
+  const v = BT.view(), q = BT.q, t = TYPES[v.type || 'A'], fx = BT.fx || {};
+  const plate = (s, cls) => `<div class="pl ${cls}"><b>${esc(s.name)}</b><span class="lv">${s.lv != null ? 'Lv ' + s.lv : ''}</span>${s.sub ? `<div class="psub">${s.sub}</div>` : ''}
+    ${pipsHtml(Math.max(0, s.hp), s.max)}${s.gauge != null ? `<div class="gauge${s.gauge >= 2 ? ' full' : ''}"><i style="width:${s.gauge / 3 * 100}%"></i></div>` : ''}${s.guard ? '<span class="guard">🛡️</span>' : ''}${cls === 'm' && v.team ? `<div class="team">${v.team.map(m => `<div style="${m.down ? 'opacity:.3' : ''}">${monSvg(m.key, m.st, { size: 26 })}</div>`).join('')}</div>` : ''}</div>`;
+  const enA = anim === 'o' ? 'hit' : anim === 'x' ? 'atkE' : '', meA = anim === 'o' || anim === 'miss' ? 'atk' : anim === 'x' ? 'hit' : '';
   $('#app').innerHTML = `<div class="bt" style="background:${t.bg}">
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn wh" onclick="quitBattle()" style="padding:6px 14px;font-size:16px">にげる</button>
-      <b style="font-size:18px">${v.title}</b>${BT.limit ? `<span class="timer" id="tm">${fmtT(BT.limit - (Date.now() - BT.t0))}</span>` : '<span></span>'}</div>
-    <div class="field">${stat(v.en, 'stE')}<div class="en${anim === 'o' ? ' hit' : anim === 'x' ? ' atk' : ''}">${monSvg(v.en.key, v.en.st, { wear: v.en.wear, size: '100%', style: 'width:100%;height:100%', cls: v.en.boss ? 'bob' : '' })}</div>
-      <div class="me${anim === 'o' ? ' atk' : anim === 'x' ? ' hit' : ''}">${monSvg(v.me.key, v.me.st, { wear: v.me.wear, style: 'width:100%;height:100%;transform:scaleX(-1)' })}</div>${stat(v.me, 'stM')}
-      ${v.team ? `<div style="position:absolute;left:10px;bottom:150px;display:flex;gap:4px">${v.team.map(m => `<div style="width:36px;height:36px;border-radius:50%;background:#fff;${m.down ? 'opacity:.3' : ''}">${monSvg(m.key, m.st, { size: 36 })}</div>`).join('')}</div>` : ''}</div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn wh" onclick="quitBattle()" style="padding:4px 14px;font-size:15px">にげる</button>
+      <span class="btitle">${v.title}</span>${BT.limit ? `<span class="timer" id="tm">${fmtT(BT.limit - (Date.now() - BT.t0))}</span>` : '<span style="width:60px"></span>'}</div>
+    <div class="fld"><div class="gE"></div><div class="gM"></div>
+      ${plate(v.en, 'e')}<div class="en ${enA}">${monSvg(v.en.key, v.en.st, { wear: v.en.wear, size: '100%', style: 'width:100%;height:100%', cls: v.en.boss ? 'bob' : '' })}</div>
+      <div class="me ${meA}">${monSvg(v.me.key, v.me.st, { wear: v.me.wear, size: '100%', style: 'width:100%;height:100%;transform:scaleX(-1)' })}</div>${plate(v.me, 'm')}
+      ${fx.en ? `<div class="pop pe">${fx.en}</div>` : ''}${fx.me ? `<div class="pop pm">${fx.me}</div>` : ''}${fx.stamp ? `<div class="stamp">${fx.stamp}</div>` : ''}${fx.combo ? `<div class="combo">${fx.combo}</div>` : ''}
+      <div class="mb" id="msg">${BT.msg || ''}</div></div>
     ${v.dots ? `<div class="dots">${v.dots.map(d => `<i class="${d}"></i>`).join('')}</div>` : ''}
-    <div class="msg" id="msg">${BT.msg || ''}</div>
-    ${q ? `<div class="qcard">${v.qhead ? `<div class="unit">${v.qhead}</div>` : ''}${fr(q.q)}</div>` : ''}
+    ${q ? `<div class="qcard${q.hard ? ' hard' : ''}">${v.qhead ? `<div class="unit">${v.qhead}</div>` : ''}${fr(q.q)}
+      ${BT.reveal ? `<div class="reveal">こたえ <b>${fr(ansText(q))}</b>${q.h ? `<div class="rh">💡 ${fr(q.h)}</div>` : ''}</div>` : BT.hintBtn && q.h ? (BT.hintOpen ? `<div class="rh">💡 ${fr(q.h)}</div>` : `<button class="hintb" onclick="BT.hintOpen=true;drawBattle()">💡 ヒント</button>`) : ''}</div>` : ''}
     <div id="inp">${q && !BT.wait ? inHtml(q) : BT.btn || ''}</div></div>`;
+  BT.fx = null;
 }
 const fmtT = ms => { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function boom(ch, col) { const d = document.createElement('div'); d.className = 'res'; d.innerHTML = `<span style="color:${col};-webkit-text-stroke:8px #fff;paint-order:stroke fill">${ch}</span>`; document.body.appendChild(d); setTimeout(() => d.remove(), 750); }
-function quitBattle() { if (!confirm('バトルを やめる？（ここまでの けいけんちは もらえるよ）')) return; stopTimer(); if (BT.quit) BT.quit(); else home(); }
+function quitBattle() { if (!confirm('バトルから にげる？（ここまでの けいけんちは もらえるよ）')) return; stopTimer(); if (BT.quit) BT.quit(); else home(); }
 function stopTimer() { if (BT && BT.iv) { clearInterval(BT.iv); BT.iv = null; } }
+
+// ひっさつわざの 演出
+function cutIn(key, st, name, waza) {
+  const d = document.createElement('div'); d.className = 'cutin';
+  d.innerHTML = `<div class="rays"></div><div class="cm">${monSvg(key, st, { size: 230 })}</div><div class="band">${waza}！</div><div class="cn">${esc(name)}の ひっさつわざ！</div>`;
+  document.body.appendChild(d); sfx('sp'); setTimeout(() => d.remove(), 1300);
+}
+// バトルの はじまり（VS）。タッチで とばせる
+function vsIntro(o, cb) {
+  const d = document.createElement('div'); d.className = 'vsin';
+  d.innerHTML = `<div class="va" style="background:linear-gradient(135deg,${TYPES[o.enT].col},#1E2A4A)"></div><div class="vb" style="background:linear-gradient(135deg,${TYPES[o.meT].col},#1E2A4A)"></div>
+    <div class="ve">${monSvg(o.enK, o.enS, { size: 170 })}<div class="nm">${o.enN}</div></div><div class="vw">VS</div>
+    <div class="vm">${monSvg(o.meK, o.meS, { size: 170, style: 'transform:scaleX(-1)' })}<div class="nm">${esc(o.meN)}</div></div>
+    <div class="vc">${o.chips.map(c => `<div>${c}</div>`).join('')}</div><div class="vt">タッチで はじめる</div>`;
+  let done = false; const go = () => { if (done) return; done = true; d.remove(); cb(); };
+  d.onclick = go; document.body.appendChild(d); sfx('go'); setTimeout(go, 2600);
+}
 
 // こたえる
 function answer(i) {
@@ -32,86 +74,99 @@ function answer(i) {
   BT.answer(r === 'o', q);
 }
 // つぎへ ボタン
-const nextBtn = (f = 'BT.next()', label = 'つぎへ →') => `<button class="btn y" style="width:100%;height:70px;font-size:26px" onclick="${f}">${label}</button>`;
+const nextBtn = (f = 'BT.next()', label = 'つぎへ ▶') => `<button class="btn y" style="width:100%;height:70px;font-size:26px" onclick="${f}">${label}</button>`;
 
-// ---------- 単元の バトル（やさしい・ふつう・ちょうせん）----------
+// ---------- 単元の バトル（やさしい・ボス・ちょうせん）----------
+// 1問ごとに：正解なら こちらが 先に こうげき → あいてが かならず こうげき（たおしたら なし）
 function unitBattle(uid, kind) {
-  const u = U(uid), key = UNIT_MON[uid], me = lead(), est = kind === 'easy' ? 0 : kind === 'norm' ? 1 : 2;
-  const gens = kind === 'easy' ? u.easy : u.norm;
-  BT = { kind, uid, slots: [], n: 0, ok: 0, tries: 0, exp: 0, hits: 0, wrong: 0, qi: 0,
-    enMax: kind === 'norm' ? 8 : 10, meMax: kind === 'easy' ? 10 : kind === 'norm' ? 3 : 1,
-    msg: kind === 'easy' ? `やせいの <b>${monName(key, 0)}</b> が あらわれた！ 10問 ぜんぶ ○ で ゲット！ まちがえても 数を かえて もう一度。` :
-      kind === 'norm' ? `ボスの <b>${monName(key, 1)}</b> が あらわれた！ ヒントなし。10問中 8問 ○ で かち！` : `ちょうせんしゃ <b>${monName(key, 2)}</b>！ 7分いないに 10問 ぜんぶ ○ で クリア！` };
-  if (kind === 'chal') { BT.limit = 7 * 60 * 1000; BT.t0 = Date.now(); BT.iv = setInterval(() => { const el = $('#tm'); const left = BT.limit - (Date.now() - BT.t0); if (el) el.textContent = fmtT(left); if (left <= 0) { stopTimer(); BT.wait = true; BT.timeout = true; BT.finish(); } }, 500); }
-  BT.gen = () => { const g = GEN[gens[BT.qi++ % gens.length]](); return g; };
+  const u = U(uid), key = UNIT_MON[uid], me = lead(), m0 = S.mons[me], est = kind === 'easy' ? 0 : kind === 'norm' ? 1 : 2;
+  const gens = kind === 'easy' ? u.easy : u.norm, adv = typeMul(MON[me].type, MON[key].type) > 1;
+  const raw = 2 * m0.st + (adv ? 2 : 0), bonus = Math.min(raw, BONUS_CAP[kind]);
+  const [enMax, meBase] = LIFE[kind], enName = kind === 'easy' ? `やせいの ${monName(key, 0)}` : kind === 'norm' ? `ボスの ${monName(key, 1)}` : `ちょうせんしゃ ${monName(key, 2)}`;
+  const myN = () => dispName(me), enS = monName(key, est);
+  BT = { kind, uid, n: 0, ok: 0, exp: 0, enHp: enMax, enMax, meMax: meBase + bonus, meHp: meBase + bonus, combo: 0, guard: false, hardUsed: false, qi: 0, hintBtn: kind === 'easy',
+    msg: kind === 'easy' ? `${enName}が とびだしてきた！` : kind === 'norm' ? `${enName}が たちはだかった！` : `${enName}が しょうぶを いどんできた！` };
+  BT.gen = () => GEN[gens[BT.qi++ % gens.length]]();
   BT.view = () => {
-    const m = S.mons[me], done = kind === 'easy' ? BT.ok : BT.n;
-    return { type: u.id[0], title: `${u.name}　${KIND[kind]}`, qhead: `${BT.slots.length < 10 ? `${(kind === 'easy' ? BT.ok : BT.n) + 1} / 10 問` : ''}　${kind === 'easy' ? '💡ヒントあり' : 'ヒントなし'}`,
-      en: { key, st: est, name: monName(key, est), lv: [5, 15, 30][est], hp: BT.enMax - BT.hits, max: BT.enMax, boss: kind !== 'easy' },
-      me: { key: me, st: m.st, wear: m.wear, name: dispName(me), lv: m.lv, hp: Math.max(kind === 'easy' ? 1 : 0, BT.meMax - BT.wrong), max: BT.meMax },
-      dots: Array.from({ length: 10 }, (_, i) => BT.slots[i] || (i === done ? 'now' : '')) };
+    const m = S.mons[me];
+    return { type: u.id[0], title: `${u.name}　${KIND[kind]}`, qhead: `${BT.n + (BT.wait ? 0 : 1)}もんめ${kind === 'easy' ? '' : '　ヒントなし'}${BT.q && BT.q.hard ? '　🔥 ほんきの 1問' : ''}`,
+      en: { key, st: est, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est], hp: BT.enHp, max: BT.enMax, boss: kind !== 'easy' },
+      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: BT.combo, guard: BT.guard } };
   };
   BT.next = () => {
-    if ((kind === 'easy' && BT.ok >= 10) || (kind !== 'easy' && BT.n >= 10)) return BT.finish();
-    BT.q = BT.gen(); BT.wait = false; inReset(BT.q); drawBattle();
+    BT.reveal = false; BT.hintOpen = false; BT.wait = false; BT.btn = '';
+    if (kind !== 'easy' && BT.enHp === 1 && !BT.hardUsed && GEN[u.hard]) { BT.hardUsed = true; BT.q = Object.assign(GEN[u.hard](), { hard: true }); BT.msg = `${enName}が ほんきを だした！ さいごの 1問！`; }
+    else { BT.q = BT.gen(); if (BT.n > 0) BT.msg = `${myN()}は どうする？`; }
+    inReset(BT.q); drawBattle();
+  };
+  // あいての こうげき
+  const enemyTurn = after => {
+    if (BT.guard) { BT.guard = false; BT.msg = `${enS}の こうげき！ …バリアで ふせいだ！`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
+    else { BT.meHp--; BT.msg = `${enS}の こうげき！ ${myN()}に 1 ダメージ！`; BT.fx = { me: '−1' }; sfx('dmg'); drawBattle('x'); }
+    if (BT.meHp <= 0) return setTimeout(() => BT && BT.finish(), 1000);
+    after();
   };
   BT.answer = (ok, q) => {
-    rec(u.id[0], ok); BT.tries++;
+    rec(u.id[0], ok); BT.n++; BT.wait = true;
     if (ok) {
-      BT.slots[kind === 'easy' ? BT.ok : BT.n] = 'o'; BT.ok++; if (kind !== 'easy') BT.n++;
-      BT.hits = Math.min(BT.enMax, BT.hits + 1); BT.exp += kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8;
-      const mul = typeMul(MON[me].type, MON[key].type);
-      BT.msg = `<b>せいかい！</b> ${monName(me, S.mons[me].st)}の こうげき！${mul > 1 ? ' <b>こうかは ばつぐんだ！</b>' : ''}`;
-      BT.wait = true; boom('○', '#3DBE4E'); drawBattle('o'); setTimeout(() => BT && BT.next(), 850);
+      BT.ok++; BT.enHp--; BT.combo++; BT.exp += kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8;
+      const sp = BT.combo >= 3, m = S.mons[me];
+      const hitNow = () => {
+        if (sp) { BT.combo = 0; BT.guard = true; BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ バリアを はった！`; }
+        else BT.msg = `${myN()}の こうげき！`;
+        BT.fx = { en: '−1', combo: !sp && BT.combo >= 2 ? `${BT.combo} COMBO!` : '' }; sfx('hit'); drawBattle('o');
+        if (BT.enHp <= 0) return setTimeout(() => BT && BT.finish(), 1000);
+        setTimeout(() => BT && enemyTurn(() => setTimeout(() => BT && BT.next(), 1000)), 900);
+      };
+      if (sp) { cutIn(me, m.st, myN(), WAZA[me] || 'ひっさつわざ'); setTimeout(() => BT && hitNow(), 1250); } else hitNow();
     } else {
-      BT.wrong++;
-      if (kind === 'easy') { BT.msg = `ざんねん… 答えは <b>${ansText(q)}</b>。${q.h ? `<br>💡 ${fr(q.h)}` : ''}<br>数を かえて もう一度 でるよ。`; }
-      else { BT.slots[BT.n] = 'x'; BT.n++; BT.msg = `ざんねん… 答えは <b>${ansText(q)}</b>。`; }
-      BT.wait = true; boom('×', '#F0643C');
-      if (kind === 'chal') { stopTimer(); BT.btn = nextBtn('BT.finish()', 'けっかへ'); }
-      else if (kind === 'norm' && BT.wrong >= 3) { BT.btn = nextBtn('BT.finish()', 'けっかへ'); }
-      else BT.btn = nextBtn();
-      drawBattle('x');
+      BT.combo = 0; BT.reveal = true; BT.msg = `${myN()}の こうげきは はずれた！`; BT.fx = { en: 'MISS' }; sfx('miss'); drawBattle('miss');
+      if (kind === 'chal') { stopTimer(); BT.chalMiss = true; return setTimeout(() => { if (!BT) return; BT.msg = `ちょうせんは ミス 0 が じょうけん… ${enS}の かち！`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); drawBattle('x'); }, 900); }
+      setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }), 900);
     }
   };
+  if (kind === 'chal') { BT.limit = 7 * 60 * 1000; BT.t0 = Date.now(); BT.iv = setInterval(() => { if (!BT) return; const el = $('#tm'); const left = BT.limit - (Date.now() - BT.t0); if (el) el.textContent = fmtT(left); if (left <= 0) { stopTimer(); BT.wait = true; BT.timeout = true; BT.finish(); } }, 500); }
   BT.finish = () => {
+    if (!BT || BT.done) return; BT.done = true;
     stopTimer(); const s = us(uid), m = S.mons[me], out = [];
-    let win = kind === 'easy' ? BT.ok >= 10 : kind === 'norm' ? BT.ok >= 8 : BT.ok >= 10 && !BT.timeout;
+    const win = BT.enHp <= 0 && !BT.timeout && !BT.chalMiss;
     let exp = BT.exp + (win ? { easy: 20, norm: 40, chal: 60 }[kind] : 0), newMon = null, evoNote = '';
     if (win) {
       if (kind === 'easy') { s.easy++; if (addMon(key)) newMon = key; }
       if (kind === 'norm') {
         const first = !s.norm; s.norm++;
-        if (s.normDay !== today()) { const n = first ? 2 : 1; S.kakera[u.id[0]] += n; s.normDay = today(); out.push(`${gem(u.id[0])} ${TYPES[u.id[0]].kakera}を <b>${n}こ</b> ゲット！`); }
-        else out.push('かけらは 1日1回（この 単元は きょう もらったよ）');
-        const b = badges(); if (b.length && first) out.push(`バッジ：${b.map(d => TYPES[d].name).join('・')}（レベルの 上限 ${lvCap()}）`);
+        if (s.normDay !== today()) { const n = first ? 2 : 1; S.kakera[u.id[0]] += n; s.normDay = today(); out.push(`${gem(u.id[0])}<br>${TYPES[u.id[0]].kakera}<br>×${n}`); }
+        const b = badges(); if (b.length && first) out.push(`🏅<br>${b.map(d => TYPES[d].name).join('・')}<br>バッジ`);
       }
-      if (kind === 'chal') {
-        if (!s.chal) { m.atk = (m.atk || 0) + 5; out.push(`${monName(me, m.st)}の こうげきが <b>+5</b>！`); const k = nextKise(); if (k) out.push(`きせかえ「<b>${k.name}</b>」を ゲット！`); }
-        s.chal++;
-      }
+      if (kind === 'chal' && !s.chal) { m.atk = (m.atk || 0) + 5; out.push('💪<br>こうげき<br>+5'); const k = nextKise(); if (k) out.push(`👕<br>${k.name}`); }
+      if (kind === 'chal') s.chal++;
     }
-    const up = giveExp(me, exp); if (win) addNk(m);
-    const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<p style="font-weight:900;color:#C2337A">${monName(me, m.st)}が しんか できるよ！「なかま」で しんかさせよう</p>`;
-    save();
-    const lines = [`せいかい ${BT.ok}問${kind === 'easy' ? `（とけた 回数 ${BT.tries}回）` : ' / 10問'}`, `けいけんち +${exp}${up ? `　<b>レベル ${m.lv} に アップ！</b>` : ''}`, ...out];
-    if (m.lv >= lvCap()) lines.push(`レベルの 上限（${lvCap()}）。ふつうを クリアして バッジを ふやそう`);
-    const tout = BT.timeout; BT = null;
-    $('#app').innerHTML = `<div class="scr" style="background:${TYPES[u.id[0]].bg}"><div class="card" style="text-align:center">
-      <h1 class="t" style="font-size:40px;color:${win ? '#E08A00' : '#55607E'}">${win ? (kind === 'easy' ? 'クリア！' : kind === 'norm' ? 'ボスに かった！' : 'ちょうせん せいこう！') : (tout ? 'じかん ぎれ！' : 'おしい！')}</h1>
-      <div style="display:flex;justify-content:center;gap:20px;align-items:flex-end">${mDraw(me, 150, { cls: 'bob' })}${monSvg(key, est, { size: 120 })}</div>
-      ${lines.map(l => `<p style="font-size:19px;margin:6px 0">${l}</p>`).join('')}${evoNote}
-      ${!win ? `<p class="sub">${kind === 'norm' ? '8問 ○ で かち。やさしいで れんしゅう してから もう一度！' : kind === 'chal' ? '10問 ぜんぶ ○ が じょうけん。おちついて もう一度！' : ''}</p>` : ''}</div>
-      ${newMon ? nextBtn(`getScreen('${newMon}','${uid}')`, 'つぎへ →') : `${nextBtn(`unitScreen('${uid}')`, 'すごろくへ もどる')}${!win ? `<button class="link" onclick="unitBattle('${uid}','${kind}')">もう一度 ちょうせん</button>` : ''}`}</div>`;
+    const lv0 = m.lv, up = giveExp(me, exp); if (win) addNk(m);
+    if (exp) out.push(`✨<br>けいけんち<br>+${exp}`);
+    const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<p class="evn">おや…？ ${esc(dispName(me))}の ようすが…！「なかま」で しんかさせよう</p>`;
+    save(); const tout = BT.timeout; BT = null; sfx(win ? 'win' : 'lose');
+    const star = win ? (kind === 'easy' ? 1 : kind === 'norm' ? 2 : 3) : 0;
+    $('#app').innerHTML = `<div class="scr winbg" style="text-align:center">
+      <div class="${win ? 'wword' : 'lword'}">${win ? 'WIN!' : tout ? 'TIME UP' : 'LOSE…'}</div>${win ? `<div style="font-size:30px">${'⭐'.repeat(star)}</div>` : ''}
+      <div style="display:inline-block">${mDraw(me, 180, { cls: win ? 'bob' : '' })}</div>
+      <p class="wmsg">${win ? (newMon ? `やったー！ ${monName(key, 0)}を つかまえた！` : `${enName}を たおした！`) : tout ? 'じかん ぎれ… もう いちど いどもう！' : `${esc(myN())}は たおれてしまった… もう いちど いどもう！`}</p>
+      <div class="dark" style="text-align:left;padding:10px 14px;margin:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(dispName(me))}</b><b style="color:#FFD84D">Lv ${lv0}${up ? ` → ${m.lv} ⬆` : ''}</b></div>
+        <div class="xp" style="margin-top:6px"><i style="width:${m.lv >= lvCap() ? 100 : m.exp / needExp(m.lv) * 100}%"></i></div>${m.lv >= lvCap() ? `<div class="sub">レベルの 上限（${lvCap()}）。ボスを たおして バッジを ふやそう</div>` : ''}</div>
+      <div class="rw">${out.map(x => `<div>${x}</div>`).join('')}</div>${evoNote}
+      ${!win ? `<p class="sub" style="color:#C9D4FF">${kind === 'easy' ? 'まちがえた 問題の こたえと 💡を 見なおそう。' : kind === 'norm' ? 'やさしいで しゅぎょう してから また いどもう！' : '1回でも まちがえたら まけ。おちついて！'}</p>` : ''}
+      ${newMon ? nextBtn(`getScreen('${newMon}','${uid}')`, 'つぎへ ▶') : `${!win ? `<button class="btn y" style="width:100%;height:70px;font-size:26px;margin-bottom:10px" onclick="unitBattle('${uid}','${kind}')">もう いちど いどむ</button>` : ''}${win ? nextBtn(`unitScreen('${uid}')`, 'すごろくへ ▶') : `<button class="btn wh" style="width:100%" onclick="unitScreen('${uid}')">すごろくへ もどる</button>`}`}</div>`;
   };
-  BT.quit = () => { const m = S.mons[me]; giveExp(me, BT.exp); save(); BT = null; unitScreen(uid); };
-  BT.next();
+  BT.quit = () => { stopTimer(); giveExp(me, BT.exp); save(); BT = null; unitScreen(uid); };
+  const chips = [`🎯 あいての<br>ライフ ${enMax}`, `❤️ じぶんの<br>ライフ ${BT.meMax}${bonus ? `<small>（おまけ +${bonus}）</small>` : ''}`, kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '💡 ヒント<br>なし' : '⏱ 7分<br>ミス 0'];
+  vsIntro({ enK: key, enS: est, enN: enName, enT: u.id[0], meK: me, meS: m0.st, meN: myN(), meT: MON[me].type, chips }, () => { if (BT && BT.uid === uid) { if (BT.limit) BT.t0 = Date.now(); BT.next(); } });
+  if (adv) setTimeout(() => toast(`タイプ ゆうり！ ライフ +2${kind === 'norm' && raw > 2 ? '（ボスは おまけ +2 まで）' : kind === 'chal' ? '（ちょうせんは おまけなし）' : ''}`), 300);
 }
 
 function getScreen(key, uid) {
+  sfx('win');
   $('#app').innerHTML = `<div class="scr night" style="text-align:center"><div style="height:30px"></div>
-    <div class="ttl" style="font-size:44px"><span style="color:#FFD84D">${monName(key, 0)}</span></div><p style="font-size:26px;font-weight:900">を ゲットした！</p>
+    <p style="font-size:24px;font-weight:900">やったー！</p><div class="ttl" style="font-size:44px"><span style="color:#FFD84D">${monName(key, 0)}</span></div><p style="font-size:26px;font-weight:900">を つかまえた！</p>
     <div class="flash" style="display:inline-block">${monSvg(key, 0, { size: 260, cls: 'bob' })}</div>
-    <div class="dark" style="text-align:left">${typeTag(MON[key].type)} <b>${MON[key].group}</b> の カズモン<br><span class="sub">しんかすると「${MON[key].name[1]}」→「${MON[key].name[2]}」に なるよ。${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}</span></div>
-    ${nextBtn(`unitScreen('${uid}')`, 'すごろくへ もどる')}</div>`;
+    <div class="dark" style="text-align:left">${typeTag(MON[key].type)} <b>${MON[key].group}</b> の カズモン<br><span class="sub">ずかんに とうろく された！ ${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}</span></div>
+    ${nextBtn(`unitScreen('${uid}')`, 'すごろくへ ▶')}</div>`;
 }

@@ -18,7 +18,7 @@ let pickS = null;
 function setup() {
   S = load() || blank();
   $('#app').innerHTML = `<div class="scr night"><h1 class="t" style="text-align:center;margin:10px 0 16px">さいしょの パートナーを えらぼう</h1>
-    <div class="grid3">${STARTERS.map(k => `<button class="card" style="border:${pickS === k ? '5px solid #FFB800' : '5px solid transparent'};text-align:center;padding:8px" onclick="pickS='${k}';setup()">${monSvg(k, 0, { size: 120 })}<b style="display:block;font-size:20px">${monName(k, 0)}</b>${typeTag(MON[k].type)}<div class="sub" style="font-size:12px">${MON[k].group}</div></button>`).join('')}</div>
+    <div class="grid3">${STARTERS.map(k => `<button class="card" style="border:${pickS === k ? '5px solid #FFB800' : '5px solid transparent'};text-align:center;padding:8px" onclick="pickS='${k}';setup()">${monSvg(k, 0, { size: 'min(120px, 22vw)' })}<b style="display:block;font-size:20px">${monName(k, 0)}</b>${typeTag(MON[k].type)}<div class="sub" style="font-size:12px">${MON[k].group}</div></button>`).join('')}</div>
     ${pickS ? `<div class="dark"><div style="display:flex;gap:14px;align-items:center">${monSvg(pickS, 2, { size: 110, sh: true })}<div class="sub">しんかすると…？<br>そだてて たしかめよう！</div></div></div>` : ''}
     <div class="dark"><b>パートナーの ニックネーム</b>（ひらがな・カタカナ 6文字まで）<input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" placeholder="れい：ピコ">
       <p class="sub" style="margin:4px 0">※ じぶんの 本当の 名前は 入れないでね。たいせんコードに のるよ。</p>
@@ -75,9 +75,9 @@ function sgPos(id) { const s = us(id); return s.chal ? 6 : s.norm ? 5 : s.easy ?
 function unitScreen(id) {
   window.scrollTo(0, 0); BT = null;
   const u = U(id), s = us(id), key = UNIT_MON[id], got = !!S.mons[key], pos = sgPos(id), t = TYPES[id[0]];
-  const sqs = [['スタート', '', null, ''], ['かいせつ', 'これだけは・れい・まちがいやすい ところ', `kaisetsu('${id}')`, ''], ['やさしい', '10問 ぜんぶ ○ で カズモン ゲット（ヒントあり）', `unitBattle('${id}','easy')`, s.easy ? `クリア ${s.easy}回` : ''],
-    ['ゲット！', got ? `${monName(key, 0)} を ゲットずみ` : 'やさしいを クリアすると…？', null, ''], ['ボス（ふつう）', '10問中 8問 ○。かけら・バッジに ちかづく', `unitBattle('${id}','norm')`, s.norm ? `クリア ${s.norm}回${s.normDay === today() ? '（きょうの かけらは もらった）' : ''}` : ''],
-    ['ちょうせん', '7分で 10問 ぜんぶ ○。こうげき+5・きせかえ', `unitBattle('${id}','chal')`, s.chal ? `クリア ${s.chal}回` : ''], ['ゴール', 'この 単元を ぜんぶ クリア！', null, '']];
+  const sqs = [['スタート', '', null, ''], ['かいせつ', 'これだけは・れい・まちがいやすい ところ', `kaisetsu('${id}')`, ''], ['やさしい', '🎯6 ❤9　やせいの カズモンを つかまえろ！ 💡ヒントあり', `unitBattle('${id}','easy')`, s.easy ? `クリア ${s.easy}回` : ''],
+    ['ゲット！', got ? `${monName(key, 0)} を ゲットずみ` : 'やさしいを クリアすると…？', null, ''], ['ボス', '🎯8 ❤10　ボスを たおして かけら・バッジを ゲット！ さいごに ほんきの 1問', `unitBattle('${id}','norm')`, s.norm ? `クリア ${s.norm}回${s.normDay === today() ? '（きょうの かけらは もらった）' : ''}` : ''],
+    ['ちょうせん', '🎯10 ❤10　7分・ミス0で こうげき+5と きせかえ！', `unitBattle('${id}','chal')`, s.chal ? `クリア ${s.chal}回` : ''], ['ゴール', 'この 単元を ぜんぶ クリア！', null, '']];
   const open = i => i === 1 || i === 2 || (i === 4 && s.easy > 0) || (i === 5 && s.norm > 0);
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(u.name, `mapScreen('${id[0]}')`)}
     <div class="card" style="display:flex;gap:12px;align-items:center">${monSvg(key, got ? Math.max(0, S.mons[key].st) : 0, { size: 90, sh: !got, wear: got && S.mons[key].wear })}<div>${typeTag(id[0])} <b>${t.dom}</b><div class="sub">${u.grade}の ないよう。すむ カズモン：<b>${got ? MON[key].name.join(' → ') : '？？？'}</b></div></div></div>
@@ -166,6 +166,7 @@ function settingScreen() {
   $('#app').innerHTML = `<div class="scr paper">${head('せってい')}
     <div class="card"><b>ニックネーム・出席番号</b><input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" style="margin:6px 0"><input class="tx" id="no" inputmode="numeric" maxlength="2" value="${S.no || ''}">
       <button class="btn wh" style="margin-top:8px" onclick="if(!KANA.test($('#nk').value.trim()))return toast('ひらがな・カタカナ 6文字まで');S.nick=$('#nk').value.trim();S.no=Math.min(63,+$('#no').value||0);save();toast('かえたよ')">かえる</button></div>
+    <div class="card"><b>こうかおん</b><p class="sub">バトルの 音を ならす／けす</p><button class="btn wh" onclick="S.snd=S.snd===false;save();settingScreen()">${S.snd === false ? '🔇 いまは オフ（タッチで オン）' : '🔊 いまは オン（タッチで オフ）'}</button></div>
     <div class="card"><b>データの ひっこし</b><p class="sub">データは この タブレットの 中だけに ある。べつの タブレットに うつすときは ファイルに して、あたらしい ほうで よみこむ。</p>
       <button class="btn wh" onclick="backup()">ファイルに する</button> <label class="btn wh">よみこむ<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label></div>
     <div class="card"><b>はじめから</b><p class="sub">ぜんぶ きえます。</p><button class="btn wh" style="color:#C62828" onclick="if(confirm('ほんとうに ぜんぶ けす？'))if(confirm('もどせません。いい？')){localStorage.removeItem(KEY);S=null;pickS=null;titleScreen()}">データを けす</button></div></div>`;

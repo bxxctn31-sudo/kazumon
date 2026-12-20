@@ -23,14 +23,14 @@ function towerGo() {
       en: { key: TW.en.key, st: TW.en.st, name: (TW.floor % 5 ? '' : 'フロアボス ') + monName(TW.en.key, TW.en.st), lv: TW.en.lv, hp: TW.en.hp, max: TW.en.max, sub: typeTag(TW.en.type), boss: TW.floor % 5 === 0 },
       me: { key: t.key, st: m.st, wear: m.wear, name: dispName(t.key), lv: m.lv, hp: t.hp, max: t.max, sub: typeTag(MON[t.key].type) },
       team: TW.team.map(x => ({ key: x.key, st: S.mons[x.key].st, down: x.hp <= 0 })) }; };
-  BT.next = () => { BT.q = pickUnitQ(10, TW.floor); BT.wait = false; inReset(BT.q); drawBattle(); };
+  BT.next = () => { BT.reveal = false; BT.q = pickUnitQ(10, TW.floor); BT.wait = false; inReset(BT.q); drawBattle(); };
   BT.answer = (ok, q) => {
     rec(q._u.id[0], ok); const t = TW.team[TW.a], m = S.mons[t.key];
     if (ok) {
       const mul = typeMul(MON[t.key].type, TW.en.type), d = Math.round(statAtk(m) * mul);
       TW.en.hp -= d; giveExp(t.key, 6); TW.exp += 6;
-      BT.msg = `<b>せいかい！</b> ${dispName(t.key)}の こうげき！ ${d}の ダメージ${mul > 1 ? '　<b>こうかは ばつぐんだ！</b>' : ''}`;
-      boom('○', '#3DBE4E');
+      BT.fx = { en: '−' + d }; sfx('hit'); BT.msg = `${dispName(t.key)}の こうげき！ ${d}の ダメージ${mul > 1 ? '　<b>こうかは ばつぐんだ！</b>' : ''}`;
+      
       if (TW.en.hp <= 0) {
         const f = TW.floor, out = [];
         if (f % 5 === 0) { S.kakera[TW.en.type]++; out.push(`${gem(TW.en.type)}${TYPES[TW.en.type].kakera} ゲット！`); TW.got.push(TW.en.type); }
@@ -42,8 +42,8 @@ function towerGo() {
       BT.wait = true; drawBattle('o'); setTimeout(() => BT && BT.next(), 900);
     } else {
       const mul = typeMul(TW.en.type, MON[t.key].type), d = Math.round(TW.en.atk * mul); t.hp = Math.max(0, t.hp - d);
-      BT.msg = `ざんねん… 答えは <b>${ansText(q)}</b>。${monName(TW.en.key, TW.en.st)}の こうげき！ ${d}の ダメージ`;
-      boom('×', '#F0643C');
+      BT.reveal = true; BT.fx = { me: '−' + d }; sfx('dmg'); BT.msg = `こうげきは はずれた！ ${monName(TW.en.key, TW.en.st)}の はんげき！ ${d}の ダメージ`;
+      
       if (t.hp <= 0) { const nx = TW.team.findIndex(x => x.hp > 0); BT.msg += `<br>${dispName(t.key)}は たおれた…`; if (nx < 0) { BT.wait = true; BT.btn = nextBtn('towerEnd()', 'けっかへ'); save(); drawBattle('x'); return; } TW.a = nx; BT.msg += ` ${dispName(TW.team[nx].key)}が でた！`; }
       BT.wait = true; BT.btn = nextBtn(); save(); drawBattle('x');
     }
@@ -125,24 +125,23 @@ function vsStart(mode) {
   if (!p) return toast('コードが よめません。もう一度 たしかめてね');
   const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear })), acc: {} };
   VS = { mode, A: { p: mine, T: vsTeam(mine.team) }, B: { p, T: vsTeam(p.team) }, turn: 'A', round: 0, okA: 0 };
-  BT = { msg: mode === 'ghost' ? `${pName(p)} の ゴーストが しょうぶを しかけてきた！ ○で こうげき。ゴーストは その子の せいかいりつで こたえる。` : `${pName(mine)} と ${pName(p)} の たいせん！ じゅんばんに 問題を とこう。` };
+  BT = { msg: mode === 'ghost' ? `${pName(p)} の ゴーストが しょうぶを しかけてきた！` : `${pName(mine)} と ${pName(p)} の たいせん！ こうたいで とこう！` };
   BT.view = () => { const a = alive(VS.A.T) || VS.A.T[0], b = alive(VS.B.T) || VS.B.T[0];
     return { type: MON[b.key].type, title: VS.mode === 'local' ? `<span style="background:${VS.turn === 'A' ? '#FFB800' : '#FF5FA2'};color:#fff;border-radius:10px;padding:2px 10px">${VS.turn === 'A' ? pName(VS.A.p) : pName(VS.B.p)} の ばん</span>` : 'ゴーストたいせん',
       qhead: BT.q && BT.q._u ? `${TYPES[BT.q._u.id[0]].dom}　${BT.q._u.name}` : '',
       en: { key: b.key, st: b.st, wear: b.wear, name: `${pName(VS.B.p)} の ${monName(b.key, b.st)}`, lv: b.lv, hp: b.hp, max: b.max, sub: typeTag(MON[b.key].type) },
       me: { key: a.key, st: a.st, wear: a.wear, name: `${pName(VS.A.p)} の ${monName(a.key, a.st)}`, lv: a.lv, hp: a.hp, max: a.max, sub: typeTag(MON[a.key].type) },
       team: VS.A.T.map(x => ({ key: x.key, st: x.st, down: x.hp <= 0 })) }; };
-  BT.next = () => { if (vsOver()) return; BT.q = pickUnitQ(0, 99); BT.wait = false; inReset(BT.q); drawBattle(); };
+  BT.next = () => { if (vsOver()) return; BT.reveal = false; BT.q = pickUnitQ(0, 99); BT.wait = false; inReset(BT.q); drawBattle(); };
   BT.answer = (ok, q) => {
     const me = VS.turn === 'A' ? VS.A : VS.B, op = VS.turn === 'A' ? VS.B : VS.A, a = alive(me.T), d = alive(op.T);
     if (VS.turn === 'A') { rec(q._u.id[0], ok); if (ok) { VS.okA++; const lk = S.mons[a.key]; if (lk) giveExp(a.key, 3); } }
-    let msg = ok ? `<b>せいかい！</b> ${monName(a.key, a.st)}の こうげき！ ${vsDmg(a, d)}の ダメージ` : `ざんねん… 答えは <b>${ansText(q)}</b>`;
-    if (ok) { d.hp = Math.max(0, d.hp - vsDmg(a, d)); if (d.hp <= 0) msg += `<br>${monName(d.key, d.st)}は たおれた！`; }
-    boom(ok ? '○' : '×', ok ? '#3DBE4E' : '#F0643C');
+    let msg = ok ? `${monName(a.key, a.st)}の こうげき！` : `${monName(a.key, a.st)}の こうげきは はずれた！`; BT.fx = ok ? { en: '−' + vsDmg(a, d) } : { en: 'MISS' }; BT.reveal = !ok; sfx(ok ? 'hit' : 'miss');
+    if (ok) { d.hp = Math.max(0, d.hp - vsDmg(a, d)); if (d.hp <= 0) msg += ` ${monName(d.key, d.st)}は たおれた！`; }
     if (VS.mode === 'ghost' && !vsOver(true)) {   // ゴーストの ばん
       const g = alive(VS.B.T), m = alive(VS.A.T), dom = q._u.id[0], hit = Math.random() < (VS.B.p.acc[dom] != null ? VS.B.p.acc[dom] : .5);
-      if (hit) { m.hp = Math.max(0, m.hp - vsDmg(g, m)); msg += `<br>ゴーストの ${monName(g.key, g.st)}も せいかい！ ${vsDmg(g, m)}の ダメージ${m.hp <= 0 ? `　${monName(m.key, m.st)}は たおれた…` : ''}`; }
-      else msg += '<br>ゴーストは まちがえた！';
+      if (hit) { m.hp = Math.max(0, m.hp - vsDmg(g, m)); BT.fx = Object.assign(BT.fx || {}, { me: '−' + vsDmg(g, m) }); msg += `<br>ゴーストの はんげき！${m.hp <= 0 ? ` ${monName(m.key, m.st)}は たおれた…` : ''}`; }
+      else msg += '<br>ゴーストの こうげきは はずれた！';
     }
     if (VS.mode === 'local') VS.turn = VS.turn === 'A' ? 'B' : 'A';
     VS.round++; BT.msg = msg; BT.wait = true; save();

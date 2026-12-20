@@ -27,9 +27,9 @@ function fr(html) {
 // ---- モンスターの 絵 ----
 function monSvg(key, st = 0, o = {}) {
   const m = MON[key]; if (!m) return '';
-  const w = o.wear || {}, size = o.size || 160;
+  const w = o.wear || {}, size = o.size || 160, px = typeof size === 'number' ? size + 'px' : size;
   const c = w.c && KISE.find(k => k.id === w.c), a = w.a && KISE.find(k => k.id === w.a);
-  return `<div class="mon${o.sh ? ' sh' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${size}px;height:${size}px;${o.style || ''}">${a && !o.sh ? `<i class="aura ${a.aura}"></i>` : ''}`
+  return `<div class="mon${o.sh ? ' sh' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px};height:${px};${o.style || ''}">${a && !o.sh ? `<i class="aura ${a.aura}"></i>` : ''}`
     + `${m.draw[st]().replace('<svg ', `<svg style="${c && !o.sh ? `filter:${c.css}` : ''}" `)}</div>`;
 }
 const monName = (key, st) => MON[key].name[st];
