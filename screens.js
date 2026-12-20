@@ -37,7 +37,7 @@ const leadName = () => dispName(lead());
 function home() {
   window.scrollTo(0, 0); BT = null;
   const k = lead(), m = S.mons[k], ev = evoCheck(k), cap = lvCap(); eggDaily();
-  const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう' : ['きょうは どこへ いく？', 'もんだい、いっしょに とこう！', 'ボスに いどもう！'][new Date().getDate() % 3];
+  const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう' : persOf(k).home[(new Date().getDate() + new Date().getHours()) % persOf(k).home.length];
   const sp = monName(k, m.st), nm = dispName(k), b = badges();
   const g = nextGoal();
   const ico = (e, t, f, x = '') => `<button class="hico${x}" onclick="${f}"><span>${e}</span><small>${t}</small></button>`;
@@ -47,7 +47,7 @@ function home() {
     <div class="hicos">${ico(art('party', 34), 'なかま', 'partyScreen()', ev && ev.ok ? ' alert' : '')}${ico(art('book', 34), 'ずかん', 'zukanScreen()')}${ico(art('shirt', 34), 'きせかえ', 'kiseScreen()')}${ico(art('gear', 34), 'せってい', 'settingScreen()')}</div>
     <div class="hstage" onclick="pet()">
       <div class="hbub">${line}</div>
-      ${mDraw(k, 210, { cls: 'bob' })}<div class="hplat"></div>
+      ${mDraw(k, 210, { cls: persCls(k) })}<div class="hplat"></div>
       ${S.pet !== today() ? '<span class="hpet">👆 タッチで なでる</span>' : ''}
     </div>
     <div class="hplate">
@@ -115,6 +115,7 @@ function unitScreen(id) {
       <div class="uhm">${monSvg(key, mst, { size: 150, sh: !got, cls: got ? 'bob' : '', wear: got && S.mons[key].wear })}<i class="uhp"></i></div>
       <div class="uhi">${typeTag(id[0])}<b>${got ? MON[key].name[mst] : '？？？'}</b><small>${got ? 'つかまえた！' : 'この 単元に かくれている…'}</small><small>${u.grade}の ないよう</small></div>
     </div>
+    ${leadPick(id)}
     <button class="uprep${s.seen ? ' done' : ''}" onclick="kaisetsu('${id}')"><span>${art('scroll', 44)}</span><b>さくせんを たてる</b><small>${s.seen ? '✔ よんだ' : 'まずは ここから！ こつを おぼえよう'}</small></button>
     ${stage('easy', 1, 'やさしい', 0, '🎯6 ❤9 💡', got ? 'けいけんちを ためよう' : '🎁 かつと つかまえる！', s.easy, true, '', '#3DBE4E')}
     ${stage('norm', 2, 'ボス', 1, '🎯8 ❤10 ⚠️', '💎 かけら ゲット', s.norm, s.easy > 0, 'STAGE 1を クリアしよう', '#F0643C')}
@@ -135,7 +136,7 @@ function kaisetsu(id) {
 function zukanScreen() {
   window.scrollTo(0, 0);
   const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? S.mons[k].st + 1 : 0), 0);
-  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / 36`)}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
+  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / 36`)}${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
     ${SPECIES.map((k, i) => { const m = S.mons[k];
       return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
       <div class="zk" style="margin-top:6px">${[0, 1, 2].map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}</div>
@@ -163,6 +164,7 @@ function zukanDetail(k) {
     <div class="card" style="text-align:center">${monSvg(k, m.st, { size: 200, wear: m.wear, cls: 'bob' })}<div><b style="font-size:24px">${esc(dispName(k))}</b> ${typeTag(MON[k].type)}</div>
       <div class="sub">Lv ${m.lv}　こうげき ${statAtk(m)}　HP ${statHp(m)}　なかよし ${m.nk || 0}/10<br>つかまえた 日：${m.got || '？'}</div></div>
     <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${[0, 1, 2].map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
+    <div class="card"><b>とくせい</b>　<small class="sub">せいかく：${persOf(k).name}</small>${tokuChip(k, true)}</div>
     <div class="card"><b>ひっさつわざ</b>　「${WAZA[k]}」 ${WTYPE[wazaOf(k)][0]} ${WTYPE[wazaOf(k)][1]}<div class="sub">3れんぞく 正解で 出る。「なかま」で かえられる。</div></div>
     <div class="card"><b>すんでいる 単元</b>（★ やさしい・ボス・ちょうせん）${HOME[k].map(id => `<button class="zu" onclick="unitScreen('${id}')"><span>${U(id).name}<small>${U(id).grade}</small></span><b>${star(id)}</b></button>`).join('')}</div></div>`;
 }
@@ -195,8 +197,10 @@ function monDetail(k) {
     evo = `<div class="ptitle">しんかまで　<small>${MON[k].name[ev.to]} へ</small></div><div class="echips">${ev.items.map(([, ok], i) => `<div class="echip${ok ? ' ok' : ''}">${ok ? '<i>✔</i>' : ''}${lb[i]}</div>`).join('')}</div>
       ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:8px" onclick="evolve('${k}')">✨ しんか させる！</button>` : ''}`; }
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('なかま', 'partyScreen()').replace('>もどる<', '>とじる<')}
-    <div class="pcard big"><div style="position:absolute;right:12px;top:10px">${typeTag(MON[k].type)}</div>${mDraw(k, 150, { cls: 'bob' })}<div class="pname">${esc(dispName(k))}</div><div class="sub">${monName(k, m.st)}　Lv ${m.lv}${m.lv >= lvCap() ? '（上限）' : ''}</div>
+    <div class="pcard big"><div style="position:absolute;right:12px;top:10px">${typeTag(MON[k].type)}</div>${mDraw(k, 150, { cls: persCls(k) })}<div class="pname">${esc(dispName(k))}</div><div class="sub">${monName(k, m.st)}　Lv ${m.lv}${m.lv >= lvCap() ? '（上限）' : ''}</div>
       <div class="pstats">${bar('⚔️', 'こうげき', statAtk(m), 150, '#F0643C')}${bar('❤️', 'HP', statHp(m), 300, '#3DB45C')}</div></div>
+    <div class="ptitle">とくせい　<small>せいかく：${persOf(k).name}</small></div>${tokuChip(k, true)}
+    <div class="ptype">${typeBadge(MON[k].type, 40)}<span>${typeBadge(STRONG[MON[k].type], 30)}に つよい<br>${typeBadge(strongVs(MON[k].type), 30)}に よわい</span></div>
     <div class="ptitle">ひっさつわざ「${WAZA[k]}」</div>
     <div class="wchips">${Object.entries(WTYPE).map(([x, tt]) => `<button class="wchip${w === x ? ' on' : ''}" onclick="setWaza('${k}','${x}')"><span>${tt[0]}</span>${tt[1]}</button>`).join('')}</div>
     <div class="sub" style="margin:-2px 0 6px;text-align:center">${WTYPE[w][2]}</div>
@@ -326,4 +330,18 @@ function goalCard(g) {
     <span class="gl">つぎの もくひょう</span><span class="gtag">${g.tag}</span>
     <span class="gm">${monSvg(g.key, g.st, { size: 92, sh: !!g.sh || !S.mons[g.key] })}</span>
     <span class="gt"><b>${g.t}</b><small>${g.sub}</small></span><span class="gp">▶</span></button>`;
+}
+
+// ---- たたかう リーダーを えらぶ（相性が わかるように）----
+function leadPick(id) {
+  const et = id[0], good = strongVs(et), own = SPECIES.filter(k => S.mons[k]);
+  own.sort((a, b) => (MON[b].type === good) - (MON[a].type === good) || S.mons[b].lv - S.mons[a].lv);
+  return `<div class="lpick"><div class="lph">${typeChart(et)}<div><b>${typeBadge(good, 26)} が ゆうり！</b><small>${TYPES[et].name}タイプの あいてには ${TYPES[good].name}タイプで いどもう</small></div></div>
+    <div class="lprow">${own.map(k => { const m = S.mons[k], on = lead() === k, ad = MON[k].type === good;
+      return `<button class="lpm${on ? ' on' : ''}${ad ? ' ad' : ''}" onclick="pickLead('${k}','${id}')">${ad ? '<i class="lpad">ゆうり!</i>' : ''}${mDraw(k, 54)}<b>${esc(dispName(k))}</b><small>${typeBadge(MON[k].type, 18)} Lv${m.lv}</small>${on ? '<i class="lpon">リーダー</i>' : ''}</button>`; }).join('')}</div></div>`;
+}
+function pickLead(k, id) {
+  if (lead() === k) return toast(`${esc(dispName(k))}は もう リーダーだよ`);
+  const i = S.party.indexOf(k); if (i >= 0) S.party.splice(i, 1); S.party.unshift(k); if (S.party.length > 3) S.party.length = 3;
+  save(); const y = window.scrollY; unitScreen(id); window.scrollTo(0, y); toast(`${esc(dispName(k))}が リーダーに なった！`);
 }
