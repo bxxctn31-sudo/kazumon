@@ -1,4 +1,4 @@
-const APP_VER = '9';
+const APP_VER = '10';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -10,9 +10,9 @@ const domOf = id => id[0];
 let S = null;
 function blank() {
   return { v: 1, nick: '', no: 0, mons: {}, party: [], kakera: { A: 0, B: 0, C: 0, D: 0 }, units: {}, kise: [], acc: { A: [0, 0], B: [0, 0], C: [0, 0], D: [0, 0] },
-    tower: { best: 0, kiseAt: 0 }, pet: '', made: today() };
+    tower: { best: 0, kiseAt: 0 }, pet: '', made: today(), gym: {}, shiny: {}, hof: '', egg: null, gymMig: 1 };
 }
-function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (S) S = Object.assign(blank(), S); return S; }
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (S) { const old = !S.gymMig; S = Object.assign(blank(), S); if (old) { ['A', 'B', 'C', 'D'].forEach(d => { if (UNITS.filter(u => u.id[0] === d && us(u.id).norm > 0).length >= 2) S.gym[d] = 'old'; }); S.gymMig = 1; } } return S; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('ほぞん できませんでした'); } }
 const us = id => (S.units[id] = S.units[id] || { seen: 0, easy: 0, norm: 0, normDay: '', chal: 0 });
 const lead = () => S.party[0];
@@ -29,10 +29,11 @@ function fr(html) {
 function monSvg(key, st = 0, o = {}) {
   const m = MON[key]; if (!m) return '';
   const w = o.wear || {}, size = o.size || 160, px = typeof size === 'number' ? size + 'px' : size;
-  const c = w.c && KISE.find(k => k.id === w.c), a = w.a && KISE.find(k => k.id === w.a);
+  const c = w.c && (w.c === 'shiny' ? SHINY : KISE.find(k => k.id === w.c)), a = w.a && KISE.find(k => k.id === w.a);
   return `<div class="mon${o.sh ? ' sh' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px};height:${px};${o.style || ''}">${a && !o.sh ? `<i class="aura ${a.aura}"></i>` : ''}`
     + `${m.draw[st]().replace('<svg ', `<svg style="${c && !o.sh ? `filter:${c.css}` : ''}" `)}</div>`;
 }
+const SHINY = { id: 'shiny', kind: 'c', name: 'キラキラ', css: 'saturate(1.6) drop-shadow(0 0 4px #FFD84D) drop-shadow(0 0 3px #FFD84D)' };
 const monName = (key, st) => MON[key].name[st];
 const myMon = key => S.mons[key];
 const mDraw = (key, size, o = {}) => { const m = S.mons[key]; return monSvg(key, m ? m.st : 0, Object.assign({ wear: m && m.wear, size }, o)); };
@@ -40,7 +41,7 @@ const typeTag = t => `<span class="tag" style="background:${TYPES[t].col}">${TYP
 const gem = (t, n) => `<span class="kakera"><i class="gem" style="background:${TYPES[t].col}"></i>${n != null ? '×' + n : ''}</span>`;
 
 // ---- バッジ・レベル ----
-const badges = () => ['A', 'B', 'C', 'D'].filter(d => UNITS.filter(u => u.id[0] === d && us(u.id).norm > 0).length >= 2);
+const badges = () => ['A', 'B', 'C', 'D'].filter(d => S.gym && S.gym[d]);   // ジムに かつと もらえる
 const lvCap = () => LV_CAP[badges().length];
 const statAtk = m => 8 + m.lv * 2 + m.st * 6 + (m.atk || 0);
 const statHp = m => 30 + m.lv * 4 + m.st * 15;
@@ -72,7 +73,7 @@ function evoCheck(key) {
 }
 function addNk(m) { m.nk = Math.min(10, (m.nk || 0) + 1); if (m.nk >= 10 && !m.nkMax) { m.nkMax = 1; const k = nextKise(); if (k) setTimeout(() => toast(`なかよし MAX！ きせかえ「${k.name}」を ゲット！`, 3500), 300); } }
 function nextKise() { const k = KISE.find(k => !S.kise.includes(k.id)); if (k) S.kise.push(k.id); return k; }
-function rec(dom, ok) { const a = S.acc[dom]; a[1]++; if (ok) a[0]++; }
+function rec(dom, ok) { const a = S.acc[dom]; a[1]++; if (ok) { a[0]++; if (S.egg && !S.egg.done && S.egg.n < EGG_N) S.egg.n++; } }
 const accRate = d => { const a = S.acc[d]; return a[1] ? a[0] / a[1] : 0.5; };
 
 // ---- こたえの 入力（キーパッド） ----

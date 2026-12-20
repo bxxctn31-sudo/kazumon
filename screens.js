@@ -36,8 +36,8 @@ function setupGo() {
 const leadName = () => dispName(lead());
 function home() {
   window.scrollTo(0, 0); BT = null;
-  const k = lead(), m = S.mons[k], ev = evoCheck(k), cap = lvCap();
-  const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ バッジが ほしいな' : ['きょうは どこへ いく？', 'もんだい、いっしょに とこう！', 'ボスに いどもう！'][new Date().getDate() % 3];
+  const k = lead(), m = S.mons[k], ev = evoCheck(k), cap = lvCap(); eggDaily();
+  const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう' : ['きょうは どこへ いく？', 'もんだい、いっしょに とこう！', 'ボスに いどもう！'][new Date().getDate() % 3];
   $('#app').innerHTML = `<div class="scr night">
     <div class="row" style="justify-content:space-between"><div class="row"><button class="btn nv" onclick="partyScreen()">なかま</button><button class="btn nv" onclick="zukanScreen()">ずかん</button><button class="btn nv" onclick="kiseScreen()">きせかえ</button></div><button class="btn nv" onclick="settingScreen()">せってい</button></div>
     <div style="text-align:center;margin-top:16px"><div style="display:inline-block;background:#101845;border:4px solid #36E0FF;border-radius:20px;padding:10px 18px;font-size:20px;font-weight:800;box-shadow:0 0 16px #36E0FF">${line}</div></div>
@@ -46,7 +46,9 @@ function home() {
       <div class="row" style="gap:3px;margin:6px 0;font-size:15px;color:#C9D4FF">なかよし ${Array.from({ length: 10 }, (_, i) => heart(i < (m.nk || 0))).join('')}${S.pet !== today() ? '<span style="margin-left:6px">（タッチで なでる）</span>' : ''}</div>
       <div class="xp"><i style="width:${m.lv >= cap ? 100 : m.exp / needExp(m.lv) * 100}%"></i></div>
       <div class="sub" style="margin-top:4px">${m.st < 2 ? (ev && ev.ok ? '<b style="color:#FFD84D">しんか できる！「なかま」へ</b>' : `つぎの しんか：レベル ${m.st === 0 ? EVO.lv2 : EVO.lv3}＋かけら`) : 'さいごの すがた'}　／　レベル上限 ${cap}</div></div>
-    <button class="btn y" style="width:100%;height:96px;font-size:32px" onclick="mapScreen()">ぼうけん マップ<small>25の 単元を ぼうけんしよう</small></button>
+    ${eggCard()}
+    <button class="btn y" style="width:100%;height:96px;font-size:32px" onclick="mapScreen()">ぼうけん マップ<small>25の 単元・くさむら・ジム</small></button>
+    ${finalCard()}
     <div class="grid3" style="margin-top:14px"><button class="btn nv" style="height:70px" onclick="towerTop()">むげんタワー</button><button class="btn nv" style="height:70px;border-color:#FF5FA2" onclick="vsTop()">たいせん</button><button class="btn nv" style="height:70px" onclick="bagScreen()">かばん</button></div>
     <div class="dark" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px" onclick="bagScreen()">
       <span>${['A', 'B', 'C', 'D'].map(t => gem(t, S.kakera[t])).join('　')}</span><span>${['A', 'B', 'C', 'D'].map(d => `<span class="badge${badges().includes(d) ? '' : ' off'}" style="background:${TYPES[d].col};width:34px;height:34px;font-size:11px;border-width:3px">${TYPES[d].name.slice(0, 2)}</span>`).join(' ')}</span></div></div>`;
@@ -63,6 +65,7 @@ function mapScreen(d) {
   const t = TYPES[mapDom];
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('ぼうけん マップ')}
     <div class="row" style="margin-bottom:12px">${['A', 'B', 'C', 'D'].map(x => `<button class="btn" style="background:${x === mapDom ? TYPES[x].col : '#fff'};color:${x === mapDom ? '#fff' : TYPES[x].dark};box-shadow:0 5px 0 ${TYPES[x].dark};font-size:17px;padding:8px 12px" onclick="mapScreen('${x}')">${TYPES[x].dom}</button>`).join('')}</div>
+    ${kusaCard()}${gymCard(mapDom)}
     ${UNITS.filter(u => u.id[0] === mapDom).map(u => {
       const s = us(u.id), key = UNIT_MON[u.id], got = !!S.mons[key], pos = sgPos(u.id);
       return `<button class="card" style="width:100%;text-align:left;border:none;display:flex;gap:12px;align-items:center" onclick="unitScreen('${u.id}')">
@@ -76,7 +79,7 @@ function unitScreen(id) {
   window.scrollTo(0, 0); BT = null;
   const u = U(id), s = us(id), key = UNIT_MON[id], got = !!S.mons[key], pos = sgPos(id), t = TYPES[id[0]];
   const sqs = [['スタート', '', null, ''], ['かいせつ', 'たたかう まえに こつを おぼえよう', `kaisetsu('${id}')`, ''], ['やさしい', '🎯6 ❤9　やせいの カズモンを つかまえろ！ 💡ヒントあり', `unitBattle('${id}','easy')`, s.easy ? `クリア ${s.easy}回` : ''],
-    ['ゲット！', got ? `${monName(key, 0)} を ゲットずみ` : 'やさしいを クリアすると…？', null, ''], ['ボス', '🎯8 ❤10　ボスを たおして かけら・バッジを ゲット！ ひっさつわざは 1回だけ。さいごに ほんきの 1問', `unitBattle('${id}','norm')`, s.norm ? `クリア ${s.norm}回${s.normDay === today() ? '（きょうの かけらは もらった）' : ''}` : ''],
+    ['ゲット！', got ? `${monName(key, 0)} を ゲットずみ` : 'やさしいを クリアすると…？', null, ''], ['ボス', '🎯8 ❤10　ボスを たおして かけら・バッジを ゲット！ ⚠️ひっかけわざを 見やぶれ！ ひっさつわざは 1回だけ', `unitBattle('${id}','norm')`, s.norm ? `クリア ${s.norm}回${s.normDay === today() ? '（きょうの かけらは もらった）' : ''}` : ''],
     ['ちょうせん', '🎯10 ❤10　7分。1回でも まちがえると あいての ひっさつわざで まけ！ かつと こうげき+5と きせかえ', `unitBattle('${id}','chal')`, s.chal ? `クリア ${s.chal}回` : ''], ['ゴール', 'この 単元を せいは！', null, '']];
   const open = i => i === 1 || i === 2 || (i === 4 && s.easy > 0) || (i === 5 && s.norm > 0);
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(u.name, `mapScreen('${id[0]}')`)}
@@ -197,7 +200,7 @@ function kiseScreen(k) {
   $('#app').innerHTML = `<div class="scr paper">${head('きせかえ')}
     <div class="row" style="overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px">${SPECIES.filter(x => S.mons[x]).map(x => `<button class="card" style="margin:0;padding:4px;border:${x === kiseK ? '4px solid #FFB800' : '4px solid transparent'}" onclick="kiseScreen('${x}')">${mDraw(x, 60)}</button>`).join('')}</div>
     <div class="card" style="text-align:center">${monSvg(kiseK, m.st, { size: 220, wear: w, cls: 'bob' })}<b style="display:block;font-size:20px">${monName(kiseK, m.st)}</b></div>
-    <div class="card"><b>いろちがい</b><div class="grid3" style="margin-top:8px">${item(null, !w.c)}${own.filter(x => x.kind === 'c').map(x => item(x, w.c === x.id)).join('')}</div></div>
+    <div class="card"><b>いろちがい</b><div class="grid3" style="margin-top:8px">${item(null, !w.c)}${S.shiny && S.shiny[kiseK] ? item(SHINY, w.c === 'shiny') : ''}${own.filter(x => x.kind === 'c').map(x => item(x, w.c === x.id)).join('')}</div></div>
     <div class="card"><b>オーラ</b><div class="grid3" style="margin-top:8px">${item(null, !w.a).replace("wear('','')", "wear('','a')")}${own.filter(x => x.kind === 'a').map(x => item(x, w.a === x.id)).join('')}</div></div>
     <p class="sub">もっている きせかえ ${own.length} / ${KISE.length}。「ちょうせん」で はじめて かつ・むげんタワー 10かいごと・なかよし MAX で 手に 入る！</p></div>`;
 }
@@ -228,3 +231,43 @@ function settingScreen() {
 }
 function backup() { const b = new Blob([JSON.stringify(S)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `kazumon_${S.no || 0}_${today()}.json`; a.click(); }
 function restore(inp) { const f = inp.files[0]; if (!f) return; f.text().then(t => { const d = JSON.parse(t); if (!d || !d.mons || !d.party) throw 0; if (!confirm('いまの データを うわがき する？')) return; S = Object.assign(blank(), d); save(); home(); }).catch(() => toast('よみこめない ファイルでした')); }
+
+// ---- くさむら・ジム・さいごの しれん の 入口 ----
+function kusaCard() {
+  const n = kusaPool().length;
+  return `<button class="kusa" onclick="kusaBattle()"><span class="kgr">🌿🌿🌿</span><span><b>くさむらに 入る</b><small>${n ? `おわった ${n}単元から ランダムに 出る。ひさしぶりの 単元ほど 出やすい！ たまに ✨キラキラが…` : 'どこかの 単元で「やさしい」に かつと 入れる'}</small></span></button>`;
+}
+function gymCard(d) {
+  const units = UNITS.filter(u => u.id[0] === d), n = units.filter(u => us(u.id).norm > 0).length, t = TYPES[d], won = S.gym[d];
+  return `<button class="gymc${gymOpen(d) ? '' : ' lock'}" style="--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${d}')">
+    <span class="gb">${won ? '🏅' : gymOpen(d) ? '🏛️' : '🔒'}</span><span style="flex:1"><b>${t.dom}の ジム</b><small>${won ? `${t.name}バッジ ゲットずみ！ なんども いどめる` : gymOpen(d) ? `ジムリーダー ${GYM[d]}と 3体 つづけて しょうぶ！ かつと バッジ` : `この 領域の ボスを 2体 たおすと ひらく（いま ${n}体）`}</small></span></button>`;
+}
+function finalCard() {
+  const b = badges().length;
+  if (S.hof) return `<button class="finc done" onclick="finalBattle()">👑 でんどういり！<small>さいごの しれんに また いどむ</small></button>`;
+  return `<button class="finc${b < 4 ? ' lock' : ''}" onclick="finalBattle()">${b < 4 ? '🔒' : '👑'} さいごの しれん<small>${b < 4 ? `バッジ 4つで ひらく（いま ${b}つ）` : '4体 つづけて ぜんぶの 領域の 問題！ かてば でんどういり'}</small></button>`;
+}
+// ---- たまご（1日 1こ。正解 10回で うまれる）----
+const EGG_N = 10;
+function eggDaily() { if (!S.egg || (S.egg.done && S.egg.day !== today())) { S.egg = { day: today(), n: 0 }; save(); } }
+function eggCard() {
+  const e = S.egg; if (!e) return '';
+  if (e.done) return `<div class="eggc done"><span class="egg sm">🥚</span><span><b>きょうの たまごは かえった！</b><small>あしたも 1こ もらえるよ</small></span></div>`;
+  const ok = e.n >= EGG_N;
+  return `<button class="eggc${ok ? ' ready' : ''}" onclick="${ok ? 'eggHatch()' : "toast('どこかで 正解すると たまごが そだつよ！')"}"><span class="egg${ok ? ' shake' : ''}">🥚</span><span style="flex:1"><b>${ok ? 'たまごが うごいている！ タッチ！' : 'きょうの たまご'}</b>
+    <span class="egbar"><i style="width:${Math.min(1, e.n / EGG_N) * 100}%"></i></span><small>正解 ${Math.min(e.n, EGG_N)} / ${EGG_N}　${ok ? '' : 'どこで 正解しても そだつ'}</small></span></button>`;
+}
+function eggHatch() {
+  const e = S.egg; if (!e || e.done || e.n < EGG_N) return;
+  const own = SPECIES.filter(k => S.mons[k]), noShiny = own.filter(k => !S.shiny[k]);
+  const key = noShiny.length ? PK(noShiny) : PK(own), shiny = !S.shiny[key], kd = PK(['A', 'B', 'C', 'D']);
+  e.done = 1; if (shiny) S.shiny[key] = 1; else S.kakera[kd]++;
+  giveExp(key, 30); addNk(S.mons[key]); save(); window.scrollTo(0, 0); sfx('sp');
+  $('#app').innerHTML = `<div class="scr night" style="text-align:center"><div style="height:30px"></div>
+    <div class="hatch"><span class="egg big shake">🥚</span></div>
+    <div class="hatched" style="display:none"><div class="flash" style="display:inline-block">${monSvg(key, S.mons[key].st, { size: 240, cls: 'bob', wear: shiny ? { c: 'shiny' } : S.mons[key].wear })}</div>
+      <p style="font-size:26px;font-weight:900;margin:6px 0">${shiny ? `<span style="color:#FFD84D">✨キラキラの ${monName(key, S.mons[key].st)}</span>が うまれた！` : `${monName(key, S.mons[key].st)}の あかちゃんが うまれた！`}</p>
+      <div class="dark" style="text-align:left">${shiny ? `めずらしい「キラキラ」の すがた。<b>きせかえ</b>で ${monName(key, S.mons[key].st)}に きせられるように なった！` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
+      ${nextBtn('home()', 'ホームへ ▶')}</div></div>`;
+  setTimeout(() => { const h = $('.hatch'), d = $('.hatched'); if (h && d) { h.style.display = 'none'; d.style.display = ''; sfx('win'); } }, 1600);
+}

@@ -227,3 +227,25 @@ textarea.tx{font-size:15px;height:160px}
 .pdone{text-align:center;font-weight:900;color:#E08A00;margin:12px 0}
 .pbtns{display:flex;gap:8px;margin-top:12px}.pbtn{flex:1;border:3px solid #C9D4EE;background:#fff;border-radius:14px;padding:12px 4px;font-weight:900;font-size:16px;color:#22306A;text-align:center}
 .pbtn.lead{background:#FFB800;border-color:#E8A400;color:#5A3A00}div.pbtn.lead{opacity:.85}
+
+/* ---- くさむら・ジム・さいごの しれん・たまご ---- */
+.kusa{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:none;border-radius:20px;padding:14px 16px;margin-bottom:14px;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,#2FAE5A,#1E7F44);box-shadow:0 6px 0 #145C31;font-family:inherit}
+.kusa b{font-size:22px;display:block}.kusa small{font-size:13px;opacity:.95;display:block;margin-top:2px;line-height:1.4}
+.kusa .kgr{font-size:30px;letter-spacing:-10px;white-space:nowrap;flex-shrink:0;animation:sway 1.6s ease-in-out infinite;display:inline-block}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.gymc{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:none;border-radius:20px;padding:14px 16px;margin-bottom:14px;color:#fff;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,var(--gc),var(--gd));box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.gymc b{font-size:22px;display:block}.gymc small{font-size:13px;display:block;margin-top:2px;line-height:1.4}.gymc .gb{font-size:40px}
+.gymc.lock{filter:grayscale(.85);opacity:.8}
+.finc{width:100%;margin-top:14px;border:3px solid #FFD84D;border-radius:20px;padding:12px;font-size:26px;font-weight:900;color:#FFD84D;cursor:pointer;font-family:inherit;
+  background:linear-gradient(135deg,#3A1B6B,#1A0F3D);box-shadow:0 0 18px rgba(255,216,77,.5)}
+.finc small{display:block;font-size:14px;color:#fff;font-weight:700;margin-top:2px}.finc.lock{border-color:#6B74A8;color:#9FA8D8;box-shadow:none}
+.finc.done{background:linear-gradient(135deg,#B8860B,#6B4A00);color:#fff}
+.eggc{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:3px solid #36E0FF;border-radius:20px;padding:10px 14px;margin:14px 0;background:#101845;color:#fff;cursor:pointer;font-family:inherit}
+.eggc b{font-size:19px;display:block}.eggc small{font-size:13px;color:#C9D4FF;display:block}.eggc.ready{border-color:#FFD84D;box-shadow:0 0 18px rgba(255,216,77,.6)}
+.eggc.done{opacity:.75;cursor:default}
+.egg{font-size:46px;display:inline-block}.egg.sm{font-size:30px}.egg.big{font-size:160px}
+.egg.shake{animation:eggsh .5s ease-in-out infinite}
+@keyframes eggsh{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.egbar{display:block;height:12px;border-radius:8px;background:#2A3470;margin:5px 0 3px;overflow:hidden}.egbar i{display:block;height:100%;background:linear-gradient(90deg,#FFD84D,#FF9F1C)}
