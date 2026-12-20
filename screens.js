@@ -183,7 +183,7 @@ function monDetail(k) {
   const bar = (ic, lb, v, mx, col) => `<div class="sbar"><span>${ic} ${lb}</span><b>${v}</b></div><div class="bar"><i style="width:${Math.min(100, v / mx * 100)}%;background:${col}"></i></div>`;
   let evo = '<div class="pdone">✨ さいごの すがた！</div>';
   if (ev) { const have = ['A', 'B', 'C', 'D'].filter(x => S.kakera[x] > 0).length;
-    const lb = m.st === 0 ? ['🏆<br>ボスを たおす', `⬆️<br>Lv ${m.lv}/${EVO.lv2}`, '💎<br>ほかの 色の かけら'] : [`⬆️<br>Lv ${m.lv}/${EVO.lv3}`, `💎<br>かけら ${Math.min(have, 3)}/3色`];
+    const lb = m.st === 0 ? ['🏆<br>リーダーで<br>ボスに かつ', `⬆️<br>Lv ${m.lv}/${EVO.lv2}`, '💎<br>ほかの 色の かけら'] : [`⬆️<br>Lv ${m.lv}/${EVO.lv3}`, `💎<br>かけら ${Math.min(have, 3)}/3色`];
     evo = `<div class="ptitle">しんかまで　<small>${seenForm(k, ev.to) ? MON[k].name[ev.to] : "？？？"} へ</small></div><div class="echips">${ev.items.map(([, ok], i) => `<div class="echip${ok ? ' ok' : ''}">${ok ? '<i>✔</i>' : ''}${lb[i]}</div>`).join('')}</div>
       ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:8px" onclick="evolve('${k}')">✨ しんか させる！</button>` : ''}`; }
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('なかま', 'partyScreen()').replace('>もどる<', '>とじる<')}

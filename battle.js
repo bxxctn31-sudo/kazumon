@@ -197,7 +197,7 @@ function battleCore(c) {
     if (win && c.onWin) newMon = c.onWin(out) || null;
     if (win && T === 'shark') exp = Math.round(exp * 1.3);
     if (win && T === 'tenten' && out.some(x => x.includes('かけら'))) { S.kakera[E.type]++; out.push(`${gem(E.type)}<br>あつめじょうず<br>+1`); }
-    const lv0 = m.lv, up = giveExp(me, exp); if (win) addNk(m);
+    const lv0 = m.lv, up = giveExp(me, exp); if (win) addNk(m); if (win && c.boss) m.boss = 1;   // どこかの ボスに かった（しんかの じょうけん）
     if (exp) out.push(`✨<br>けいけんち<br>+${exp}`);
     capGot.forEach(t => out.push(`${gem(t)}<br>あまった けいけんちが<br>かけらに！`));
     const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<div class="evbox"><p class="evn">おや…？ ${esc(dispName(me))}の ようすが…！</p><button class="btn pk" style="width:100%" onclick="evolve('${me}')">✨ しんか させる！</button></div>`;
