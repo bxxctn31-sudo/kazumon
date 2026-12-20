@@ -95,7 +95,7 @@ function unitBattle(uid, kind) {
     const m = S.mons[me];
     return { type: u.id[0], title: `${u.name}　${KIND[kind]}`, qhead: `${BT.n + (BT.wait ? 0 : 1)}もんめ${kind === 'easy' ? '' : '　ヒントなし'}${BT.q && BT.q.hard ? '　🔥 ほんきの 1問' : ''}`,
       en: { key, st: est, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est], hp: BT.enHp, max: BT.enMax, boss: kind !== 'easy', note: BT.enHp > 0 ? `あと ${BT.enHp}回 正解で かち` : '' },
-      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: BT.combo, guard: BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote() } };
+      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: kind === 'norm' && BT.spUsed ? null : Math.min(3, BT.combo), guard: BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote() } };
   };
   BT.next = () => {
     BT.reveal = false; BT.hintOpen = false; BT.wait = false; BT.btn = '';
@@ -116,7 +116,7 @@ function unitBattle(uid, kind) {
     rec(u.id[0], ok); BT.n++; BT.wait = true;
     if (ok) {
       BT.ok++; BT.enHp--; BT.combo++; BT.exp += kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8;
-      const sp = BT.combo >= 3, m = S.mons[me];
+      const sp = BT.combo >= 3 && !(kind === 'norm' && BT.spUsed), m = S.mons[me]; if (sp && kind === 'norm') BT.spUsed = true;
       const hitNow = () => {
         if (sp && wazaOf(me) === 'double') { BT.combo = 0; BT.enHp = Math.max(0, BT.enHp - 1); BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ ${enS}に 2 ダメージ！`; }
         else if (sp) { BT.combo = 0; BT.guard = true; BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ ${enS}に 1 ダメージ！ さらに バリアを はった！`; }
@@ -152,14 +152,14 @@ function unitBattle(uid, kind) {
     }
     const lv0 = m.lv, up = giveExp(me, exp); if (win) addNk(m);
     if (exp) out.push(`✨<br>けいけんち<br>+${exp}`);
-    const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<p class="evn">おや…？ ${esc(dispName(me))}の ようすが…！「なかま」で しんかさせよう</p>`;
-    save(); const tout = BT.timeout; BT = null; sfx(win ? 'win' : 'lose');
+    const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<div class="evbox"><p class="evn">おや…？ ${esc(dispName(me))}の ようすが…！</p><button class="btn pk" style="width:100%" onclick="evolve('${me}')">✨ しんか させる！</button></div>`;
+    save(); const tout = BT.timeout; BT = null; sfx(win ? 'win' : 'lose'); if (up) setTimeout(() => sfx('sp'), 700);
     const star = win ? (kind === 'easy' ? 1 : kind === 'norm' ? 2 : 3) : 0;
     $('#app').innerHTML = `<div class="scr winbg" style="text-align:center">
       <div class="${win ? 'wword' : 'lword'}">${win ? 'WIN!' : tout ? 'TIME UP' : 'LOSE…'}</div>${win ? `<div style="font-size:30px">${'⭐'.repeat(star)}</div>` : ''}
-      <div style="display:inline-block">${mDraw(me, 180, { cls: win ? 'bob' : '' })}</div>
+      <div style="display:inline-block;position:relative">${up ? '<i class="lvray"></i>' : ''}${mDraw(me, 180, { cls: win ? 'bob' : '' })}${up ? `<div class="lvup">LEVEL UP!</div>` : ''}</div>
       <p class="wmsg">${win ? (newMon ? `やったー！ ${monName(key, 0)}を つかまえた！` : `${enName}を たおした！`) : tout ? 'じかん ぎれ… もう いちど いどもう！' : `${esc(myN())}は たおれてしまった… もう いちど いどもう！`}</p>
-      <div class="dark" style="text-align:left;padding:10px 14px;margin:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(dispName(me))}</b><b style="color:#FFD84D">Lv ${lv0}${up ? ` → ${m.lv} ⬆` : ''}</b></div>
+      <div class="dark" style="text-align:left;padding:10px 14px;margin:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(dispName(me))}</b><b style="color:#FFD84D">Lv ${lv0}${up ? ` → ${m.lv} ⬆` : ''}</b></div>${up ? `<div class="lvst">こうげき ${statAtk(m) - up * 2} → <b>${statAtk(m)}</b>　HP ${statHp(m) - up * 4} → <b>${statHp(m)}</b></div>` : ''}
         <div class="xp" style="margin-top:6px"><i style="width:${m.lv >= lvCap() ? 100 : m.exp / needExp(m.lv) * 100}%"></i></div>${m.lv >= lvCap() ? `<div class="sub">レベルの 上限（${lvCap()}）。ボスを たおして バッジを ふやそう</div>` : ''}</div>
       <div class="rw">${out.map(x => `<div>${x}</div>`).join('')}</div>${evoNote}
       ${!win ? `<p class="sub" style="color:#C9D4FF">${kind === 'easy' ? 'まちがえた 問題の こたえと 💡を 見なおそう。' : kind === 'norm' ? 'やさしいで しゅぎょう してから また いどもう！' : '1回でも まちがえたら まけ。おちついて！'}</p>` : ''}

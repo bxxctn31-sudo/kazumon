@@ -186,3 +186,20 @@ textarea.tx{font-size:15px;height:160px}
 .wz button small{display:block;font-size:11px;font-weight:700;color:#55607E}.wz button.on{border-color:#FFB800;background:#FFF6CC;box-shadow:0 3px 0 #E8C76A}
 
 .vsin .vc div{flex:1;max-width:96px;white-space:nowrap;font-size:14px;padding:6px 4px}.vsin .vc b{font-size:22px}
+
+.lvup{position:absolute;left:50%;top:-6px;transform:translateX(-50%);white-space:nowrap;font-size:34px;font-weight:900;font-style:italic;color:#7CFFB2;-webkit-text-stroke:6px #0E6B3A;paint-order:stroke fill;animation:lvup 1.2s .4s both}
+@keyframes lvup{0%{transform:translate(-50%,30px) scale(.3);opacity:0}40%{transform:translate(-50%,-10px) scale(1.25);opacity:1}100%{transform:translate(-50%,0) scale(1)}}
+.lvray,.evray{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:repeating-conic-gradient(rgba(255,230,120,.55) 0 10deg,transparent 10deg 24deg);animation:spin 6s linear infinite;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);pointer-events:none}
+.lvst{font-size:14px;color:#C9D4FF;margin-top:4px}.lvst b{color:#7CFFB2}
+.evbox{background:rgba(255,95,162,.15);border:3px solid #FF9BD0;border-radius:16px;padding:8px 12px;margin:8px 0;animation:flick .5s infinite alternate}
+.evstage{position:relative;display:inline-block;margin-top:10px}.evstage #ev{position:relative}.evray{opacity:0;transition:opacity .4s}.evscr.done .evray{opacity:1}
+.evscr #ev .mon.sh svg{filter:brightness(0) invert(1) drop-shadow(0 0 12px #9FE8FF)!important}
+.wflash{position:fixed;inset:0;background:#fff;z-index:99;animation:wfl .9s forwards;pointer-events:none}@keyframes wfl{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.zcard{cursor:pointer}.zmore{font-size:12px;color:#2F8CF0;margin-left:6px}
+.zu{display:flex;justify-content:space-between;align-items:center;width:100%;border:none;background:#F4F7FD;border-radius:12px;padding:8px 12px;margin-top:6px;font-weight:800;font-size:16px;color:#22306A;text-align:left}
+.zu small{display:block;font-size:11px;color:#55607E}.zu b{color:#E8A400;font-size:18px}
+.stbl{overflow-x:auto;margin-top:8px}.stbl table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+.stbl th,.stbl td{border:1px solid #C9D4EE;padding:4px 6px;text-align:center;white-space:nowrap}.stbl th{background:#EEF2FB;font-size:12px}
+.stbl td small{display:block;font-size:10px;color:#55607E}.stbl td.lo{background:#FFE1DC;color:#B3261E;font-weight:800}.stbl td.hi{background:#DDF5E3;color:#1F7A38;font-weight:800}
+.stbl td.na{color:#AAB}.stbl td.wk{color:#B3261E;font-size:12px;white-space:normal;text-align:left}.stbl tr.avg td{font-weight:900;background:#FFF6D6}
+@media print{.noprint,.top .back{display:none!important}.scr{background:#fff!important;padding:0}.card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}.stbl table{min-width:0;font-size:11px}}
