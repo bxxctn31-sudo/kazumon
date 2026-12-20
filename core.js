@@ -1,4 +1,4 @@
-const APP_VER = '15';
+const APP_VER = '16';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);

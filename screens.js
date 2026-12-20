@@ -107,7 +107,7 @@ function unitScreen(id) {
   const stage = (kind, no, name, est, icons, prize, cnt, open, lockMsg, col) => `
     <button class="stg${open ? '' : ' lock'}${cnt ? ' clr' : ''}" style="--sc:${col}" onclick="${open ? `unitBattle('${id}','${kind}')` : `toast('${lockMsg}')`}">
       <span class="sno">STAGE<b>${no}</b></span>
-      <span class="sen">${monSvg(key, est, { size: 64, sh: !(cnt || seenForm(key, est)) })}</span>
+      <span class="sen">${cnt || seenForm(key, est) ? monSvg(key, est, { size: 64 }) : '<i class="sq">？</i>'}</span>
       <span class="sbody"><b>${name}</b><span class="sic">${icons}</span><span class="spz">${prize}</span></span>
       <span class="sgo">${open ? (cnt ? `<i class="scl">CLEAR</i>${'★'.repeat(no)}` : '▶') : art('lock', 34)}</span></button>`;
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(`<span style="font-size:${u.name.length > 9 ? 21 : 28}px;line-height:1.2">${u.name}</span>`, `mapScreen('${id[0]}')`)}
@@ -328,7 +328,7 @@ function goalCard(g) {
   const t = TYPES[g.d];
   return `<button class="goal" style="--gc:${t.col};--gd:${t.dark}" onclick="${g.f}">
     <span class="gl">つぎの もくひょう</span><span class="gtag">${g.tag}</span>
-    <span class="gm">${monSvg(g.key, g.st, { size: 92, sh: !!g.sh || !seenForm(g.key, g.st) })}</span>
+    <span class="gm">${!g.sh && seenForm(g.key, g.st) ? monSvg(g.key, g.st, { size: 92 }) : '<i class="sq big">？</i>'}</span>
     <span class="gt"><b>${g.t}</b><small>${g.sub}</small></span><span class="gp">▶</span></button>`;
 }
 

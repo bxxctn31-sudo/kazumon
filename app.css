@@ -415,3 +415,5 @@ textarea.tx{font-size:15px;height:160px}
 @keyframes pnon{0%,100%{transform:scale(1,1)}50%{transform:scale(1.06,.92)}}
 .p-tereya{animation:pter 2.6s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes pter{0%,60%,100%{transform:rotate(0) translateX(0)}70%{transform:rotate(-8deg) translateX(-10px)}85%{transform:rotate(-8deg) translateX(-10px) scale(.94)}}
+.sen .sq,.gm .sq{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin:4px;border-radius:50%;background:#EEF1F7;color:#AEB6CC;font-style:normal;font-size:28px;font-weight:900}
+.gm .sq.big{width:80px;height:80px;margin:0;font-size:40px;background:rgba(255,255,255,.5);color:#fff}
