@@ -6,7 +6,7 @@ const WAZA = { tenten: 'くらいどり タックル', kake: 'かけざん ホ�
 // ライフ：あいて / じぶん（＋ おまけ）。ボスの おまけは +2 まで、ちょうせんは おまけなし
 const WTYPE = { guard: ['🛡️', 'バリア', 'あいての つぎの こうげきを 1回 ふせぐ'], double: ['💥', '2ダメージ', 'あいてに 2 ダメージ（はやく たおせる）'] };
 const wazaOf = k => (S.mons[k] && S.mons[k].waza) || 'guard';
-const LIFE = { easy: [6, 9], norm: [8, 10], chal: [10, 10] };
+const LIFE = { easy: [6, 9], norm: [8, 10], chal: [7, 10] };
 const BONUS_CAP = { easy: 99, norm: 2, chal: 0 };
 
 // ---------- 効果音（ファイルなし。ブラウザで 音を 作る）----------
@@ -225,14 +225,15 @@ function unitBattle(uid, kind) {
   const gens = kind === 'easy' ? u.easy : u.norm, lb = lifeBonus(me, u.id[0], BONUS_CAP[kind]);
   const [enMax, meBase] = LIFE[kind], enName = kind === 'easy' ? `やせいの ${monName(key, 0)}` : kind === 'norm' ? `ボスの ${monName(key, 1)}` : `ちょうせんしゃ ${monName(key, 2)}`;
   let qi = 0;
-  battleCore({ kind, uid, dom: u.id[0], title: `${u.name}　${KIND[kind]}`, boss: kind !== 'easy', hint: kind === 'easy', spOnce: kind === 'norm', oneMiss: kind === 'chal', limit: kind === 'chal' ? 7 * 60 * 1000 : 0,
+  battleCore({ kind, uid, dom: u.id[0], title: `${u.name}　${KIND[kind]}`, boss: kind !== 'easy', hint: kind === 'easy', spOnce: kind === 'norm', oneMiss: kind === 'chal', limit: kind === 'chal' ? 5 * 60 * 1000 : 0,
     enemies: [{ key, st: est, type: u.id[0], hp: enMax, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est] }], vsName: enName,
     meHp: meBase + lb.bonus, bonus: lb.bonus, expQ: kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8, winExp: { easy: 20, norm: 40, chal: 60 }[kind], stars: kind === 'easy' ? 1 : kind === 'norm' ? 2 : 3,
-    gen: () => Object.assign(GEN[gens[qi++ % gens.length]](), { _u: u }),
+    gen: kind === 'chal' ? (() => { const hardL = shuf([...u.chal, ...u.chal]); return () => { const n = qi++; return Object.assign(GEN[n < 2 ? PK(u.norm) : hardL[(n - 2) % hardL.length]](), { _u: u }); }; })()
+      : () => Object.assign(GEN[gens[qi++ % gens.length]](), { _u: u }),
     hard: kind !== 'easy' && GEN[u.hard] ? () => Object.assign(GEN[u.hard](), { _u: u }) : null,
     trick: kind === 'norm' ? en => trickQ(u, en) : null, trickAt: [2, 5],
     intro: kind === 'easy' ? `${enName}が とびだしてきた！` : kind === 'norm' ? `${enName}が たちはだかった！` : `${enName}が しょうぶを いどんできた！`,
-    chip3: kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '⚠️ ひっかけ<br>に ちゅうい' : '⏱ 7分<br>ミス0',
+    chip3: kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '⚠️ ひっかけ<br>に ちゅうい' : '⏱ 5分<br>ミス0',
     winMsg: `${enName}を たおした！`, retry: `unitBattle('${uid}','${kind}')`, back: `unitScreen('${uid}')`, backLabel: 'すごろくへ ▶',
     loseTip: kind === 'easy' ? 'まちがえた 問題の こたえと 💡を 見なおそう。' : kind === 'norm' ? 'やさしいで しゅぎょう してから また いどもう！' : '1回でも まちがえたら まけ。おちついて！',
     toast: lb.adv ? `タイプ ゆうり！ ライフ +2${kind === 'norm' && lb.raw > 2 ? '（ボスは おまけ +2 まで）' : kind === 'chal' ? '（ちょうせんは おまけなし）' : ''}` : '',
