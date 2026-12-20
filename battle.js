@@ -65,7 +65,7 @@ function vsIntro(o, cb) {
   d.innerHTML = `<div class="va" style="background:linear-gradient(135deg,${TYPES[o.enT].col},#1E2A4A)"></div><div class="vb" style="background:linear-gradient(135deg,${TYPES[o.meT].col},#1E2A4A)"></div>
     <div class="ve">${monSvg(o.enK, o.enS, { size: 170, wear: o.enW })}<div class="nm">${o.enN}</div></div><div class="vw">VS</div>
     <div class="vm">${monSvg(o.meK, o.meS, { size: 170, style: 'transform:scaleX(-1)' })}<div class="nm">${esc(o.meN)}</div></div>
-    <div class="vaff ${o.aff || 'even'}">${typeBadge(o.meT, 38)}<span class="varr">${o.aff === 'adv' ? '▶▶' : o.aff === 'dis' ? '◀◀' : '－'}</span>${typeBadge(o.enT, 38)}<b>${o.aff === 'adv' ? 'こうかは ばつぐん！ ライフ+2' : o.aff === 'dis' ? 'あいてが ゆうり… ちゅうい！' : 'ごかくの しょうぶ'}</b></div>
+    <div class="vaff ${o.aff || 'even'}">${typeBadge(o.meT, 38)}<span class="varr">${o.aff === 'adv' ? '▶▶' : o.aff === 'dis' ? '◀◀' : '－'}</span>${typeBadge(o.enT, 38)}<b>${o.aff === 'adv' ? 'こうかは ばつぐん！ ライフ+2' : o.aff === 'dis' ? 'あいてが ゆうり… まちがえると 2ダメージ！' : 'ごかくの しょうぶ'}</b></div>
     ${o.toku ? `<div class="vtk">${tokuChip(o.toku)}</div>` : ''}
     <div class="vc">${o.chips.map(c => `<div>${c}</div>`).join('')}</div><div class="vt">タッチで はじめる</div>`;
   let done = false; const go = () => { if (done) return; done = true; d.remove(); cb(); };
@@ -89,10 +89,8 @@ const daysSince = d => d ? Math.max(0, Math.floor((Date.now() - Date.parse(d)) /
 const lifeBonus = (me, enT, cap) => { const st = S.mons[me].st, adv = !!enT && typeMul(MON[me].type, enT) > 1; return { adv, raw: 2 * st + (adv ? 2 : 0), bonus: Math.min(2 * st + (adv ? 2 : 0), cap) }; };
 // ひっかけわざ：単元の「まちがいやすい ところ」を あいてが いってくる
 function trickQ(u, enS) {
-  if (!u || !u.machi) return null;
-  const cl = t => t.replace(/（[^）]*）/g, '').trim(), oth = UNITS.filter(x => x.id[0] === u.id[0] && x.id !== u.id && x.machi);
-  const o = shuf([u.machi[1], cl(u.machi[0]), ...(oth.length ? [cl(PK(oth).machi[0])] : [])]);
-  return { q: `<b>${enS}の ひっかけわざ！</b><br>3つの うち、正しい 考え方は どれ？`, t: 'choice', o, a: u.machi[1],
+  const t = u && TRAP[u.id]; if (!t) return null;
+  return { q: `<b>${enS}の ひっかけわざ！</b><br>${t[0]}<div class="tqn">わなの 答えが まじって いる！ 正しいのは どれ？</div>`, t: 'choice', o: shuf([t[1], ...t[2]]), a: t[1],
     h: `✖ ${u.machi[0]}<br>○ ${u.machi[1]}`, u: '', trick: true, _u: u };
 }
 function battleCore(c) {
@@ -148,9 +146,9 @@ function battleCore(c) {
           setTimeout(() => { if (!BT) return; BT.msg = `${myN()}は たおれた… ${lastMsg}`; BT.btn = nextBtn('BT.finish()', 'けっかへ ▶'); sfx('lose'); drawBattle(); }, 700); } }, 90);
       }, 1300); }, 900);
   };
-  const enemyTurn = after => {
+  const enemyTurn = (after, miss) => {
     if (BT.guard) { BT.guard--; BT.msg = `${enS}の はんげき！ …バリアで ふせいだ！${BT.guard ? '（バリア あと 1回）' : ''}`; BT.fx = { stamp: 'ガード！' }; sfx('guard'); drawBattle(); }
-    else { BT.meHp--; BT.msg = `${enS}の はんげき！ ${myN()}に 1 ダメージ！${dis() ? ' <b>こうかは ばつぐんだ…！</b>' : ''}`; BT.fx = { me: '−1', big: dis() };
+    else { const dd = miss && dis() ? 2 : 1; BT.meHp = Math.max(0, BT.meHp - dd); BT.msg = `${enS}の はんげき！ ${myN()}に ${dd} ダメージ！${dd > 1 ? ' <b>こうかは ばつぐんだ…！</b>' : ''}`; BT.fx = { me: '−' + dd, big: dd > 1 };
       if (BT.meHp <= 0 && T === 'koron' && !BT.endured) { BT.endured = true; BT.meHp = 1; BT.msg += ` …でも <b>がんばりや</b>で ふんばった！`; }
       sfx('dmg'); drawBattle('x'); if (dis()) shakeB(); }
     if (BT.meHp <= 0) return setTimeout(() => BT && BT.finish(), 1000);
@@ -187,7 +185,7 @@ function battleCore(c) {
       BT.combo = T === 'enban' ? Math.max(0, BT.combo - 1) : 0; BT.reveal = true; BT.msg = (q.trick ? `<b>ひっかかった…</b> ${myN()}の こうげきは はずれた！` : `<b>ざんねん…</b> ${myN()}の こうげきは はずれた！`) + ` 「${pick(persOf(me).miss)}」`; BT.fx = { en: 'MISS' }; bigWord(q.trick ? 'ひっかかった…' : 'ざんねん…', '#F0643C'); sfx('miss'); drawBattle('miss');
       if (c.oneMiss) { stopTimer(); BT.chalMiss = true; return setTimeout(() => finisher(`${enS}は チャンスを のがさない！`, 'ちょうせんは 1回でも まちがえると まけ！'), 900); }
       if (q.trick && T === 'graphy') return setTimeout(() => { if (!BT) return; BT.msg = `${esc(myN())}の <b>よみとり</b>！ あいての はんげきを 見きった！`; BT.fx = { stamp: 'よみとり！' }; sfx('guard'); BT.btn = nextBtn(); drawBattle(); }, 1300);
-      setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }), 1300);
+      setTimeout(() => BT && enemyTurn(() => { BT.btn = nextBtn(); drawBattle(); }, true), 1300);
     }
   };
   if (c.limit) { BT.limit = c.limit + (T === 'toke' ? 60000 : 0); BT.t0 = Date.now(); BT.iv = setInterval(() => { if (!BT) return; const el = $('#tm'); const left = BT.limit - (Date.now() - BT.t0); if (el) el.textContent = fmtT(left); if (left <= 0) { stopTimer(); BT.wait = true; BT.timeout = true; BT.finish(); } }, 500); }
@@ -236,7 +234,7 @@ function unitBattle(uid, kind) {
     trick: kind === 'norm' ? en => trickQ(u, en) : null, trickAt: [2, 5],
     intro: kind === 'easy' ? `${enName}が とびだしてきた！` : kind === 'norm' ? `${enName}が たちはだかった！` : `${enName}が しょうぶを いどんできた！`,
     chip3: kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '⚠️ ひっかけ<br>に ちゅうい' : '⏱ 5分<br>ミス0',
-    winMsg: `${enName}を たおした！`, retry: `unitBattle('${uid}','${kind}')`, back: `unitScreen('${uid}')`, backLabel: 'すごろくへ ▶',
+    winMsg: `${enName}を たおした！`, retry: `unitBattle('${uid}','${kind}')`, back: `unitScreen('${uid}')`, backLabel: 'ステージ えらびへ ▶',
     loseTip: kind === 'easy' ? 'まちがえた 問題の こたえと 💡を 見なおそう。' : kind === 'norm' ? 'やせいバトルで しゅぎょう してから また いどもう！' : '1回でも まちがえたら まけ。おちついて！',
     toast: lb.adv ? `タイプ ゆうり！ ライフ +2${kind === 'norm' && lb.raw > 2 ? '（ボスは おまけ +2 まで）' : kind === 'chal' ? '（ちょうせんは おまけなし）' : ''}` : '',
     onWin: out => {
@@ -309,5 +307,5 @@ function getScreen(key, uid) {
     <p style="font-size:24px;font-weight:900">やったー！</p><div class="ttl" style="font-size:44px"><span style="color:#FFD84D">${monName(key, 0)}</span></div><p style="font-size:26px;font-weight:900">を つかまえた！</p>
     <div class="flash" style="display:inline-block">${monSvg(key, 0, { size: 260, cls: 'bob' })}</div>
     <div class="dark" style="text-align:left">${typeTag(MON[key].type)} <b>${MON[key].group}</b> の カズモン<br><span class="sub">ずかんに とうろく された！ ${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}</span></div>
-    ${nextBtn(`unitScreen('${uid}')`, 'すごろくへ ▶')}</div>`;
+    ${nextBtn(`unitScreen('${uid}')`, 'ステージ えらびへ ▶')}</div>`;
 }

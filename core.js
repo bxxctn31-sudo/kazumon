@@ -1,4 +1,4 @@
-const APP_VER = '19';
+const APP_VER = '20';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -89,7 +89,7 @@ function inReset(q) {
   IN.f = IN.mode === 'f' ? 'n' : IN.mode === 'm' ? 'w' : IN.mode === 'r' ? 'r0' : 'a';
 }
 function inHtml(q) {
-  if (q.t === 'choice') return `<div class="opts">${q.o.map((o, i) => `<button onclick="answer(${i})">${fr(o)}</button>`).join('')}</div>`;
+  if (q.t === 'choice') return `<div class="opts${q.o.some(o => String(o).replace(/<[^>]+>/g, '').length > 8) ? ' col' : ''}">${q.o.map((o, i) => `<button onclick="answer(${i})">${fr(o)}</button>`).join('')}</div>`;
   const v = IN.v, bx = k => `<div class="box${IN.f === k ? ' on' : ''}" onclick="inFocus('${k}')">${esc(v[k]) || '&nbsp;'}</div>`;
   const frac = `<div class="fbox">${bx('n')}<div class="bar"></div>${bx('d')}</div>`;
   const body = IN.mode === 'r' ? `${bx('r0')}<b style="font-size:34px">：</b>${bx('r1')}` : IN.mode === 'f' ? frac : IN.mode === 'm' ? `${bx('w')}${frac}` : bx('a');

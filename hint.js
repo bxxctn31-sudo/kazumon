@@ -64,7 +64,7 @@ function kaisetsu(id, step) {
   const done = step >= nS + 3;
   $('#app').innerHTML = `<div class="scr paper">${head('さくせん会議', `unitScreen('${id}')`)}
     <div class="kchat">${h}</div>
-    ${done ? `${nextBtn(`unitBattle('${id}','easy')`, `${nm}と やせいバトルへ！`)}<button class="link" onclick="unitScreen('${id}')">すごろくに もどる</button>`
+    ${done ? `${nextBtn(`unitBattle('${id}','easy')`, `${nm}と やせいバトルへ！`)}<button class="link" onclick="unitScreen('${id}')">ステージ えらびに もどる</button>`
       : `<button class="btn y" style="width:100%;height:64px;font-size:24px;margin-top:8px" onclick="kaisetsu('${id}',${step + 1})">${step === 0 ? 'れいだいへ ▶' : step < nS + 2 ? 'つぎは？ ▶' : 'ひっかけを 見る ▶'}</button>
          <button class="link" onclick="kaisetsu('${id}',${nS + 3})">ぜんぶ 見る</button>`}</div>`;
   if (step) { const r = $('.kchat').lastElementChild; if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
