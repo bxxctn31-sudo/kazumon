@@ -4,6 +4,8 @@ const KIND = { easy: 'やさしい', norm: 'ボス', chal: 'ちょうせん' };
 const WAZA = { tenten: 'くらいどり タックル', kake: 'かけざん ホーン', placchi: 'つうぶん パンチ', moji: 'エックス スパーク', koron: 'かくど ローリング', kame: 'そうじ シールド',
   tile: 'タイル スタンプ', enban: 'えんしゅう ビーム', toke: 'とけい ベル', hayate: 'はやさ ダッシュ', shark: 'パーセント バイト', graphy: 'グラフ ウェーブ' };
 // ライフ：あいて / じぶん（＋ おまけ）。ボスの おまけは +2 まで、ちょうせんは おまけなし
+const WTYPE = { guard: ['🛡️', 'バリア', 'あいての つぎの こうげきを 1回 ふせぐ'], double: ['💥', '2ダメージ', 'あいてに 2 ダメージ（はやく たおせる）'] };
+const wazaOf = k => (S.mons[k] && S.mons[k].waza) || 'guard';
 const LIFE = { easy: [6, 9], norm: [8, 10], chal: [10, 10] };
 const BONUS_CAP = { easy: 99, norm: 2, chal: 0 };
 
@@ -28,7 +30,7 @@ function drawBattle(anim) {
   const v = BT.view(), q = BT.q, t = TYPES[v.type || 'A'], fx = BT.fx || {};
   const plate = (s, cls) => `<div class="pl ${cls}"><b>${esc(s.name)}</b><span class="lv">${s.lv != null ? 'Lv ' + s.lv : ''}</span>${s.sub ? `<div class="psub">${s.sub}</div>` : ''}
     ${s.max <= 16 ? `<div class="hpn">HP <b>${Math.max(0, s.hp)}</b> / ${s.max}${s.note ? `<span>${s.note}</span>` : ''}</div>` : ''}
-    ${pipsHtml(Math.max(0, s.hp), s.max)}${s.gauge != null ? `<div class="gauge${s.gauge >= 2 ? ' full' : ''}"><i style="width:${s.gauge / 3 * 100}%"></i></div>` : ''}${s.guard ? '<span class="guard">🛡️</span>' : ''}${cls === 'm' && v.team ? `<div class="team">${v.team.map(m => `<div style="${m.down ? 'opacity:.3' : ''}">${monSvg(m.key, m.st, { size: 26 })}</div>`).join('')}</div>` : ''}</div>`;
+    ${pipsHtml(Math.max(0, s.hp), s.max)}${s.gauge != null ? `<div class="gw"><span>${s.wicon || ''}</span><div class="gauge${s.gauge >= 2 ? ' full' : ''}"><i style="width:${s.gauge / 3 * 100}%"></i></div></div>` : ''}${s.guard ? '<span class="guard">🛡️</span>' : ''}${cls === 'm' && v.team ? `<div class="team">${v.team.map(m => `<div style="${m.down ? 'opacity:.3' : ''}">${monSvg(m.key, m.st, { size: 26 })}</div>`).join('')}</div>` : ''}</div>`;
   const enA = anim === 'o' ? 'hit' : anim === 'x' ? 'atkE' : '', meA = anim === 'o' || anim === 'miss' ? 'atk' : anim === 'x' ? 'hit' : '';
   $('#app').innerHTML = `<div class="bt" style="background:${t.bg}">
     <div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn wh" onclick="quitBattle()" style="padding:4px 14px;font-size:15px">にげる</button>
@@ -93,7 +95,7 @@ function unitBattle(uid, kind) {
     const m = S.mons[me];
     return { type: u.id[0], title: `${u.name}　${KIND[kind]}`, qhead: `${BT.n + (BT.wait ? 0 : 1)}もんめ${kind === 'easy' ? '' : '　ヒントなし'}${BT.q && BT.q.hard ? '　🔥 ほんきの 1問' : ''}`,
       en: { key, st: est, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est], hp: BT.enHp, max: BT.enMax, boss: kind !== 'easy', note: BT.enHp > 0 ? `あと ${BT.enHp}回 正解で かち` : '' },
-      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: BT.combo, guard: BT.guard, note: missNote() } };
+      me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: BT.combo, guard: BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote() } };
   };
   BT.next = () => {
     BT.reveal = false; BT.hintOpen = false; BT.wait = false; BT.btn = '';
@@ -116,9 +118,10 @@ function unitBattle(uid, kind) {
       BT.ok++; BT.enHp--; BT.combo++; BT.exp += kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8;
       const sp = BT.combo >= 3, m = S.mons[me];
       const hitNow = () => {
-        if (sp) { BT.combo = 0; BT.guard = true; BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ ${enS}に 1 ダメージ！ さらに バリアを はった！`; }
+        if (sp && wazaOf(me) === 'double') { BT.combo = 0; BT.enHp = Math.max(0, BT.enHp - 1); BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ ${enS}に 2 ダメージ！`; }
+        else if (sp) { BT.combo = 0; BT.guard = true; BT.msg = `${myN()}の <b>${WAZA[me] || 'ひっさつわざ'}</b>！ ${enS}に 1 ダメージ！ さらに バリアを はった！`; }
         else BT.msg = `${myN()}の こうげき！ ${enS}に 1 ダメージ！`;
-        BT.fx = { en: '−1', combo: !sp && BT.combo >= 2 ? `${BT.combo} COMBO!` : '' }; sfx('hit'); drawBattle('o');
+        BT.fx = { en: sp && wazaOf(me) === 'double' ? '−2' : '−1', combo: !sp && BT.combo >= 2 ? `${BT.combo} COMBO!` : '' }; sfx('hit'); drawBattle('o');
         if (BT.enHp <= 0) return setTimeout(() => { if (!BT) return; BT.msg = `${enS}は たおれた！`; drawBattle(); setTimeout(() => BT && BT.finish(), 1100); }, 1100);
         setTimeout(() => BT && enemyTurn(() => setTimeout(() => BT && BT.next(), 1300)), 1300);
       };
@@ -163,7 +166,7 @@ function unitBattle(uid, kind) {
       ${newMon ? nextBtn(`getScreen('${newMon}','${uid}')`, 'つぎへ ▶') : `${!win ? `<button class="btn y" style="width:100%;height:70px;font-size:26px;margin-bottom:10px" onclick="unitBattle('${uid}','${kind}')">もう いちど いどむ</button>` : ''}${win ? nextBtn(`unitScreen('${uid}')`, 'すごろくへ ▶') : `<button class="btn wh" style="width:100%" onclick="unitScreen('${uid}')">すごろくへ もどる</button>`}`}</div>`;
   };
   BT.quit = () => { stopTimer(); giveExp(me, BT.exp); save(); BT = null; unitScreen(uid); };
-  const chips = [`🎯 あいての<br>ライフ ${enMax}`, `❤️ じぶんの<br>ライフ ${BT.meMax}${bonus ? `<small>（おまけ +${bonus}）</small>` : ''}`, kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '💡 ヒント<br>なし' : '⏱ 7分<br>ミス 0'];
+  const chips = [`🎯 あいて<br><b>${enMax}</b>`, `❤️ じぶん<br><b>${BT.meMax}</b>${bonus ? `<small>おまけ+${bonus}</small>` : ''}`, kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '💡 ヒント<br>なし' : '⏱ 7分<br>ミス0', `${WTYPE[wazaOf(me)][0]} わざ<br>${WTYPE[wazaOf(me)][1]}`];
   vsIntro({ enK: key, enS: est, enN: enName, enT: u.id[0], meK: me, meS: m0.st, meN: myN(), meT: MON[me].type, chips }, () => { if (BT && BT.uid === uid) { if (BT.limit) BT.t0 = Date.now(); BT.next(); } });
   if (adv) setTimeout(() => toast(`タイプ ゆうり！ ライフ +2${kind === 'norm' && raw > 2 ? '（ボスは おまけ +2 まで）' : kind === 'chal' ? '（ちょうせんは おまけなし）' : ''}`), 300);
 }

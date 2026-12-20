@@ -117,10 +117,12 @@ function partyScreen() {
       return `<div class="card"><div style="display:flex;gap:12px;align-items:center">${mDraw(k, 100)}<div style="flex:1"><b style="font-size:20px">${monName(k, m.st)}</b> ${typeTag(MON[k].type)}<div class="sub">Lv ${m.lv}（上限 ${lvCap()}）　こうげき ${statAtk(m)}${m.atk ? `（+${m.atk}）` : ''}　HP ${statHp(m)}　なかよし ${m.nk || 0}/10</div>
         <div class="row" style="margin-top:6px">${inP === 0 ? '<span class="tag" style="background:#FFB800">リーダー</span>' : `<button class="btn wh" style="font-size:15px;padding:6px 12px" onclick="setLead('${k}')">リーダーにする</button>`}
         ${inP > 0 ? `<button class="btn wh" style="font-size:15px;padding:6px 12px" onclick="togP('${k}')">チームから はずす</button>` : inP < 0 ? `<button class="btn wh" style="font-size:15px;padding:6px 12px" onclick="togP('${k}')">チームに 入れる</button>` : ''}</div></div></div>
+        <div class="wz"><b>ひっさつわざ「${WAZA[k]}」</b><div class="row">${Object.entries(WTYPE).map(([w, t]) => `<button class="${(m.waza || 'guard') === w ? 'on' : ''}" onclick="setWaza('${k}','${w}')">${t[0]} ${t[1]}<small>${t[2]}</small></button>`).join('')}</div></div>
         ${ev ? `<div style="margin-top:8px;background:#F4F7FD;border-radius:14px;padding:8px 12px"><b>${MON[k].name[ev.to]} への しんか</b>${ev.items.map(([t, ok]) => `<div style="font-size:15px">${ok ? '✅' : '⬜'} ${t}</div>`).join('')}
           ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:6px" onclick="evolve('${k}')">しんか させる！（${ev.use.map(t => TYPES[t].kakera).join('・')}を つかう）</button>` : ''}</div>` : '<div class="sub">さいごの すがた！</div>'}</div>`; }).join('')}
     <p class="sub">まだ いない カズモンは、マップの 単元で「やさしい」を クリアすると ゲット できる。</p></div>`;
 }
+function setWaza(k, w) { S.mons[k].waza = w; save(); const y = window.scrollY; partyScreen(); window.scrollTo(0, y); toast(`${WTYPE[w][0]} ${WTYPE[w][1]} に した！`); }
 function setLead(k) { S.party = [k, ...S.party.filter(x => x !== k)].slice(0, 3); save(); partyScreen(); }
 function togP(k) { const i = S.party.indexOf(k); if (i > 0) S.party.splice(i, 1); else if (i < 0) { if (S.party.length >= 3) return toast('チームは 3体まで。だれかを はずしてね'); S.party.push(k); } save(); partyScreen(); }
 function evolve(k) {
@@ -166,6 +168,7 @@ function settingScreen() {
   $('#app').innerHTML = `<div class="scr paper">${head('せってい')}
     <div class="card"><b>ニックネーム・出席番号</b><input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" style="margin:6px 0"><input class="tx" id="no" inputmode="numeric" maxlength="2" value="${S.no || ''}">
       <button class="btn wh" style="margin-top:8px" onclick="if(!KANA.test($('#nk').value.trim()))return toast('ひらがな・カタカナ 6文字まで');S.nick=$('#nk').value.trim();S.no=Math.min(63,+$('#no').value||0);save();toast('かえたよ')">かえる</button></div>
+    <div class="card"><b>ひっさつわざ</b><p class="sub">3れんぞく 正解で 出る わざ。カズモン ごとに「🛡️ バリア」か「💥 2ダメージ」を えらべる。</p><button class="btn wh" onclick="partyScreen()">なかまの 画面で えらぶ</button></div>
     <div class="card"><b>こうかおん</b><p class="sub">バトルの 音を ならす／けす</p><button class="btn wh" onclick="S.snd=S.snd===false;save();settingScreen()">${S.snd === false ? '🔇 いまは オフ（タッチで オン）' : '🔊 いまは オン（タッチで オフ）'}</button></div>
     <div class="card"><b>データの ひっこし</b><p class="sub">データは この タブレットの 中だけに ある。べつの タブレットに うつすときは ファイルに して、あたらしい ほうで よみこむ。</p>
       <button class="btn wh" onclick="backup()">ファイルに する</button> <label class="btn wh">よみこむ<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label></div>
