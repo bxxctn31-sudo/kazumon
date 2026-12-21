@@ -644,3 +644,10 @@ body.kzcb .klopt.ok::before{content:'○ '}body.kzcb .klopt.ng::before{content:'
 .pl.e2{left:10px;right:auto;top:112px;width:42%}.pl.e2 .pips i{height:8px}
 @media (max-width:560px){.pl.e2{top:106px}}
 .wchips{flex-wrap:wrap}.wchips .wchip{flex:1 1 calc(50% - 8px)}
+/* 第37版 */
+.r2card,.r2g{display:flex;align-items:center;gap:10px;width:100%;border:3px solid #C99A1C;background:linear-gradient(90deg,#FFF8DC,#FFE9A8);border-radius:18px;padding:8px 12px;margin:8px 0;box-shadow:0 4px 0 #A07810;color:#5A4210;font-family:inherit}
+.r2card b,.r2g b{display:block;font-size:17px}.r2card small,.r2g small{font-size:13px}.r2i,.r2b{font-size:32px;flex:none}
+.r2g{background:#fff;border-color:var(--c,#C99A1C);box-shadow:0 4px 0 var(--c,#A07810)}.r2g.done{background:linear-gradient(90deg,#FFF8DC,#FFEFC0)}
+.r2g.fin{border-color:#C99A1C;box-shadow:0 4px 0 #A07810;background:linear-gradient(90deg,#FFF3C4,#FFD86B)}.r2g.lock{opacity:.6}
+.hbdg i.gold{background:linear-gradient(135deg,#FFE680,#E0A800)!important;box-shadow:0 0 8px #FFD84D}
+.finc.gold{background:linear-gradient(90deg,#FFE680,#F5C030)}
