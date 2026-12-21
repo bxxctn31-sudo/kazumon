@@ -13,16 +13,16 @@ const STAT_NM = ['HP', 'こうげき', 'ぼうぎょ', 'すばやさ'], STAT_IC 
 function traitOf(k) { const b = BASE[k] || [75, 75, 75, 75], mx = Math.max(...b), mn = Math.min(...b);
   return mx === mn ? { good: -1, bad: -1, text: 'バランスがた（どれも 同じくらい）' } : { good: b.indexOf(mx), bad: b.indexOf(mn), text: `${STAT_NM[b.indexOf(mx)]}が とくい・${STAT_NM[b.indexOf(mn)]}が にがて` }; }
 // 自分の カズモンの 4つの 力（m.atk は とっくんの ぶん）
-const monStat = (k, lv) => { const m = S.mons[k], s = abStat({ key: k, st: m.st, lv: lv || m.lv }); s.atk += m.atk || 0; return s; };
+const monStat = (k, lv) => { const m = S.mons[k], s = itemApply(abStat({ key: k, st: m.st, lv: lv || m.lv }), m.item); s.atk += m.atk || 0; return s; };
 function statBars(k) { const s = monStat(k), v = [s.hp, s.atk, s.def, s.spd], t = traitOf(k), mx = Math.max(60, ...v);
   return `<div class="trait">${t.good < 0 ? '⚖️' : STAT_IC[t.good]} ${t.text}</div>` + v.map((x, i) => `<div class="sbar${i === t.good ? ' good' : i === t.bad ? ' bad' : ''}"><span>${STAT_IC[i]} ${STAT_NM[i]}${i === t.good ? ' <em>とくい</em>' : i === t.bad ? ' <em>にがて</em>' : ''}</span><b>${x}</b></div><div class="bar"><i style="width:${Math.min(100, x / mx * 100)}%;background:${STAT_COL[i]}"></i></div>`).join(''); }
 
 const abStat = m => { const b = BASE[m.key] || [75, 75, 75, 75], k = 1 + .15 * m.st, L = m.lv, f = x => Math.floor(2 * x * k * L / 100);
   return { hp: f(b[0]) + L + 10, atk: f(b[1]) + 5, def: f(b[2]) + 5, spd: f(b[3]) + 5 }; };
-const abTeam = list => list.map(m => { const s = abStat(m); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });
+const abTeam = list => list.map(m => { const s = itemApply(abStat(m), m.item); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });
 const abAlive = T => T.findIndex(m => m.hp > 0);
 function abHit(a, d) {
-  a.n++; const waza = a.n % 3 === 0, pow = waza ? 75 : 45, crit = Math.random() < 1 / 16, mul = typeMul(MON[a.key].type, MON[d.key].type);
+  a.n++; const waza = a.n % 3 === 0, pow = waza ? 75 : 45, crit = Math.random() < (a.item === 'clover' ? 1 / 6 : 1 / 16), mul = typeMul(MON[a.key].type, MON[d.key].type);
   const base = Math.floor(Math.floor(2 * a.lv / 5 + 2) * pow * a.atk / d.def / 50) + 2;
   return { dmg: Math.max(1, Math.floor(base * mul * (crit ? 1.5 : 1) * (.85 + Math.random() * .15))), crit, eff: mul > 1, waza };
 }
@@ -78,7 +78,7 @@ function abStop(quit) { if (!AB) return; clearTimeout(AB.tm); const a = AB; AB =
 function vsAuto() {
   const p = readCode($('#fc').value);
   if (!p) return toast('コードが よめません。もう一度 たしかめてね');
-  const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear })) };
+  const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item })) };
   sfx('go');
   abPlay(mine, p, 'オートたいせん', (win, r) => {
     if (!win) return vsTop();

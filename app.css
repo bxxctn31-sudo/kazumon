@@ -455,3 +455,14 @@ textarea.tx{font-size:15px;height:160px}
 
 /* 第25版：4つの 力・とくい／にがて */
 .trait{font-weight:900;font-size:15px;margin:2px 0 6px;color:#3A2418}.sbar.good b,.sbar.good span{color:#D9480F}.sbar em{font-style:normal;font-size:11px;font-weight:900;border-radius:8px;padding:1px 6px;margin-left:4px;background:#FFE3D0;color:#D9480F}.sbar.bad em{background:#E6E9F2;color:#55607E}
+
+/* 第26版：計算道場・どうぐ */
+.dj1{display:flex;gap:14px;align-items:center}.djf{background:#2B3A67;color:#fff;border-radius:16px;padding:6px 14px;text-align:center;line-height:1}.djf b{display:block;font-size:40px;margin:2px 0}.djf small{font-size:11px}
+.djb{font-size:20px}.djn{display:flex;gap:12px;align-items:center}
+.djit{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #E3E6EF}.djit span{display:flex;flex-direction:column}.djit small{font-size:12px;color:#55607E}
+button.djit{border:2px solid #E3E6EF;border-radius:16px;padding:10px 12px;margin:8px 0;background:#fff;font:inherit}
+.djeq{display:flex;gap:10px;align-items:center}.djeq span{display:flex;flex-direction:column}.djeq small{font-size:12px;color:#55607E}.djeq .btn{padding:6px 14px;font-size:15px}
+.djtb{height:10px;background:#DCE3F5;border-radius:6px;overflow:hidden;margin:0 0 10px}.djtb i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,#FFC93D);transition:width .2s linear}
+.djq{text-align:center}.dq{font-size:34px;font-weight:900;letter-spacing:1px;padding:18px 0}.dq .f{font-size:28px}
+.djget{display:flex;gap:12px;align-items:center;text-align:left;border:3px solid #FFC93D}
+.dojo.nomode .modes{display:none}

@@ -59,7 +59,7 @@ function home() {
     ${goalCard(g)}
     <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>${art('map', 46)}</span>マップ</button>${eggCard()}</div>
     ${finalCard()}${postCard()}
-    <div class="hsub">${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
+    <div class="hsub">${ico(art('dojo', 42), '計算<ruby>道場<rt>どうじょう</rt></ruby>', 'dojoTop()')}${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
   </div>`;
 }
 function pet() {
@@ -188,7 +188,7 @@ function monDetail(k) {
       ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:8px" onclick="evolve('${k}')">✨ しんか させる！</button>` : ''}`; }
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('なかま', 'partyScreen()').replace('>もどる<', '>とじる<')}
     <div class="pcard big"><div style="position:absolute;right:12px;top:10px">${typeTag(MON[k].type)}</div>${mDraw(k, 150, { cls: persCls(k) })}<div class="pname">${esc(dispName(k))}</div><div class="sub">${monName(k, m.st)}　Lv ${m.lv}${m.lv >= lvCap() ? '（上限）' : ''}</div>
-      <div class="pstats">${statBars(k)}</div></div>
+      <div class="pstats">${statBars(k)}</div></div>${itemCard(k)}
     <div class="ptitle">とくせい　<small>せいかく：${persOf(k).name}</small></div>${tokuChip(k, true)}
     <div class="ptype">${typeBadge(MON[k].type, 40)}<span>${STRONG[MON[k].type] ? `${typeBadge(STRONG[MON[k].type], 30)}に つよい<br>${typeBadge(strongVs(MON[k].type), 30)}に よわい` : MON[k].type === 'M' ? 'どの タイプにも 不利に ならない<br>（ムゲンの ちから）' : 'どの タイプとも ごかく<br>（つよい・よわいが ない）'}</span></div>
     <div class="ptitle">ひっさつわざ「${WAZA[k]}」</div>
