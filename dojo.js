@@ -149,7 +149,7 @@ function dojoEnd(clear, why) {
 function itemCard(k) {
   const m = S.mons[k], it = m.item, own = ITEM_KEYS.filter(x => itemHave(x));
   return `<div class="ptitle">もちもの　<small>1体に 1こ</small></div><div class="card djeq">${it ? `${itemIco(it, 44)}<span style="flex:1"><b>${ITEMS[it].name}</b><small>${ITEMS[it].d}</small></span><button class="btn wh" onclick="itemPick('${k}')">かえる</button>`
-    : own.length ? `<span style="flex:1" class="sub">なにも もっていない</span><button class="btn y" onclick="itemPick('${k}')">もたせる</button>` : `<span class="sub">計算道場の 20かいごとに どうぐが もらえるよ</span>`}</div>`;
+    : own.length ? `<span style="flex:1" class="sub">なにも もっていない</span><button class="btn y" onclick="itemPick('${k}')">もたせる</button>` : `<span class="sub">問題に 50問 正解するごとに どうぐが もらえるよ</span>`}</div>`;
 }
 function itemPick(k) {
   const own = ITEM_KEYS.filter(x => itemHave(x)), cur = S.mons[k].item;

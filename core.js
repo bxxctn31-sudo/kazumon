@@ -1,4 +1,4 @@
-const APP_VER = '30';
+const APP_VER = '31';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -16,7 +16,7 @@ function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('ほぞん できませんでした'); } }
 const us = id => (S.units[id] = S.units[id] || { seen: 0, easy: 0, norm: 0, normDay: '', chal: 0 });
 const lead = () => S.party[0];
-const dispName = k => k === S.starter && S.nick ? S.nick : monName(k, S.mons[k].st);
+const dispName = k => (S.mons[k] && S.mons[k].nm) || (k === S.starter && S.nick ? S.nick : monName(k, S.mons[k].st));
 function toast(t, ms = 2200) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
 
 // 分数「3/4」を たての 分数に（タグの 中は さわらない）

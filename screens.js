@@ -222,13 +222,14 @@ let kiseK = null;
 function kiseScreen(k) {
   if (k) kiseK = k; if (!kiseK || !S.mons[kiseK]) kiseK = lead(); window.scrollTo(0, 0);
   const m = S.mons[kiseK], w = m.wear || (m.wear = {});
-  const item = (it, on) => `<button class="card" style="border:${on ? '4px solid #FFB800' : '4px solid transparent'};padding:8px;text-align:center;margin:0" onclick="wear('${it ? it.id : ''}','${it ? it.kind : ''}')">${it ? `${monSvg(kiseK, m.st, { size: 70, wear: it.kind === 'c' ? { c: it.id } : { a: it.id } })}<div style="font-size:12px;font-weight:800">${it.name}</div>` : '<div style="height:70px;display:flex;align-items:center;justify-content:center;font-weight:800">なし</div>'}</button>`;
+  const item = (it, on) => `<button class="card" style="border:${on ? '4px solid #FFB800' : '4px solid transparent'};padding:8px;text-align:center;margin:0" onclick="wear('${it ? it.id : ''}','${it ? it.kind : ''}')">${it ? `${monSvg(kiseK, m.st, { size: 70, wear: it.kind === 'c' ? { c: it.id } : it.kind === 'h' ? { h: it.id } : { a: it.id } })}<div style="font-size:12px;font-weight:800">${it.name}</div>` : '<div style="height:70px;display:flex;align-items:center;justify-content:center;font-weight:800">なし</div>'}</button>`;
   const own = KISE.filter(x => S.kise.includes(x.id));
   $('#app').innerHTML = `<div class="scr paper">${head('きせかえ')}
     <div class="row" style="overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px">${SPECIES.filter(x => S.mons[x]).map(x => `<button class="card" style="margin:0;padding:4px;border:${x === kiseK ? '4px solid #FFB800' : '4px solid transparent'}" onclick="kiseScreen('${x}')">${mDraw(x, 60)}</button>`).join('')}</div>
-    <div class="card" style="text-align:center">${monSvg(kiseK, m.st, { size: 220, wear: w, cls: 'bob' })}<b style="display:block;font-size:20px">${monName(kiseK, m.st)}</b></div>
+    <div class="card" style="text-align:center">${monSvg(kiseK, m.st, { size: 220, wear: w, cls: 'bob' })}<b style="display:block;font-size:20px">${esc(dispName(kiseK))}</b></div>
     <div class="card"><b>いろちがい</b><div class="grid3" style="margin-top:8px">${item(null, !w.c)}${S.shiny && S.shiny[kiseK] ? item(SHINY, w.c === 'shiny') : ''}${own.filter(x => x.kind === 'c').map(x => item(x, w.c === x.id)).join('')}</div></div>
     <div class="card"><b>オーラ</b><div class="grid3" style="margin-top:8px">${item(null, !w.a).replace("wear('','')", "wear('','a')")}${own.filter(x => x.kind === 'a').map(x => item(x, w.a === x.id)).join('')}</div></div>
+    <div class="card"><b>ぼうし・かざり</b><div class="grid3" style="margin-top:8px">${item(null, !w.h).replace("wear('','')", "wear('','h')")}${own.filter(x => x.kind === 'h').map(x => item(x, w.h === x.id)).join('')}</div><div class="sub" style="margin-top:6px">「おうち」の おみせで カズコインで 買えるよ</div></div>
     <p class="sub">もっている きせかえ ${own.length} / ${KISE.length}。「ちょうせん」で はじめて かつ・夢幻の塔 10かいごと・なかよし MAX で 手に 入る！</p></div>`;
 }
 function wear(id, kind) { const w = S.mons[kiseK].wear; if (!kind) { w.c = ''; } else w[kind] = id; save(); kiseScreen(); }

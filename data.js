@@ -31,7 +31,7 @@ const typeMul = (atk, def) => STRONG[atk] === def ? 1.5 : 1;
 
 // レベル：バッジの 数で 上限が 上がる
 const LV_CAP = [20, 30, 40, 50, 99];
-const needExp = lv => 30 + 5 * lv;   // lv → lv+1 に ひつような けいけんち（はじめが 上がりすぎない ように 30を 足す）
+const needExp = lv => lv < 20 ? 30 + 5 * lv : Math.round((30 + 5 * lv) * (1 + .1 * (lv - 19)));   // 20から 上は だんだん 多く   // lv → lv+1 に ひつような けいけんち（はじめが 上がりすぎない ように 30を 足す）
 const CAP_GEM = 100;   // レベル上限で あまった けいけんち 100で かけら 1こ
 const EVO = { lv2: 10, lv3: 25 };
 
