@@ -95,6 +95,7 @@ function mapScreen(d) {
     ${sceneBanner(mapDom, `${t.dom}の 単元　ボス ${bossN} / ${units.length}`)}
     <button class="bigc kusa2" onclick="kusaBattle()"><span class="bge">${art('grass', 64)}</span><span class="bgt"><b>くさむら</b><small>${kusaPool().length ? 'なにが 出るかは おたのしみ！' : 'やさしいに かつと 入れる'}</small></span><span class="bga">▶</span></button>
     ${units.map(card).join('')}
+    ${mapDom === 'A' && typeof jrCard === 'function' ? jrCard() : ''}
     <button class="bigc gym2${gOpen ? '' : ' lock'}${won ? ' won' : ''}" style="--gc:${t.col};--gd:${t.dark}" onclick="gymBattle('${mapDom}')"><span class="bge">${art(won ? 'medal' : gOpen ? 'castle' : 'lock', 64)}</span><span class="bgt"><b>${t.dom.split('・')[0]}の ジム</b><small>${won ? 'バッジ ゲットずみ！' : gOpen ? 'ジムリーダー ' + GYM[mapDom] + 'が まっている！' : 'ボスを 2体 たおすと ひらく（いま ' + bossN + '体）'}</small></span><span class="bga">${gOpen ? '▶' : ''}</span></button>
   </div>`;
   const nw = $('.ucard.now'); if (nw && nowI > 1) setTimeout(() => nw.scrollIntoView({ block: 'center' }), 50);
@@ -120,6 +121,7 @@ function unitScreen(id) {
     ${stage('easy', 1, 'やせい', 0, '🎯6 ❤9 💡', got ? 'けいけんちを ためよう' : '🎁 かつと つかまえる！', s.easy, true, '', '#3DBE4E')}
     ${stage('norm', 2, 'ボス', 1, '🎯8 ❤10 ⚠️', '💎 かけら ゲット', s.norm, s.easy > 0, 'STAGE 1を クリアしよう', '#F0643C')}
     ${stage('chal', 3, 'ちょうせんしゃ', 2, '🎯7 ⏱5分 ミス0', '💪+5 👕きせかえ', s.chal, s.norm > 0, 'STAGE 2を クリアしよう', '#7A3FD0')}
+    ${typeof testCard === 'function' ? testCard(id) : ''}
     <p class="sub" style="margin-top:12px">${QZNOTE.replace('分数は 3/4、帯分数は 1と3/4 の ように 入れる。', '分数は「分数」ボタンで 上に 分子・下に 分母。')}</p></div>`;
 }
 // ---- ずかん ----

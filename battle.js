@@ -42,7 +42,7 @@ function drawBattle(anim) {
       <div class="mb" id="msg">${BT.msg || ''}</div></div>
     ${v.dots ? `<div class="dots">${v.dots.map(d => `<i class="${d}"></i>`).join('')}</div>` : ''}
     ${q ? `<div class="qcard${q.hard ? ' hard' : ''}">${v.qhead ? `<div class="unit">${v.qhead}</div>` : ''}${fr(q.q)}
-      ${BT.reveal === 'ok' ? `<div class="reveal ok">○ せいかい！ <b>${fr(ansText(q))}</b>${q.trick ? `<div class="rh">${fr(q.h)}</div>` : ''}</div>` : BT.reveal ? `<div class="reveal">こたえ <b>${fr(ansText(q))}</b>${q.h ? `<div class="rh">💡 ${fr(q.h)}</div>` : ''}</div>` : BT.hintBtn ? hintHtml(q, v.me.key) : ''}</div>` : ''}
+      ${BT.reveal === 'ok' ? `<div class="reveal ok">○ せいかい！ <b>${fr(ansText(q))}</b>${q.trick ? `<div class="rh">${fr(q.h)}</div>` : ''}</div>` : BT.reveal ? `<div class="reveal">こたえ <b>${fr(ansText(q))}</b>${q.h ? `<div class="rh">💡 ${fr(q.h)}</div>` : ''}</div>` : BT.hintBtn ? hintHtml(q, v.me.key) : ''}${!BT.reveal && typeof toolBtn === 'function' ? toolBtn(q) : ''}</div>` : ''}
     <div id="inp">${q && !BT.wait ? inHtml(q) : BT.btn || ''}</div></div>`;
   BT.fx = null;
 }
@@ -80,7 +80,7 @@ function answer(i) {
   if (r === 't') { toast('△ 約分 できるよ！ もう一度'); return; }
   if (!BT.ngs && typeof ngRec === 'function') ngRec(q, r === 'o', ans);
   if (typeof comboRec === 'function') comboRec(r === 'o');
-  BT.answer(r === 'o', q);
+  BT.lastAns = ans; BT.answer(r === 'o', q);
 }
 // つぎへ ボタン
 const nextBtn = (f = 'BT.next()', label = 'つぎへ ▶') => `<button class="btn y" style="width:100%;height:70px;font-size:26px" onclick="${f}">${label}</button>`;
@@ -111,8 +111,10 @@ function battleCore(c) {
       en: { key, st: est, wear: E.shiny ? { c: 'shiny' } : undefined, name: E.name, lv: E.lv, rank: E.rank, hp: BT.enHp, max: BT.enMax, boss: !!c.boss, note: BT.enHp > 0 ? (left > 1 ? `のこり ${left}体・あと ${total()}回 正解` : `あと ${BT.enHp}回 正解で かち`) : '' },
       me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: c.spOnce && BT.spUsed ? null : Math.min(spNeed, BT.combo) * 3 / spNeed, guard: !!BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote() } };
   };
+  BT.toolOK = !!c.tool;
   BT.next = () => {
-    BT.reveal = false; BT.hintOpen = false; BT.hintN = 0; BT.wait = false; BT.btn = '';
+    if (BT.whyQ && typeof whyAsk === 'function') { const w = BT.whyQ; BT.whyQ = null; return whyAsk(w, () => BT && BT.next()); }
+    BT.toolUsed = false; BT.reveal = false; BT.hintOpen = false; BT.hintN = 0; BT.wait = false; BT.btn = '';
     if (c.hard && last() && BT.enHp === 1 && !BT.hardUsed) { const hq = c.hard(); if (hq) { BT.hardUsed = true; BT.q = Object.assign(hq, { hard: true }); BT.msg = `${enS}が ほんきを だした！ さいごの 1問！`; inReset(BT.q); return drawBattle(); } }
     const tk = c.trickEach ? 'e' + BT.ei : BT.n;
     if (c.trick && trickHere(BT.enHp, BT.enMax, BT.n, tk, BT.tricked || [])) { const tq = c.trick(enS); if (tq) { (BT.tricked = BT.tricked || []).push(tk); BT.q = tq; BT.msg = `${enS}が ひっかけわざを つかってきた！ 見やぶれ！`; inReset(BT.q); return drawBattle(); } }
@@ -167,7 +169,7 @@ function battleCore(c) {
     const dom = q._u ? q._u.id[0] : c.dom; rec(dom, ok); if (q._u) { const s_ = us(q._u.id); s_.last = today(); s_.a = s_.a || [0, 0]; s_.a[1]++; if (ok) s_.a[0]++; }
     BT.n++; BT.wait = true;
     if (ok) {
-      BT.ok++; BT.combo++; BT.exp += c.expQ;
+      BT.ok++; BT.combo++; BT.exp += c.expQ; if (c.boss && typeof whyMark === 'function') whyMark(q);
       const sp = BT.combo >= spNeed && !(c.spOnce && BT.spUsed), m = S.mons[me]; if (sp && c.spOnce) BT.spUsed = true;
       const dbl = sp && wazaOf(me) === 'double', isFirst = BT.ok === 1 && T === 'placchi', isFast = T === 'hayate' && !BT.finUsed && BT.enHp <= 2;
       if (isFast) BT.finUsed = true;
@@ -231,7 +233,8 @@ function unitBattle(uid, kind) {
     enemies: [{ key, st: est, type: u.id[0], hp: enMax, name: kind === 'easy' ? enName : monName(key, est), lv: [5, 15, 30][est], rank: { easy: 1, norm: 2, chal: 3 }[kind] }], vsName: enName,
     meHp: meBase + lb.bonus, bonus: lb.bonus, expQ: kind === 'easy' ? 4 : kind === 'norm' ? 6 : 8, winExp: { easy: 20, norm: 40, chal: 60 }[kind], stars: kind === 'easy' ? 1 : kind === 'norm' ? 2 : 3,
     gen: kind === 'chal' ? (() => { const hardL = shuf([...u.chal, ...u.chal]); return () => { const n = qi++; return Object.assign(GEN[n < 2 ? PK(u.norm) : hardL[(n - 2) % hardL.length]](), { _u: u }); }; })()
-      : () => Object.assign(GEN[gens[qi++ % gens.length]](), { _u: u }),
+      : () => { const n = qi++; return Object.assign(GEN[typeof zkPick === 'function' ? zkPick(u, gens[n % gens.length], n) : gens[n % gens.length]](), { _u: u }); },
+    tool: kind !== 'chal',
     hard: kind !== 'easy' && GEN[u.hard] ? () => Object.assign(GEN[u.hard](), { _u: u }) : null,
     trick: kind === 'norm' ? en => trickQ(u, en) : null, trickAt: [2, 5],
     intro: kind === 'easy' ? `${enName}が とびだしてきた！` : kind === 'norm' ? `${enName}が たちはだかった！` : `${enName}が しょうぶを いどんできた！`,
@@ -263,7 +266,7 @@ function kusaBattle() {
   const pool = kusaPool(); if (!pool.length) return toast('まず どこかの 単元で「やせい」に かとう！');
   const u0 = kusaPick(pool), key = UNIT_MON[u0.id], st = Math.random() < .3 ? 1 : 0, shiny = Math.random() < iroRate() / 40, me = lead(), lb = lifeBonus(me, MON[key].type, 2);
   const nm = `${shiny ? '✨色違いの ' : 'やせいの '}${monName(key, st)}`;
-  battleCore({ kind: 'kusa', uid: null, dom: u0.id[0], title: '🌿 くさむら', mixed: true, hint: true,
+  battleCore({ kind: 'kusa', uid: null, dom: u0.id[0], title: '🌿 くさむら', mixed: true, hint: true, tool: true,
     enemies: [{ key, st, type: MON[key].type, hp: 5, name: nm, lv: 3 + st * 8, rank: 1, shiny }], meHp: 8 + lb.bonus, bonus: lb.bonus, expQ: 5, winExp: 15,
     gen: () => { const u = kusaPick(pool); return Object.assign(GEN[PK(u.norm)](), { _u: u }); },
     intro: shiny ? `あっ！ めずらしい 色違いの ${monName(key, st)}が とびだしてきた！` : `${nm}が とびだしてきた！`, chip3: '🌿 いろんな<br>単元から',

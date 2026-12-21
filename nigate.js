@@ -49,7 +49,7 @@ function ngRec(q, ok, ans) {
 // はじめて ひらいた とき：つまずいて いる 単元から たねを まく
 function ngSeed() { const N = ngS(); if (Object.keys(N).length || S.ngX.seeded) return; S.ngX.seeded = 1;
   UNITS.filter(u => stumble(us(u.id))).forEach(u => (u.norm || []).slice(0, 2).forEach(g => { if (GEN[g]) N[g] = { lb: u.name, st: 0, due: today(), wc: 0, n: 1 }; })); }
-const ngGen = k => k.startsWith('dj:') ? dojoQ(+k.slice(3)) : Object.assign(GEN[k](), { _u: UNITS.find(u => (u.norm || []).includes(k) || (u.easy || []).includes(k) || (u.chal || []).includes(k)) });
+const ngGen = k => k.startsWith('dj:') ? dojoQ(+k.slice(3)) : Object.assign(GEN[k](), { _u: UNITS.find(u => (u.norm || []).includes(k) || (u.easy || []).includes(k) || (u.chal || []).includes(k) || (u.zk || []).includes(k)) });
 
 // 工夫して 計算
 function kufuQ() { const t = RND(0, 3), x = RND(3, 29);

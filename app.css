@@ -548,3 +548,32 @@ button.doorc{background:linear-gradient(135deg,#2B1F4A,#4A2A7A);color:#fff;borde
 .kdsrc{opacity:.4}
 .kzghost{position:fixed;left:0;top:0;z-index:95;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .khint{margin:-2px 0 6px}
+/* 第32版 学び */
+.klfig{display:block;width:100%;max-width:340px;margin:6px auto;background:#fff;border-radius:10px}
+.klq{font-size:18px;line-height:1.5;margin-bottom:4px}
+.klwhy{gap:6px}.klwh{display:flex;align-items:center;gap:8px;text-align:left}.klwh b{font-size:18px}
+.klopt{width:100%;text-align:left;font-family:inherit;font-size:15px;line-height:1.45;padding:10px 12px;border:3px solid #CBD5EA;border-radius:14px;background:#F7F9FF;cursor:pointer}
+.klopt.ok{border-color:#3DBE4E;background:#E3F8E6}.klopt.ng{border-color:#F0643C;background:#FFE9E2}
+.klres{width:100%}
+.hintb.kltool{margin-left:6px;background:#E8F1FF;color:#1F5DA6}
+.kltbox{max-width:420px;max-height:88vh;overflow:auto}
+.kltabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.kltabs button{font-family:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid #3D8FE0;background:#fff;color:#1F5DA6}.kltabs button.on{background:#3D8FE0;color:#fff}
+.kltb-w{width:100%}
+.kltb{border-collapse:collapse;margin:6px auto;font-size:13px}.kltb th,.kltb td{border:1px solid #9AA6C0;padding:3px 5px;text-align:center}.kltb th{background:#EEF3FF}
+.kltb.kuku td{font-size:15px;min-width:26px}
+.klul{text-align:left;font-size:15px;line-height:1.8;background:#F7F9FF;border-radius:12px;padding:8px 12px;margin-top:6px}
+.klfw{width:100%;display:flex;flex-direction:column;gap:3px}.klfr{display:flex}.klfr i{flex:1 1 0;min-width:0;overflow:hidden;font-style:normal;border:1px solid #6E7A96;font-size:11px;padding:3px 0;text-align:center}
+.kltest{background:#F3F1EA;min-height:100vh}
+.kltop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.kltop b{font-size:20px}
+.klsheet{background:#fff;border:1px solid #BBB;border-radius:4px;padding:14px 14px 14px 46px;position:relative;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08);color:#222}
+.klun{font-size:13px;color:#555;border-bottom:1px solid #DDD;padding-bottom:4px;margin-bottom:8px}
+.klno{position:absolute;left:10px;top:12px;width:26px;height:26px;border:2px solid #222;border-radius:50%;text-align:center;line-height:22px;font-weight:700}
+.klqq{font-size:19px;line-height:1.6}.klqq.sm{font-size:15px}.klqq .dq{font-size:24px}
+.klres2{text-align:center;padding-left:14px}.klscore{font-size:64px;font-weight:700;color:#D92B2B;line-height:1}.klscore small{font-size:22px}
+.klstamp{display:inline-block;border:3px solid #D92B2B;color:#D92B2B;border-radius:50%;padding:10px 14px;font-weight:700;transform:rotate(-8deg);margin:8px 0}.klstamp.hana{font-size:22px;border-radius:40% 60% 50% 50%}
+.klrow{padding-top:12px;padding-right:46px}.klmk{position:absolute;right:12px;top:6px;font-size:34px;font-weight:700;color:#D92B2B}
+.klok{font-size:14px;color:#555;margin-top:4px}.klng{font-size:14px;margin-top:6px;color:#222}.klng b{color:#D92B2B}.klh{margin-top:4px;color:#444}
+.kljbg{background:linear-gradient(#2B2F6B,#6B5FB8 40%,#E6E0FF);min-height:100vh}
+.kljc{padding:12px}.kljt{font-size:22px}
+.bigc.klj{background:linear-gradient(135deg,#4B3BB0,#231A66);box-shadow:0 7px 0 rgba(0,0,0,.3)}.bigc.klj.lock{filter:grayscale(.85);opacity:.85}
+.kljbg .top .t{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}.kljt{margin-right:8px}

@@ -1,10 +1,10 @@
-const APP_VER = '31';
+const APP_VER = '32';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const U = id => UNITS.find(u => u.id === id);
+const U = id => UNITS.find(u => u.id === id) || (typeof JR !== 'undefined' ? JR.find(u => u.id === id) : undefined);
 const domOf = id => id[0];
 
 let S = null;
@@ -80,7 +80,7 @@ function evoCheck(key) {
 }
 function addNk(m) { m.nk = Math.min(10, (m.nk || 0) + 1); if (m.nk >= 10 && !m.nkMax) { m.nkMax = 1; const k = nextKise(); if (k) setTimeout(() => toast(`なかよし MAX！ きせかえ「${k.name}」を ゲット！`, 3500), 300); } }
 function nextKise() { const k = KISE.find(k => k.kind !== 'c' && !S.kise.includes(k.id)); if (k) S.kise.push(k.id); return k; }
-function rec(dom, ok) { const a = S.acc[dom]; a[1]++; if (ok) { a[0]++; if (S.egg && !S.egg.done && S.egg.n < EGG_N) S.egg.n++; } }
+function rec(dom, ok) { const a = S.acc[dom] || S.acc.A; a[1]++; if (ok) { a[0]++; if (S.egg && !S.egg.done && S.egg.n < EGG_N) S.egg.n++; } }
 const accRate = d => { const a = S.acc[d]; return a[1] ? a[0] / a[1] : 0.5; };
 
 // ---- こたえの 入力（キーパッド） ----
@@ -97,7 +97,7 @@ function inHtml(q) {
   const body = IN.mode === 'r' ? `${bx('r0')}<b style="font-size:34px">：</b>${bx('r1')}` : IN.mode === 'f' ? frac : IN.mode === 'm' ? `${bx('w')}${frac}` : bx('a');
   return `${IN.mode !== 'r' ? `<div class="modes"><button class="${IN.mode === 'n' ? 'on' : ''}" onclick="inMode('n')">ふつうの 数</button><button class="${IN.mode === 'f' ? 'on' : ''}" onclick="inMode('f')">分数</button><button class="${IN.mode === 'm' ? 'on' : ''}" onclick="inMode('m')">帯分数</button></div>` : ''}
     <div class="ans">${body}${q.u ? `<b style="font-size:24px">${esc(q.u)}</b>` : ''}</div>
-    <div class="kp">${['7', '8', '9', '⌫', '4', '5', '6', '.', '1', '2', '3', 'next', '0', '00', 'clr', 'go'].map(k => k === 'go' ? `<button class="go" onclick="answer()">こたえる</button>`
+    <div class="kp">${['7', '8', '9', '⌫', '4', '5', '6', '.', '1', '2', '3', 'next', '0', q.neg ? '−' : '00', 'clr', 'go'].map(k => k === 'go' ? `<button class="go" onclick="answer()">こたえる</button>`
       : k === 'next' ? `<button class="m" onclick="inNext()">${IN.mode === 'f' || IN.mode === 'm' ? '分子⇔分母' : IN.mode === 'r' ? '左⇔右' : '　'}</button>` : k === 'clr' ? `<button class="m" onclick="inClr()">けす</button>`
         : `<button onclick="inKey('${k}')">${k}</button>`).join('')}</div>`;
 }
@@ -105,7 +105,7 @@ function inFocus(k) { IN.f = k; redrawIn(); }
 function inMode(m) { IN.mode = m; IN.f = m === 'f' ? 'n' : m === 'm' ? 'w' : 'a'; redrawIn(); }
 function inNext() { const order = IN.mode === 'f' ? ['n', 'd'] : IN.mode === 'm' ? ['w', 'n', 'd'] : IN.mode === 'r' ? ['r0', 'r1'] : ['a']; IN.f = order[(order.indexOf(IN.f) + 1) % order.length]; redrawIn(); }
 function inClr() { for (const k in IN.v) IN.v[k] = ''; inMode(IN.mode); }
-function inKey(k) { const v = IN.v; if (k === '⌫') v[IN.f] = v[IN.f].slice(0, -1); else if (v[IN.f].length < 9) { if (k === '.' && v[IN.f].includes('.')) return; v[IN.f] += k; } redrawIn(); }
+function inKey(k) { const v = IN.v; if (k === '−') { v[IN.f] = v[IN.f].startsWith('-') ? v[IN.f].slice(1) : '-' + v[IN.f]; return redrawIn(); } if (k === '⌫') v[IN.f] = v[IN.f].slice(0, -1); else if (v[IN.f].length < 9) { if (k === '.' && v[IN.f].includes('.')) return; v[IN.f] += k; } redrawIn(); }
 function inValue() {
   const v = IN.v;
   if (IN.mode === 'r') return [v.r0, v.r1];
@@ -116,7 +116,7 @@ function inValue() {
 function redrawIn() { const el = $('#inp'); if (el && BT && BT.q) el.innerHTML = inHtml(BT.q); }
 document.addEventListener('keydown', e => {
   if (!IN || !BT || !BT.q || BT.wait || BT.q.t === 'choice' || !$('#inp')) return;
-  if (/^[0-9.]$/.test(e.key)) inKey(e.key); else if (e.key === 'Backspace') inKey('⌫'); else if (e.key === 'Enter') answer(); else if (e.key === 'Tab' || e.key === '/') { e.preventDefault(); inNext(); }
+  if (/^[0-9.]$/.test(e.key)) inKey(e.key); else if (e.key === 'Backspace') inKey('⌫'); else if (e.key === '-' && BT.q.neg) inKey('−'); else if (e.key === 'Enter') answer(); else if (e.key === 'Tab' || e.key === '/') { e.preventDefault(); inNext(); }
 });
 function judgeQ(q, ans) {
   if (q.t === 'choice') return ans === q.a ? 'o' : 'x';
