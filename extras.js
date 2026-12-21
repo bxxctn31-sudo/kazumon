@@ -11,14 +11,14 @@ function comboRec(ok) {
 function comboFx(n, add) { const d = document.createElement('div'); d.className = 'kzcombo'; d.innerHTML = `🔥 ${n} COMBO!<small>けいけんち +${add}</small>`; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
 
 // ---------- どうぐの きょうか（同じ どうぐ 2こ → ＋2、3こ → ＋3）----------
-const ITEM_P = { hane: [20, 30, 40], genki: [20, 30, 40], hachi: [20, 30, 40], koura: [20, 30, 40], niji: [8, 12, 16], clover: [6, 5, 4] };
+const ITEM_P = { hane: [20, 30, 40], genki: [20, 30, 40], hachi: [20, 30, 40], koura: [20, 30, 40], niji: [8, 12, 16], clover: [6, 5, 4], suzu: [10, 14, 18] };
 const ITEM_BASE = { hane: 'すばやさ', genki: 'HP', hachi: 'こうげき', koura: 'ぼうぎょ' };
 const ITEM_NM0 = {}; ITEM_KEYS.forEach(k => ITEM_NM0[k] = ITEMS[k].name);
 const itemLv = k => Math.min(3, Math.max(1, ((S && S.dojo && S.dojo.up) || {})[k] || 1));
 ITEM_KEYS.forEach(k => {
   Object.defineProperty(ITEMS[k], 'name', { get() { const l = itemLv(k); return ITEM_NM0[k] + (l > 1 ? ` ＋${l}` : ''); }, configurable: true });
   Object.defineProperty(ITEMS[k], 'd', { get() { const p = ITEM_P[k][itemLv(k) - 1];
-    return k === 'clover' ? `きゅうしょに あたりやすい（16回に1回 → ${p}回に1回）` : k === 'niji' ? `4つの 力 ぜんぶ ＋${p}%` : `${ITEM_BASE[k]} ＋${p}%`; }, configurable: true });
+    return k === 'clover' ? `きゅうしょに あたりやすい（16回に1回 → ${p}回に1回）` : k === 'niji' || k === 'suzu' ? `4つの 力 ぜんぶ ＋${p}%` : `${ITEM_BASE[k]} ＋${p}%`; }, configurable: true });
 });
 // 力に かける（lv は コードから 来た ときも つかう）
 itemApply = function (s, it, lv) {
@@ -37,8 +37,8 @@ const forgeBtn = k => itemLv(k) < 3 && itemHave(k) >= 2 && itemHave(k) - itemUse
 // ---------- 師範（計算道場の 20かいごと）----------
 const shihanKey = f => SPECIES[(f / 20 - 1) % SPECIES.length];
 function shihanPanel() {
-  if (!DJ || DJ.f % 20) return ''; const k = shihanKey(DJ.f), ok = DJ.res.filter(x => x).length;
-  return `<div class="shihan">${monSvg(k, k === 'mugen' ? 2 : 2, { size: 96, cls: 'bob' })}<div style="flex:1"><b>師範 ${monName(k, 2)}</b><div class="sub" style="color:#C9D4FF">正解 5問で たおせ！</div>
+  if (!DJ || !DJ.f || DJ.f % 20) return ''; const k = shihanKey(DJ.f), ok = DJ.res.filter(x => x).length;
+  return `<div class="shihan">${monSvg(k, isSolo(k) ? 2 : 2, { size: 96, cls: 'bob' })}<div style="flex:1"><b>師範 ${monName(k, 2)}</b><div class="sub" style="color:#C9D4FF">正解 5問で たおせ！</div>
     <div class="bar" style="margin-top:4px"><i style="width:${(DOJO_N - ok) / DOJO_N * 100}%;background:#F0643C"></i></div></div></div>`;
 }
 
@@ -53,7 +53,7 @@ function jikkyo(at, df, r, first, A, B) {
 }
 
 // ---------- ずかんの 称号 ----------
-const zCount = () => SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0);
+const zCount = () => SPECIES.reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : S.mons[k].st + 1) : 0), 0);
 const TITLES = [['z25', 'カズモン みならい', () => zCount() >= ZMAX * .25], ['z50', 'カズモン ハンター', () => zCount() >= ZMAX * .5], ['z75', 'カズモン マスター', () => zCount() >= ZMAX * .75],
   ['z100', 'カズモン はかせ', () => zCount() >= ZMAX], ['iro', '色違い コレクター', () => SPECIES.every(k => S.shiny && S.shiny[k])]];
 function titleCheck() { S.titles = S.titles || []; const nw = TITLES.filter(t => !S.titles.includes(t[0]) && t[2]()); nw.forEach(t => S.titles.push(t[0])); if (nw.length) { save(); setTimeout(() => toast(`🏆 称号「${nw.map(t => t[1]).join('」「')}」を もらった！`), 400); } }
@@ -64,7 +64,7 @@ function ouchiScreen() {
   window.scrollTo(0, 0); BT = null; titleCheck();
   const d = dojoS(), X = S.ngX || { kok: 0, medal: 0 }, stars = Object.values(d.star || {}).reduce((a, x) => a + x, 0), tl = titleList(), own = ITEM_KEYS.filter(k => itemHave(k));
   const tro = [[art('tower', 40), '夢幻の塔', `${(S.tower || {}).best || 0}かい`], [art('dojo', 40), '計算道場', `${d.best}かい・★${stars}`], [art('nigate', 40), 'こくふく', `${X.kok}こ・メダル${X.medal}`],
-    [art('medal', 40), 'ジムバッジ', `${badges().length} / 4`], [art('book', 40), 'ずかん', `${zCount()} / ${ZMAX}`], ['<span style="font-size:34px">✨</span>', '色違い', `${Object.keys(S.shiny || {}).length} / ${SPECIES.length}`]];
+    [art('medal', 40), 'ジムバッジ', `${badges().length} / 4`], [art('book', 40), 'ずかん', `${zCount()} / ${ZMAX}`], ['<span style="font-size:34px">✨</span>', '色違い', `${Object.keys(S.shiny || {}).length} / ${SPECIES.length}`], ...(d.zoro ? [['<span class="zbadge">22</span>', 'ぞろ目バッジ', `${d.zoro}こ`]] : [])];
   $('#app').innerHTML = `<div class="scr paper">${head('カズモンの おうち')}
     <div class="room${tl.includes('カズモン はかせ') ? ' gold' : ''}"><div class="win"></div><div class="shelf">${own.map(k => itemIco(k, 34)).join('')}</div>
       ${S.party.map((k, i) => `<div class="walker" style="animation-delay:${-i * 2.3}s;animation-duration:${9 + i * 2}s;bottom:${8 + i * 14}px">${mDraw(k, 74)}</div>`).join('')}</div>

@@ -1,4 +1,4 @@
-const APP_VER = '29';
+const APP_VER = '30';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -62,13 +62,13 @@ function giveExp(key, n) {   // けいけんち。上がった レベルを か�
 }
 function addMon(key) {
   if (S.mons[key]) return false;
-  S.mons[key] = { st: key === 'mugen' ? 2 : 0, lv: 1, exp: 0, atk: 0, nk: 0, wear: {}, got: today() };
+  S.mons[key] = { st: isSolo(key) ? 2 : 0, lv: 1, exp: 0, atk: 0, nk: 0, wear: {}, got: today() };
   if (S.party.length < 3) S.party.push(key);
   return true;
 }
 // しんかの じょうけん
 function evoCheck(key) {
-  const m = S.mons[key]; if (!m || m.st >= 2 || key === 'mugen') return null;
+  const m = S.mons[key]; if (!m || m.st >= 2 || isSolo(key)) return null;
   const own = MON[key].type, have = ['A', 'B', 'C', 'D'].filter(t => S.kakera[t] > 0);
   if (m.st === 0) {
     const norm = !!m.boss || (HOME[key] || []).some(id => us(id).norm > 0), other = have.filter(t => t !== own);

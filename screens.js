@@ -35,7 +35,7 @@ function setupGo() {
 // ---- ホーム ----
 const leadName = () => dispName(lead());
 function home() {
-  window.scrollTo(0, 0); BT = null;
+  window.scrollTo(0, 0); BT = null; if (typeof hatenaCheck === 'function' && hatenaCheck()) return;
   const k = lead(), m = S.mons[k], ev = evoCheck(k), cap = lvCap(); eggDaily();
   const line = m.nk >= 10 ? 'いつも いっしょで うれしいな！' : ev && ev.ok ? 'なんだか 体が むずむず する…！' : m.lv >= cap ? 'もっと 強く なりたい！ ジムで バッジを とろう（いまの けいけんちは かけらに なるよ）' : persOf(k).home[(new Date().getDate() + new Date().getHours()) % persOf(k).home.length];
   const sp = monName(k, m.st), nm = dispName(k), b = badges();
@@ -125,11 +125,11 @@ function unitScreen(id) {
 // ---- ずかん ----
 function zukanScreen() {
   window.scrollTo(0, 0); titleCheck();
-  const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0);
+  const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : S.mons[k].st + 1) : 0), 0);
   $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / ${ZMAX}`)}${titleList().length ? `<div class="kzttl" style="margin:0 0 6px">${titleList().map(t => `<span>${t}</span>`).join('')}</div>` : ''}<p class="sub" style="margin:0 0 6px">✨色違い ${Object.keys(S.shiny || {}).length} / ${SPECIES.length}（めったに 会えない）</p>${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
     ${SPECIES.map((k, i) => { const m = S.mons[k];
-      return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, k === 'mugen' ? 2 : 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
-      <div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}${m && S.shiny[k] ? `<div class="c" style="box-shadow:none;background:#FFF7DA">${monSvg(k, k === 'mugen' ? 2 : m.st, { size: 96, wear: { c: 'shiny' } })}<div>✨色違い</div></div>` : ''}</div>
+      return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, isSolo(k) ? 2 : 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
+      <div class="zk" style="margin-top:6px">${(isSolo(k) ? [2] : [0, 1, 2]).map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}${m && S.shiny[k] ? `<div class="c" style="box-shadow:none;background:#FFF7DA">${monSvg(k, isSolo(k) ? 2 : m.st, { size: 96, wear: { c: 'shiny' } })}<div>✨色違い</div></div>` : ''}</div>
       <div class="sub" style="font-size:12px">${HOME[k] ? 'すむ 単元：' + HOME[k].map(id => U(id).name).join('・') : WHERE[k]}</div></div>`; }).join('')}</div>`;
 }
 
@@ -153,7 +153,7 @@ function zukanDetail(k) {
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(`No.${String(i + 1).padStart(2, '0')} ${monName(k, m.st)}`, 'zukanScreen()')}
     <div class="card" style="text-align:center">${monSvg(k, m.st, { size: 200, wear: m.wear, cls: 'bob' })}<div><b style="font-size:24px">${esc(dispName(k))}</b> ${typeTag(MON[k].type)}</div>
       <div class="sub">Lv ${m.lv}　なかよし ${m.nk || 0}/10　${(s => `❤️${s.hp} ⚔️${s.atk} 🛡️${s.def} 💨${s.spd}`)(monStat(k))}<br><b>${traitOf(k).text}</b><br>つかまえた 日：${m.got || '？'}</div></div>
-    <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
+    <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${(isSolo(k) ? [2] : [0, 1, 2]).map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
     <div class="card"><b>とくせい</b>　<small class="sub">せいかく：${persOf(k).name}</small>${tokuChip(k, true)}</div>
     <div class="card"><b>ひっさつわざ</b>　「${WAZA[k]}」 ${WTYPE[wazaOf(k)][0]} ${WTYPE[wazaOf(k)][1]}<div class="sub">3れんぞく 正解で 出る。「なかま」で かえられる。</div></div>
     ${HOME[k] ? `<div class="card"><b>すんでいる 単元</b>（★ やせい・ボス・ちょうせんしゃ）${HOME[k].map(id => `<button class="zu" onclick="unitScreen('${id}')"><span>${U(id).name}<small>${U(id).grade}</small></span><b>${star(id)}</b></button>`).join('')}</div>` : `<div class="card"><b>どこで 会える？</b><div class="sub">${WHERE[k]}</div></div>`}</div>`;
@@ -271,7 +271,7 @@ function gymCard(d) {
 }
 function postCard() {   // でんどういりの あとの もくひょう
   if (!S.hof) return '';
-  const z = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0), sh = Object.keys(S.shiny || {}).length, sei = UNITS.filter(u => us(u.id).chal).length;
+  const z = SPECIES.reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : S.mons[k].st + 1) : 0), 0), sh = Object.keys(S.shiny || {}).length, sei = UNITS.filter(u => us(u.id).chal).length;
   const bar = (t, n, N) => `<div class="pgrow"><span>${t}</span><b>${n} / ${N}</b><i><em style="width:${Math.min(100, n / N * 100)}%"></em></i></div>`;
   return `<div class="card pgc"><b>${art('crown', 22)} でんどういりの あとの ぼうけん</b>${bar('ずかんの すがた', z, ZMAX)}${bar('色違い', sh, SPECIES.length)}${bar('せいは した 単元', sei, UNITS.length)}</div>`;
 }
