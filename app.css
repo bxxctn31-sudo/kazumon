@@ -651,3 +651,10 @@ body.kzcb .klopt.ok::before{content:'○ '}body.kzcb .klopt.ng::before{content:'
 .r2g.fin{border-color:#C99A1C;box-shadow:0 4px 0 #A07810;background:linear-gradient(90deg,#FFF3C4,#FFD86B)}.r2g.lock{opacity:.6}
 .hbdg i.gold{background:linear-gradient(135deg,#FFE680,#E0A800)!important;box-shadow:0 0 8px #FFD84D}
 .finc.gold{background:linear-gradient(90deg,#FFE680,#F5C030)}
+/* 第38版 伝説 */
+.lgcard{display:flex;align-items:center;gap:10px;width:100%;border:3px solid var(--c);background:linear-gradient(90deg,#1A1440,#3A2C88);border-radius:18px;padding:8px 12px;margin:8px 0;box-shadow:0 0 16px var(--c),0 4px 0 #0A0828;color:#fff;font-family:inherit;animation:lgpulse 1.6s ease-in-out infinite alternate}
+.lgcard b{display:block;font-size:17px;color:#FFE680}.lgcard small{font-size:13px;color:#D8DCFF}.lgsil{width:58px;height:58px;flex:none;filter:brightness(0) drop-shadow(0 0 6px #fff)}
+@keyframes lgpulse{from{box-shadow:0 0 6px var(--c),0 4px 0 #0A0828}to{box-shadow:0 0 22px var(--c),0 4px 0 #0A0828}}
+.lgsay{font-size:20px;font-weight:900;margin:6px 0}.lgstage{position:relative;height:290px;display:flex;align-items:center;justify-content:center}.lgstage .evray{position:absolute;inset:0}
+.lgin{position:relative;animation:lgin 1.4s ease-out both}@keyframes lgin{from{transform:scale(.3);filter:brightness(0)}60%{filter:brightness(0) drop-shadow(0 0 20px #fff)}to{transform:scale(1);filter:none}}
+.lgnm{font-size:38px;margin:4px 0 8px;-webkit-text-stroke:2px #fff;paint-order:stroke fill;letter-spacing:3px}
