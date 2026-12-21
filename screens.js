@@ -126,10 +126,10 @@ function unitScreen(id) {
 function zukanScreen() {
   window.scrollTo(0, 0);
   const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0);
-  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / ${ZMAX}`)}${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
+  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / ${ZMAX}`)}<p class="sub" style="margin:0 0 6px">✨色違い ${Object.keys(S.shiny || {}).length} / ${SPECIES.length}（めったに 会えない）</p>${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
     ${SPECIES.map((k, i) => { const m = S.mons[k];
       return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, k === 'mugen' ? 2 : 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
-      <div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}</div>
+      <div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}${m && S.shiny[k] ? `<div class="c" style="box-shadow:none;background:#FFF7DA">${monSvg(k, k === 'mugen' ? 2 : m.st, { size: 96, wear: { c: 'shiny' } })}<div>✨色違い</div></div>` : ''}</div>
       <div class="sub" style="font-size:12px">${HOME[k] ? 'すむ 単元：' + HOME[k].map(id => U(id).name).join('・') : WHERE[k]}</div></div>`; }).join('')}</div>`;
 }
 
@@ -273,7 +273,7 @@ function postCard() {   // でんどういりの あとの もくひょう
   if (!S.hof) return '';
   const z = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0), sh = Object.keys(S.shiny || {}).length, sei = UNITS.filter(u => us(u.id).chal).length;
   const bar = (t, n, N) => `<div class="pgrow"><span>${t}</span><b>${n} / ${N}</b><i><em style="width:${Math.min(100, n / N * 100)}%"></em></i></div>`;
-  return `<div class="card pgc"><b>${art('crown', 22)} でんどういりの あとの ぼうけん</b>${bar('ずかんの すがた', z, ZMAX)}${bar('キラキラ', sh, SPECIES.length)}${bar('せいは した 単元', sei, UNITS.length)}</div>`;
+  return `<div class="card pgc"><b>${art('crown', 22)} でんどういりの あとの ぼうけん</b>${bar('ずかんの すがた', z, ZMAX)}${bar('色違い', sh, SPECIES.length)}${bar('せいは した 単元', sei, UNITS.length)}</div>`;
 }
 function finalCard() {
   const b = badges().length;
@@ -293,14 +293,14 @@ function eggCard() {
 function eggHatch() {
   const e = S.egg; if (!e || e.done || e.n < EGG_N) return;
   const own = SPECIES.filter(k => S.mons[k]), noShiny = own.filter(k => !S.shiny[k]), rare = EGG_ONLY.filter(k => !S.mons[k]);
-  const isNew = rare.length > 0 && Math.random() < .2, key = isNew ? PK(rare) : noShiny.length ? PK(noShiny) : PK(own), shiny = !isNew && !S.shiny[key], kd = PK(['A', 'B', 'C', 'D']);
-  e.done = 1; if (isNew) { addMon(key); } else if (shiny) S.shiny[key] = 1; else S.kakera[kd]++;
+  const isNew = !e.iro && rare.length > 0 && Math.random() < .2, iro = !isNew && noShiny.length > 0 && (e.iro || Math.random() < .1 * iroRate()), key = isNew ? PK(rare) : iro ? PK(noShiny) : PK(own), shiny = iro, kd = PK(['A', 'B', 'C', 'D']);
+  e.done = 1; if (isNew) { addMon(key); } else if (shiny) { S.shiny[key] = 1; const m = S.mons[key]; m.wear = Object.assign({}, m.wear, { c: 'shiny' }); } else S.kakera[kd]++;
   giveExp(key, 30); addNk(S.mons[key]); save(); window.scrollTo(0, 0); sfx('sp');
   $('#app').innerHTML = `<div class="scr night" style="text-align:center"><div style="height:30px"></div>
     <div class="hatch"><span class="egg big shake">${art('egg', 170)}</span></div>
     <div class="hatched" style="display:none"><div class="flash" style="display:inline-block">${monSvg(key, S.mons[key].st, { size: 240, cls: 'bob', wear: shiny ? { c: 'shiny' } : S.mons[key].wear })}</div>
-      <p style="font-size:26px;font-weight:900;margin:6px 0">${isNew ? `<span style="color:#FFD84D">めずらしい！ ${monName(key, 0)}</span>が うまれた！` : shiny ? `<span style="color:#FFD84D">✨キラキラの ${monName(key, S.mons[key].st)}</span>が うまれた！` : `${monName(key, S.mons[key].st)}の あかちゃんが うまれた！`}</p>
-      <div class="dark" style="text-align:left">${isNew ? `${typeTag('N')} たまごからしか うまれない カズモン！ ずかんに とうろく された。${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}` : shiny ? `めずらしい「キラキラ」の すがた。<b>きせかえ</b>で ${monName(key, S.mons[key].st)}に きせられるように なった！` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
+      <p style="font-size:26px;font-weight:900;margin:6px 0">${isNew ? `<span style="color:#FFD84D">めずらしい！ ${monName(key, 0)}</span>が うまれた！` : shiny ? `<span style="color:#FFD84D">✨色違いの ${monName(key, S.mons[key].st)}</span>が うまれた！` : `${monName(key, S.mons[key].st)}の あかちゃんが うまれた！`}</p>
+      <div class="dark" style="text-align:left">${isNew ? `${typeTag('N')} たまごからしか うまれない カズモン！ ずかんに とうろく された。${S.party.includes(key) ? 'チームに 入ったよ！' : '「なかま」で チームに 入れられるよ。'}` : shiny ? `めったに 会えない 色違いの カズモン！ ずかんの 色違いに とうろく された。<b>きせかえ</b>で もとの 色にも もどせるよ。` : `${gem(kd)} ${TYPES[kd].kakera}を 1こ もらった！`}<br>${esc(dispName(key))}に けいけんち +30・なかよし +1</div>
       ${nextBtn('home()', 'ホームへ ▶')}</div></div>`;
   setTimeout(() => { const h = $('.hatch'), d = $('.hatched'); if (h && d) { h.style.display = 'none'; d.style.display = ''; sfx('win'); } }, 1600);
 }

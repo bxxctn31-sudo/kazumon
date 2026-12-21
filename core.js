@@ -1,4 +1,4 @@
-const APP_VER = '27';
+const APP_VER = '28';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -29,11 +29,15 @@ function fr(html) {
 function monSvg(key, st = 0, o = {}) {
   const m = MON[key]; if (!m) return '';
   const w = o.wear || {}, size = o.size || 160, px = typeof size === 'number' ? size + 'px' : size;
-  const c = w.c && (w.c === 'shiny' ? SHINY : KISE.find(k => k.id === w.c)), a = w.a && KISE.find(k => k.id === w.a);
+  const c = w.c && (w.c === 'shiny' ? { css: iroCss(key) } : KISE.find(k => k.id === w.c)), a = w.a && KISE.find(k => k.id === w.a);
   return `<div class="mon${o.sh ? ' sh' : ''}${o.cls ? ' ' + o.cls : ''}" style="width:${px};height:${px};${o.style || ''}">${a && !o.sh ? `<i class="aura ${a.aura}"></i>` : ''}`
     + `${m.draw[st]().replace('<svg ', `<svg style="${c && !o.sh ? `filter:${c.css}` : ''}" `)}</div>`;
 }
-const SHINY = { id: 'shiny', kind: 'c', name: 'キラキラ', css: 'saturate(1.6) drop-shadow(0 0 4px #FFD84D) drop-shadow(0 0 3px #FFD84D)' };
+const SHINY = { id: 'shiny', kind: 'c', name: '色違い', css: '' };
+// 色違い：種類ごとに きまった 色（＋ キラキラ）
+const IRO_DEG = [150, 200, 95, 290, 45, 250, 320, 120, 180, 60, 230, 30, 270, 110, 340, 160, 80, 210, 300];
+const iroCss = key => `hue-rotate(${IRO_DEG[Math.max(0, SPECIES.indexOf(key)) % IRO_DEG.length]}deg) saturate(1.35) drop-shadow(0 0 4px #FFD84D) drop-shadow(0 0 3px #FFD84D)`;
+const iroRate = () => (S.shinyUp && S.shinyUp >= today() ? 4 : 1);   // 苦手を こくふく した つぎの 日まで 4倍
 const monName = (key, st) => MON[key].name[st];
 const myMon = key => S.mons[key];
 const mDraw = (key, size, o = {}) => { const m = S.mons[key]; return monSvg(key, m ? m.st : 0, Object.assign({ wear: m && m.wear, size }, o)); };
@@ -75,7 +79,7 @@ function evoCheck(key) {
     ok: m.lv >= EVO.lv3 && have.length >= 3, use: have.sort((a, b) => S.kakera[b] - S.kakera[a]).slice(0, 3) };
 }
 function addNk(m) { m.nk = Math.min(10, (m.nk || 0) + 1); if (m.nk >= 10 && !m.nkMax) { m.nkMax = 1; const k = nextKise(); if (k) setTimeout(() => toast(`なかよし MAX！ きせかえ「${k.name}」を ゲット！`, 3500), 300); } }
-function nextKise() { const k = KISE.find(k => !S.kise.includes(k.id)); if (k) S.kise.push(k.id); return k; }
+function nextKise() { const k = KISE.find(k => k.kind !== 'c' && !S.kise.includes(k.id)); if (k) S.kise.push(k.id); return k; }
 function rec(dom, ok) { const a = S.acc[dom]; a[1]++; if (ok) { a[0]++; if (S.egg && !S.egg.done && S.egg.n < EGG_N) S.egg.n++; } }
 const accRate = d => { const a = S.acc[d]; return a[1] ? a[0] / a[1] : 0.5; };
 

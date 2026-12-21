@@ -83,6 +83,7 @@ function nigateTop() {
     <div class="card dj1"><div class="djf" style="background:#7A3FB0"><small>きょう</small><b>${due.length}</b><small>こ</small></div><div><b class="djb">${due.length ? 'きょうの ふくしゅう' : all.length ? 'きょうの ぶんは おわり！' : 'にがては まだ ないよ'}</b>
       <div class="sub">まちがえた 問題と にた 問題が 出るよ。時間は 気に しない。ゆっくり ていねいに。</div></div></div>
     <div class="card ngmed"><div><b>こくふく</b><span>${X.kok}</span></div><div><b>こくふくメダル</b><span>${X.medal}</span></div></div>
+    ${X.medal >= 10 ? `<button class="btn y" style="width:100%;margin-bottom:10px" onclick="ngEgg()">🏅 メダル 10まいで 色違いの タマゴに こうかん</button>` : `<div class="sub" style="text-align:center;margin:-4px 0 10px">メダル 10まいで 色違いが かならず うまれる タマゴと こうかん できるよ（あと ${10 - X.medal}まい）</div>`}
     ${all.length ? `<div class="card"><b>にがての リスト</b><div class="sub">●●● が そろって もう一度 正解すると「こくふく！」（その日 → 1日後 → 3日後 → 7日後）</div>${lst}</div>` : ''}
     <div class="card"><b>ごほうび</b><div class="sub">5問中 4問 正解で クリア → けいけんち と こくふくメダル（1日 1まい）。<br>にがてを 1つ こくふくすると、つぎの 日まで 色違いの カズモンに 会いやすく なるよ。</div></div>
     ${all.length ? nextBtn('nigateGo()', due.length ? 'ふくしゅう する！' : 'もっと れんしゅう する') : nextBtn('dojoTop()', '計算道場へ')}</div>`;
@@ -149,3 +150,7 @@ function ngEnd() {
     ${nextBtn('nigateTop()', '苦手道場に もどる')}<button class="link" onclick="home()">ホームへ</button></div>`;
   NG = null;
 }
+function ngEgg() { const X = S.ngX; if (X.medal < 10) return;
+  if (!SPECIES.some(k => S.mons[k] && !S.shiny[k])) return toast('もう ぜんぶの 色違いを もっているよ！');
+  X.medal -= 10; if (S.egg && !S.egg.done) S.egg.iro = 1; else S.egg = { day: today(), n: EGG_N, iro: 1 };
+  save(); toast('色違いの タマゴを もらった！ ホームで かえそう'); home(); }

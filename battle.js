@@ -260,14 +260,14 @@ function kusaPick(pool) {   // ひさしぶりの 単元ほど 出やすい
 }
 function kusaBattle() {
   const pool = kusaPool(); if (!pool.length) return toast('まず どこかの 単元で「やせい」に かとう！');
-  const u0 = kusaPick(pool), key = UNIT_MON[u0.id], st = Math.random() < .3 ? 1 : 0, shiny = Math.random() < 1 / 12, me = lead(), lb = lifeBonus(me, MON[key].type, 2);
-  const nm = `${shiny ? '✨' : ''}やせいの ${monName(key, st)}`;
+  const u0 = kusaPick(pool), key = UNIT_MON[u0.id], st = Math.random() < .3 ? 1 : 0, shiny = Math.random() < iroRate() / 40, me = lead(), lb = lifeBonus(me, MON[key].type, 2);
+  const nm = `${shiny ? '✨色違いの ' : 'やせいの '}${monName(key, st)}`;
   battleCore({ kind: 'kusa', uid: null, dom: u0.id[0], title: '🌿 くさむら', mixed: true, hint: true,
     enemies: [{ key, st, type: MON[key].type, hp: 5, name: nm, lv: 3 + st * 8, rank: 1, shiny }], meHp: 8 + lb.bonus, bonus: lb.bonus, expQ: 5, winExp: 15,
     gen: () => { const u = kusaPick(pool); return Object.assign(GEN[PK(u.norm)](), { _u: u }); },
-    intro: shiny ? `あっ！ キラキラ ひかる ${monName(key, st)}が とびだしてきた！` : `${nm}が とびだしてきた！`, chip3: '🌿 いろんな<br>単元から',
+    intro: shiny ? `あっ！ めずらしい 色違いの ${monName(key, st)}が とびだしてきた！` : `${nm}が とびだしてきた！`, chip3: '🌿 いろんな<br>単元から',
     winMsg: `${nm}を たおした！`, retry: 'kusaBattle()', back: 'mapScreen()', backLabel: 'マップへ ▶', loseTip: 'こたえと 💡を 見なおして、もう いちど くさむらへ！',
-    onWin: out => { if (shiny && !S.shiny[key]) { S.shiny[key] = 1; out.push(`✨<br>${monName(key, 0)}の<br>キラキラ`); } } });
+    onWin: out => { if (shiny && !S.shiny[key]) { S.shiny[key] = 1; if (S.mons[key]) S.mons[key].wear = Object.assign({}, S.mons[key].wear, { c: 'shiny' }); out.push(`✨<br>色違いの<br>${monName(key, 0)}`); } } });
 }
 
 // ---- ジム（領域ごと。ボスを 2体 たおすと ひらく）と さいごの しれん ----
