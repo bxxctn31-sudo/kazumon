@@ -9,8 +9,8 @@ const dBand = f => DBAND.find(x => f <= x[0])[1];
 const dSec = f => f <= 20 ? 7 : f <= 40 ? 10 : f <= 60 ? 14 : f <= 80 ? 18 : 20;   // 1問 あたりの 秒
 const dq = (q, a) => ({ q: `<div class="dq">${q} ＝</div>`, a: String(a) });
 const dFrac = (n, d) => saF(n, d);
-function dojoQ(f) {
-  const b = f > 100 ? RND(41, 100) : f > 90 ? RND(41, 90) : f;
+function dojoQ(f) { const b = f > 100 ? RND(41, 100) : f > 90 ? RND(41, 90) : f, q = dojoQ0(b); q._b = b; return q; }
+function dojoQ0(b) {
   if (b <= 5) { const [x, y] = b <= 2 ? [RND(10, 59), RND(3, 9)] : [RND(15, 99), RND(11, 99)]; return dq(`${x} ＋ ${y}`, x + y); }
   if (b <= 10) { if (b <= 8) { const x = RND(30, 99), y = RND(11, x - 5); return dq(`${x} − ${y}`, x - y); } const x = RND(101, 999), y = RND(11, 99); return dq(`${x} − ${y}`, x - y); }
   if (b <= 15) { const x = RND(2, 9), y = RND(2, 9); return dq(`${x} × ${y}`, x * y); }
@@ -91,7 +91,7 @@ function dojoTop() {
     <div class="card djn">${itemIco(itemFor(nx), 52)}<div style="flex:1"><b>${nx}かいで「${ITEMS[itemFor(nx)].name}」</b><div class="sub">${ITEMS[itemFor(nx)].d}</div><div class="bar" style="margin-top:6px"><i style="width:${Math.max(4, 100 - (nx - f) / 20 * 100)}%;background:#FFB800"></i></div><div class="sub">あと ${nx - f + 1}かい</div></div></div>
     <div class="card"><b>道場の きまり</b><div class="sub">計算機は つかわない！ あたまか 紙で 計算しよう。<br>はやく 正確に とくと ★が ふえる。クリアすると リーダーに けいけんち。<br>20かいごとに カズモンに もたせる「どうぐ」が もらえる。</div></div>
     ${own.length ? `<div class="card"><b>もっている どうぐ</b>${own.map(k => `<div class="djit">${itemIco(k, 36)}<span><b>${ITEMS[k].name} ×${itemHave(k)}</b><small>${ITEMS[k].d}</small></span></div>`).join('')}<div class="sub">「なかま」で カズモンを えらんで もたせよう（1体に 1こ）。</div></div>` : ''}
-    ${nextBtn('dojoGo()', `${f}かいに いどむ！`)}</div>`;
+    ${nextBtn('dojoGo()', `${f}かいに いどむ！`)}<button class="btn wh" style="width:100%;margin-top:10px" onclick="nigateTop()">苦手道場へ（きょう ${ngDue().length}こ）</button></div>`;
 }
 function dojoGo() {
   const f = dojoS().best + 1; DJ = { f, i: 0, miss: 0, res: [], t0: Date.now(), lim: DOJO_N * dSec(f) * 1000 };

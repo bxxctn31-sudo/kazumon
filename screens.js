@@ -59,7 +59,7 @@ function home() {
     ${goalCard(g)}
     <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>${art('map', 46)}</span>マップ</button>${eggCard()}</div>
     ${finalCard()}${postCard()}
-    <div class="hsub">${ico(art('dojo', 42), '計算<ruby>道場<rt>どうじょう</rt></ruby>', 'dojoTop()')}${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
+    <div class="hsub">${ico(art('dojo', 42), '計算<ruby>道場<rt>どうじょう</rt></ruby>', 'dojoTop()')}${ico(art('nigate', 42), '苦手<ruby>道場<rt>どうじょう</rt></ruby>', 'nigateTop()', ngDue().length ? ' alert' : '')}${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
   </div>`;
 }
 function pet() {

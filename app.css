@@ -457,7 +457,7 @@ textarea.tx{font-size:15px;height:160px}
 .trait{font-weight:900;font-size:15px;margin:2px 0 6px;color:#3A2418}.sbar.good b,.sbar.good span{color:#D9480F}.sbar em{font-style:normal;font-size:11px;font-weight:900;border-radius:8px;padding:1px 6px;margin-left:4px;background:#FFE3D0;color:#D9480F}.sbar.bad em{background:#E6E9F2;color:#55607E}
 
 /* 第26版：計算道場・どうぐ */
-.dj1{display:flex;gap:14px;align-items:center}.djf{background:#2B3A67;color:#fff;border-radius:16px;padding:6px 14px;text-align:center;line-height:1}.djf b{display:block;font-size:40px;margin:2px 0}.djf small{font-size:11px}
+.dj1{display:flex;gap:14px;align-items:center}.djf{background:#2B3A67;color:#fff;border-radius:16px;padding:6px 14px;text-align:center;line-height:1}.djf b{display:block;font-size:40px;margin:2px 0}.djf small{font-size:11px;white-space:nowrap}
 .djb{font-size:20px}.djn{display:flex;gap:12px;align-items:center}
 .djit{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #E3E6EF}.djit span{display:flex;flex-direction:column}.djit small{font-size:12px;color:#55607E}
 button.djit{border:2px solid #E3E6EF;border-radius:16px;padding:10px 12px;margin:8px 0;background:#fff;font:inherit}
@@ -466,3 +466,11 @@ button.djit{border:2px solid #E3E6EF;border-radius:16px;padding:10px 12px;margin
 .djq{text-align:center}.dq{font-size:34px;font-weight:900;letter-spacing:1px;padding:18px 0}.dq .f{font-size:28px}
 .djget{display:flex;gap:12px;align-items:center;text-align:left;border:3px solid #FFC93D}
 .dojo.nomode .modes{display:none}
+
+/* 第27版：苦手道場 */
+.ngrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed #E3E6EF;font-size:15px}.ngrow span:first-child{flex:1}.ngrow small{width:52px;text-align:right;color:#55607E}.ngrow small b{color:#D9480F}
+.ngst{display:flex;gap:3px}.ngst i{width:12px;height:12px;border-radius:50%;border:2px solid #B98CFF;background:#fff}.ngst i.on{background:#B98CFF}
+.ngmed{display:flex;gap:10px}.ngmed div{flex:1;text-align:center;background:#F3ECFF;border-radius:14px;padding:6px}.ngmed b{display:block;font-size:13px}.ngmed span{font-size:30px;font-weight:900;color:#7A3FB0}
+.ngmsg{font-size:17px;line-height:1.6;margin:8px 0}.ngkind{background:#FFF4D6;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:14px}.ngkok{font-weight:900;color:#7A3FB0;margin-top:4px}
+.hsbox{background:#F7F8FC;border-radius:12px;padding:8px 12px;margin-top:8px;font-family:ui-monospace,Menlo,monospace}.hs{display:flex;justify-content:center;font-size:26px;font-weight:900;letter-spacing:0}.hs i{font-style:normal;width:22px;text-align:center}.hs.ok{color:#2F8E4B}.hs.me{color:#55607E}.hs i.bad{color:#fff;background:#F0643C;border-radius:6px}
+.hsl{height:3px;background:#2A2340;margin:2px auto;width:70%}

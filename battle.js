@@ -78,6 +78,7 @@ function answer(i) {
   const q = BT.q, ans = q.t === 'choice' ? q.o[i] : inValue(), r = judgeQ(q, ans);
   if (r === 'n') { toast('こたえを 入れてから「こたえる」を おそう'); return; }
   if (r === 't') { toast('△ 約分 できるよ！ もう一度'); return; }
+  if (!BT.ngs && typeof ngRec === 'function') ngRec(q, r === 'o', ans);
   BT.answer(r === 'o', q);
 }
 // つぎへ ボタン
