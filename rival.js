@@ -34,6 +34,7 @@ function rivalCard() {
 { const _home = home; home = function () { const r = _home.apply(this, arguments); const h = $('.hpair'); if (h && !$('.rvcard') && rivalReady()) h.insertAdjacentHTML('beforebegin', rivalCard()); return r; }; }
 function rivalTalk() {
   if (typeof isNight === 'function' && isNight()) return typeof nightMsg === 'function' ? nightMsg() : toast('よるは おやすみ');
+  if (!rivalReady()) return home();
   const n = rivalN(); window.scrollTo(0, 0); BT = null;
   $('#app').innerHTML = `<div class="scr night" style="text-align:center">${head('ライバル', 'home()')}
     <div class="rvbig">${rivalFace(150)}</div><div class="rvsay"><b>${RIVAL}</b>${RIVAL_TALK[n][0]}</div>
@@ -42,11 +43,11 @@ function rivalTalk() {
 }
 function rivalBattle() {
   if (!rivalReady()) return home();
-  const n = rivalN() + 1, me = lead(), lv = S.mons[me].lv, st = lv >= EVO.lv3 ? 2 : lv >= EVO.lv2 ? 1 : 0, cnt = n <= 2 ? 2 + (n - 1) : 4, lb = lifeBonus(me, null, 2);
+  const n = rivalN() + 1, me = lead(), lv = S.mons[me].lv, st = lv >= EVO.lv3 ? 2 : lv >= EVO.lv2 ? 1 : 0, cnt = [2, 3, 3, 4][n - 1], lb = lifeBonus(me, null, 2);
   const doms = badges(), units = UNITS.filter(u => doms.includes(u.id[0])), play = units.filter(u => us(u.id).easy > 0);
-  const enemies = RIVAL_TEAM.slice(0, cnt).map((key, i) => ({ key, st, type: MON[key].type, hp: 2 + n, name: monName(key, st), lv: lv + (i === cnt - 1 ? 2 : 0), rank: Math.min(4, n + 1) }));
+  const enemies = RIVAL_TEAM.slice(0, cnt).map((key, i) => ({ key, st, type: MON[key].type, hp: [4, 4, 5, 5][n - 1], name: monName(key, st), lv: lv + (i === cnt - 1 ? 2 : 0), rank: Math.min(4, n + 1) }));
   battleCore({ kind: 'rival', uid: null, dom: doms[0] || 'A', title: `⚡ ライバル ${RIVAL}`, boss: true, mixed: true, double: true, konran: true, leader: RIVAL, enemies, vsName: RIVAL,
-    meHp: 10 + n * 2 + lb.bonus, bonus: lb.bonus, expQ: 6, expEnemy: 8, winExp: 50 + n * 20, stars: 0,
+    meHp: [12, 14, 17, 20][n - 1] + lb.bonus, bonus: lb.bonus, expQ: 6, expEnemy: 8, winExp: 50 + n * 20, stars: 0,
     gen: mixGen(play.length ? play : units.length ? units : UNITS),
     intro: `ライバルの ${RIVAL}が しょうぶを しかけてきた！ ダブルバトルだ！`, chip3: '⚡ 2体<br>どうじ', winMsg: `${RIVAL}「${RIVAL_TALK[n - 1][1]}」`,
     retry: 'rivalBattle()', back: 'home()', backLabel: 'ホームへ ▶', loseTip: `${RIVAL}「${RIVAL_TALK[n - 1][2]}」`,

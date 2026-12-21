@@ -31,18 +31,18 @@ function legMeet(k) {
     <p class="lgsay">${L.say}</p>
     <div class="lgstage"><i class="evray" style="--rc:${L.col}"></i><div class="lgin">${monSvg(k, 2, { size: 280, cls: 'bob' })}</div></div>
     <div class="ttl lgnm" style="color:${L.col}">${MON[k].name[2]}</div>
-    <div class="dark" style="text-align:left">${ZTXT[k][2]}<div class="sub" style="color:#C9D4FF;margin-top:6px">伝説の カズモンが しょうぶを まっている。HPが 多く、ちょうせん問題も 出る。かつと なかまに なる！</div></div>
+    <div class="dark" style="text-align:left">${ZTXT[k][2]}<div class="sub" style="color:#C9D4FF;margin-top:6px">伝説の カズモンが しょうぶを まっている。HPが とても 多く、ちょうせん問題も 出る。かつと なかまに なる！</div></div>
     <button class="btn y" style="width:100%;font-size:22px" onclick="legBattle('${k}')">いどむ！</button></div>`;
   sfx('sp');
 }
 function legBattle(k) {
   if (S.mons[k] || !LEG[k].ok()) return home();
   const me = lead(), lv = S.mons[me].lv, lb = lifeBonus(me, null, 2), play = UNITS.filter(u => us(u.id).easy > 0), units = play.length ? play : UNITS, chU = UNITS.filter(u => u.chal && u.chal.length);
-  battleCore({ kind: 'legend', uid: null, dom: 'A', title: `⚡ 伝説の ${MON[k].name[2]}`, boss: true, mixed: true, konran: true, leader: '', enemies: [{ key: k, st: 2, type: 'M', hp: 9, name: MON[k].name[2], lv: lv + 5, rank: 5 }], vsName: MON[k].name[2],
+  battleCore({ kind: 'legend', uid: null, dom: 'A', title: `⚡ 伝説の ${MON[k].name[2]}`, boss: true, mixed: true, konran: true, leader: '', enemies: [{ key: k, st: 2, type: 'M', hp: 13, name: MON[k].name[2], lv: lv + 5, rank: 5 }], vsName: MON[k].name[2],
     meHp: 14 + lb.bonus, bonus: lb.bonus, expQ: 10, expEnemy: 0, winExp: 200, stars: 0,
     gen: () => { const ch = Math.random() < .35, u = ch ? PK(chU) : PK(units); return Object.assign(GEN[ch ? PK(u.chal) : PK(u.norm)](), { _u: u }); },
     hard: () => { const u = PK(chU); return Object.assign(GEN[PK(u.chal)](), { _u: u }); },
-    intro: `伝説の ${MON[k].name[2]}が あらわれた！`, chip3: '⚡ 伝説<br>HP 9', winMsg: LEG[k].win,
+    intro: `伝説の ${MON[k].name[2]}が あらわれた！`, chip3: '⚡ 伝説<br>HP 13', winMsg: LEG[k].win,
     retry: `legBattle('${k}')`, back: 'home()', backLabel: 'ホームへ ▶', loseTip: '伝説は にげない。しゅぎょう してから また いどもう！',
     onWin: out => { if (addMon(k)) { S.mons[k].got = today(); S.mons[k].lv = Math.max(1, Math.min(lvCap(), lv)); out.push(`⚡<br>伝説の<br>${MON[k].name[2]}`); return k; } } });
 }

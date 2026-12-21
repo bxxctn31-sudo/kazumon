@@ -36,7 +36,7 @@ function r2Final() {
   const me = lead(), lv = S.mons[me].lv, lb = lifeBonus(me, null, 2), units = UNITS;
   const enemies = ['A', 'B', 'C', 'D', 'A', 'C'].map((d, i) => { const key = PK([...new Set(UNITS.filter(u => u.id[0] === d).map(u => UNIT_MON[u.id]))]); return { key, st: 2, type: d, hp: 6, name: monName(key, 2), lv: lv + 6 + i * 2, rank: 5, shiny: i >= 4 }; });
   battleCore({ kind: 'r2final', uid: null, dom: 'A', title: '👑 さいごの しれん 2しゅうめ', boss: true, mixed: true, double: true, konran: true, leader: 'チャンピオン', enemies, vsName: 'チャンピオン',
-    meHp: 26 + lb.bonus, bonus: lb.bonus, expQ: 10, expEnemy: 18, winExp: 250, stars: 3,
+    meHp: 30 + lb.bonus, bonus: lb.bonus, expQ: 10, expEnemy: 18, winExp: 250, stars: 3,
     gen: r2Gen(units), hard: () => { const u = PK(units.filter(x => x.chal && x.chal.length)); return Object.assign(GEN[PK(u.chal)](), { _u: u }); },
     trick: en => trickQ(PK(UNITS.filter(u => u.machi)), en), trickEach: true,
     intro: 'チャンピオン「よく きたね。6体 ぜんぶ ほんきで いくよ！」', chip3: '👑 6体<br>ダブル', winMsg: 'チャンピオン「きみこそ ほんとうの チャンピオンだ！」',

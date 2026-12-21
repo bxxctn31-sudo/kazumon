@@ -1,5 +1,5 @@
 // カズモン：オフラインでも うごく ように ファイルを ためておく
-const V = 'kazumon-v38';
+const V = 'kazumon-v39';
 const FILES = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   ...['qbank', 'qhard', 'qmore', 'qchal', 'qgraph', 'qnyushi', 'mon_base', 'chara', 'evo', 'mon_cool1', 'mon_cool2', 'mon_cute1', 'mon_cute2', 'mon_new', 'mon_legend', 'data', 'art', 'char', 'core', 'battle', 'screens', 'hint', 'vs', 'auto', 'dojo', 'learn', 'nigate', 'extras', 'hidden', 'care', 'care2', 'grow', 'rival', 'r2', 'legend', 'kind'].map(n => `${n}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
