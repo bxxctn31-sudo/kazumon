@@ -625,3 +625,6 @@ body.kzcb .klopt.ok::before{content:'○ '}body.kzcb .klopt.ng::before{content:'
 @keyframes kzwk{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}.kzwalk.kzjmp{animation:kzjp .5s}@keyframes kzjp{50%{transform:translateY(-30px)}}
 @media print{.kzwalk{display:none}}
 .kzkk .opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.kzkk .opts button{width:auto!important}
+/* 第35版 */
+.kbrp{animation:kbrf 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes kbrf{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.knf{overflow:visible}.eggc .egh{display:block;color:#B0476B;font-weight:700}
