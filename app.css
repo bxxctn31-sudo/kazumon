@@ -658,3 +658,187 @@ body.kzcb .klopt.ok::before{content:'○ '}body.kzcb .klopt.ng::before{content:'
 .lgsay{font-size:20px;font-weight:900;margin:6px 0}.lgstage{position:relative;height:290px;display:flex;align-items:center;justify-content:center}.lgstage .evray{position:absolute;inset:0}
 .lgin{position:relative;animation:lgin 1.4s ease-out both}@keyframes lgin{from{transform:scale(.3);filter:brightness(0)}60%{filter:brightness(0) drop-shadow(0 0 20px #fff)}to{transform:scale(1);filter:none}}
 .lgnm{font-size:38px;margin:4px 0 8px;-webkit-text-stroke:2px #fff;paint-order:stroke fill;letter-spacing:3px}
+/* ===== 第40版：見せる 大会 ===== */
+.tkst{min-height:100vh;background:radial-gradient(ellipse at 50% 0,#33508F 0,#1B2547 70%);color:#fff;padding:12px}
+.tkhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.tkhd b{font-size:24px;font-weight:900;letter-spacing:2px;color:#FFD54A;text-shadow:0 3px 0 #0008}
+.tkhd .btn{padding:4px 14px;font-size:15px}.tkhd span{width:70px}
+.tkbr{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px}
+.tkrd{display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-width:180px;flex:1}
+.tkrn{text-align:center;font-weight:900;font-size:15px;color:#BFD0FF;letter-spacing:1px}
+.tkm{position:relative;background:#ffffff14;border:2px solid #ffffff30;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;transition:.3s}
+.tkm.now{border-color:#FFD54A;background:#FFD54A22;box-shadow:0 0 0 3px #FFD54A55,0 0 26px #FFD54A99;animation:tkglow 1.1s ease-in-out infinite alternate}
+@keyframes tkglow{from{box-shadow:0 0 0 2px #FFD54A55,0 0 10px #FFD54A66}to{box-shadow:0 0 0 4px #FFD54A99,0 0 34px #FFD54Acc}}
+.tknow{position:absolute;top:-11px;right:8px;background:#FFD54A;color:#1B2547;font-size:11px;font-weight:900;padding:1px 8px;border-radius:8px;letter-spacing:1px}
+.tkp{display:flex;align-items:center;gap:6px;background:#fff;color:#1E2A4A;border-radius:9px;padding:2px 6px;font-weight:800;font-size:14px;min-height:38px}
+.tkp span{flex:1}.tkp i{font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#E08A00;border-radius:6px;padding:1px 6px}
+.tkp.w{background:#FFF1B8}.tkp.l{opacity:.45;filter:grayscale(1)}.tkp.l span{text-decoration:line-through}.tkp.none{color:#9AA3B8;justify-content:center;font-size:12px}
+.tkp.fresh{animation:tkfresh 1s ease-out 2}@keyframes tkfresh{0%{transform:scale(1);box-shadow:0 0 0 0 #FFD54A}40%{transform:scale(1.08);box-shadow:0 0 0 6px #FFD54A}100%{transform:scale(1);box-shadow:0 0 0 0 #FFD54A00}}
+.tkbt{text-align:center;margin-top:10px}
+.tkvs{position:fixed;inset:0;z-index:55;overflow:hidden;display:flex;align-items:center;justify-content:center;animation:fin .2s}
+.tkvs .tkbg{position:absolute;inset:0}.tkvs .tkbg.l{background:linear-gradient(135deg,#2F6FE0,#16224A);clip-path:polygon(0 0,62% 0,38% 100%,0 100%);animation:slL .4s both}
+.tkvs .tkbg.r{background:linear-gradient(135deg,#E04848,#3A0E24);clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%);animation:slR .4s both}
+.tkvs .tklab{position:absolute;top:5%;left:0;right:0;text-align:center;color:#FFD54A;font-weight:900;font-size:26px;letter-spacing:2px;-webkit-text-stroke:5px #1B2547;paint-order:stroke fill}
+.tkvs .tks{position:absolute;width:52%;text-align:center;color:#fff}.tkvs .tks.l{left:0;top:14%;animation:slL .45s .1s both}.tkvs .tks.r{right:0;bottom:6%;animation:slR .45s .1s both}
+.tkvs .tkn{font-size:26px;font-weight:900;-webkit-text-stroke:6px #1B2547;paint-order:stroke fill}
+.tkvs .tkt{display:flex;justify-content:center;gap:4px}.tkvs .tkt span{background:#ffffff26;border-radius:10px;padding:2px;display:flex;flex-direction:column;align-items:center}.tkvs .tkt small{font-size:11px;font-weight:800}
+.tkvs .tkvw{position:relative;font-size:110px;font-weight:900;color:#FFD54A;-webkit-text-stroke:10px #1B2547;paint-order:stroke fill;font-style:italic;animation:pop .6s .35s both}
+.tkwin{position:fixed;inset:0;z-index:56;overflow:hidden;background:radial-gradient(circle,#FFF6B0 0,#FFB800 45%,#E07A00 85%);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fin .2s}
+.tkwin .rays{position:absolute;inset:-50%;background:repeating-conic-gradient(#ffffff55 0 8deg,transparent 8deg 20deg);animation:spin 8s linear infinite}
+.tkwin>*:not(.rays){position:relative}.tkwl{font-size:28px;font-weight:900;color:#fff;-webkit-text-stroke:7px #7A3A00;paint-order:stroke fill;animation:pop .5s both}
+.tkwm{display:flex;align-items:flex-end;gap:4px;animation:pop .6s .15s both}.tkwn{font-size:46px;font-weight:900;color:#fff;-webkit-text-stroke:10px #1B2547;paint-order:stroke fill;animation:pop .6s .3s both}
+.tkws{font-size:30px;font-weight:900;color:#E04848;-webkit-text-stroke:7px #fff;paint-order:stroke fill;animation:pop .6s .6s both}
+.tkwin.champ{background:radial-gradient(circle,#FFFBE0 0,#FFD54A 40%,#E08A00 80%)}
+.tkconf{position:fixed;inset:0;z-index:57;pointer-events:none;overflow:hidden}.tkconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:tkfall linear infinite}
+@keyframes tkfall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
+.tkmini{display:flex;gap:2px;margin-top:2px}.tkmini span.dn{opacity:.3;filter:grayscale(1)}
+@media (min-width:700px){.tkvs .tks.l{top:22%}.tkvs .tks.r{bottom:14%}.tkvs .tkvw{font-size:150px}.tkhd b{font-size:32px}.tkp{font-size:16px}}
+.tkp.q{background:#ffffff22;color:#ffffff88;justify-content:center;font-size:18px}.tkm.pend{border-style:dashed}
+@keyframes tkpop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.tkvs .tkvw,.tkwl,.tkwm,.tkwn,.tkws{animation-name:tkpop!important}
+/* かんたんバトル（10人いじょうの 大会） */
+.tkq{position:fixed;inset:0;z-index:55;overflow:hidden;background:linear-gradient(180deg,#2B3E78 0,#1B2547 58%,#3A6B3A 58%,#2D5A2D 100%);color:#fff;animation:fin .2s}
+.tqlab{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:900;font-size:20px;color:#FFD54A;letter-spacing:1px}
+.tqs{position:absolute;top:44px;width:44%}.tqs.a{left:3%}.tqs.b{right:3%;text-align:right}
+.tqn{font-size:22px;font-weight:900;-webkit-text-stroke:5px #1B2547;paint-order:stroke fill}
+.tqhp{height:14px;background:#0006;border-radius:8px;overflow:hidden;margin:4px 0;border:2px solid #fff}.tqhp i{display:block;height:100%;background:linear-gradient(90deg,#3DB45C,#9BE35A);transition:width .5s}
+.tqs.b .tqhp i{margin-left:auto}
+.tqt{display:flex;gap:3px}.tqs.b .tqt{justify-content:flex-end}.tqt span{background:#ffffff26;border-radius:8px;padding:1px;transition:.3s}.tqt span.dn{opacity:.25;filter:grayscale(1)}
+.tqf{position:absolute;left:0;right:0;top:58%;height:200px;transform:translateY(-75%)}
+.tqm{position:absolute;bottom:0;width:150px;height:150px}.tqm.a{left:12%}.tqm.b{right:12%}
+.tqm.come.a{animation:tqcomeA .4s both}.tqm.come.b{animation:tqcomeB .4s both}
+@keyframes tqcomeA{from{transform:translateX(-150%)}}@keyframes tqcomeB{from{transform:translateX(150%)}}
+.tqm.dash.a{animation:tqdashA .45s ease-in-out}.tqm.dash.b{animation:tqdashB .45s ease-in-out}
+@keyframes tqdashA{50%{transform:translateX(calc(38vw - 150px)) rotate(8deg)}}@keyframes tqdashB{50%{transform:translateX(calc(-38vw + 150px)) rotate(-8deg)}}
+.tqm.beam{animation:tqbeam .8s}@keyframes tqbeam{0%,100%{transform:scale(1)}30%{transform:scale(1.25);filter:drop-shadow(0 0 18px #FFD54A)}}
+.tqm.fly.a{animation:tqflyA .6s both}.tqm.fly.b{animation:tqflyB .6s both}
+@keyframes tqflyA{to{transform:translate(-60vw,-40vh) rotate(-540deg);opacity:0}}@keyframes tqflyB{to{transform:translate(60vw,-40vh) rotate(540deg);opacity:0}}
+.tqfx{position:absolute;left:0;right:0;top:-40px;text-align:center;font-weight:900;opacity:0;pointer-events:none}
+.tqfx.on{animation:tkpop .5s both}
+.tqfx.bang{font-size:64px;color:#FFD54A;-webkit-text-stroke:8px #7A3A00;paint-order:stroke fill;top:10px}
+.tqfx.waza span{display:inline-block;font-size:34px;color:#fff;background:#E08A00;padding:6px 18px;border-radius:12px;transform:rotate(-4deg);box-shadow:0 0 30px #FFD54A}
+.tqfx.waza.b span{background:#C62828;transform:rotate(4deg)}
+.tqfx.down{font-size:56px;color:#E04848;-webkit-text-stroke:8px #fff;paint-order:stroke fill;top:10px}
+.tqfx.win{font-size:44px;color:#fff;-webkit-text-stroke:9px #1B2547;paint-order:stroke fill;top:-60px}
+.tkp span{white-space:nowrap}.tkbye{font-size:11px;color:#BFD0FF;text-align:center}
+.tkst.many .tkrd{min-width:150px;gap:6px}.tkst.many .tkm{padding:3px;gap:2px;border-radius:10px}.tkst.many .tkp{min-height:26px;font-size:12px;padding:1px 4px}.tkst.many .tkp svg{width:22px!important;height:22px!important}.tkst.many .tkrn{font-size:13px}.tkst.many .tkp.q{font-size:13px}
+.kzinfo b{font-size:17px}.kzbad{color:#D03030;font-weight:800;margin-top:4px}.kzmiss{margin-top:6px;font-weight:800}.kzmiss i{font-style:normal;display:inline-block;min-width:28px;text-align:center;background:#FFE3E3;color:#C02020;border-radius:8px;margin:2px;padding:1px 4px}.kzok{margin-top:6px;color:#2E8B4A;font-weight:800}
+.kzguide summary{cursor:pointer}.kzguide ol{margin:8px 0 6px 1.2em;padding:0;line-height:1.7}.kzsend .kzstep{display:flex;align-items:center;gap:8px;margin:4px 0;font-weight:700}.kzsend .kzstep span{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#FFD54A;color:#1B2547;font-weight:900;align-items:center;justify-content:center}
+/* スマブラふうの トーナメント表 */
+.tkst{overflow-x:hidden}.tkleft{font-weight:900;color:#BFD0FF;font-size:15px;width:auto!important;white-space:nowrap}
+.tkwrap{overflow-x:auto;padding:0 0 6px}.tbr{position:relative;margin:0 auto}
+.tlabs{position:relative;height:24px}.tlab{position:absolute;top:0;text-align:center;font-size:12px;font-weight:900;color:#9FB4EE;letter-spacing:1px}
+.tin{position:relative}.tin svg{position:absolute;inset:0;overflow:visible}
+.tin path{fill:none;stroke:#ffffff40;stroke-width:3;stroke-linejoin:round}.tin path.g{stroke:#FFD54A;stroke-width:4;filter:drop-shadow(0 0 4px #FFD54A)}
+.tbx{position:absolute;display:flex;align-items:center;gap:3px;background:#fff;color:#1E2A4A;border-radius:7px;padding:0 5px 0 2px;font-weight:800;font-size:11px;box-shadow:0 2px 0 #0005;overflow:hidden;white-space:nowrap;transition:.3s}
+.tbx.big{font-size:14px;border-radius:9px}.tbx span{overflow:hidden;text-overflow:ellipsis}
+.tbx.emp{background:#ffffff14;border:2px dashed #ffffff40;box-shadow:none}
+.tbx.w{background:#FFF1B8;box-shadow:0 0 0 2px #FFD54A,0 2px 0 #0005}.tbx.l{opacity:.4;filter:grayscale(1)}
+.tbx.now{box-shadow:0 0 0 3px #FFD54A,0 0 18px #FFD54A;animation:tkglow 1s ease-in-out infinite alternate;z-index:2}
+.tbx.nx{border-color:#FFD54A;background:#FFD54A30}
+.tbx.fresh{animation:tkfresh 1s ease-out 2;z-index:3}
+.tbx.champ{justify-content:center;background:linear-gradient(135deg,#FFE680,#FFB800);box-shadow:0 0 0 3px #fff,0 0 24px #FFD54A;transform:scale(1.25)}
+.tbx.champ.emp{background:#ffffff18;border:2px dashed #FFD54A;color:#FFD54A}.tbx .tro{font-size:1.2em}
+.tkst{position:fixed;inset:0;z-index:30;overflow-y:auto}
+/* ===== 第40版：大会の たたかい（1体どうしの うちあい） ===== */
+.tkf{position:fixed;inset:0;z-index:55;overflow:hidden;color:#fff;font-weight:900}
+.tfbg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#7FD46A 0,transparent 55%),linear-gradient(180deg,#0E1A3D 0,#23407A 38%,#4A7BB8 56%,#2C5E36 56.2%,#1D4226 100%)}
+.tfbg::before{content:'';position:absolute;left:0;right:0;top:40%;height:17%;background:radial-gradient(ellipse 18% 100% at 10% 100%,#163A24 60%,transparent 61%),radial-gradient(ellipse 22% 90% at 32% 100%,#1B4429 60%,transparent 61%),radial-gradient(ellipse 20% 110% at 58% 100%,#163A24 60%,transparent 61%),radial-gradient(ellipse 24% 95% at 84% 100%,#1B4429 60%,transparent 61%)}
+.tfbg::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 18%,#ffffff22 0 2px,transparent 3px),radial-gradient(circle at 70% 10%,#ffffff33 0 2px,transparent 3px),radial-gradient(circle at 85% 28%,#ffffff22 0 1.5px,transparent 3px),radial-gradient(circle at 40% 8%,#ffffff22 0 1.5px,transparent 3px)}
+.tffloor{position:absolute;left:-20%;right:-20%;bottom:0;height:44%;background:repeating-linear-gradient(90deg,#ffffff0d 0 2px,transparent 2px 80px),repeating-linear-gradient(0deg,#ffffff0d 0 2px,transparent 2px 60px);transform:perspective(500px) rotateX(55deg);transform-origin:50% 0}
+.tkf.lv0 .tfbg,.tkf.lv1 .tfbg{background:radial-gradient(ellipse at 50% 120%,#E0B04A 0,transparent 55%),linear-gradient(180deg,#07081A 0,#1C1846 40%,#3E2F6E 56%,#3A2A1A 56.2%,#1A120A 100%)}
+.tfspot{position:absolute;inset:0;background:conic-gradient(from 160deg at 30% -10%,transparent 0 8deg,#FFF6C022 8deg 16deg,transparent 16deg),conic-gradient(from 184deg at 70% -10%,transparent 0 8deg,#FFF6C022 8deg 16deg,transparent 16deg);animation:tfspot 4s ease-in-out infinite alternate}
+@keyframes tfspot{to{filter:hue-rotate(40deg);opacity:.7}}
+.tflab{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:18px;letter-spacing:3px;color:#FFE27A;text-shadow:0 2px 0 #000a}
+.tfh{position:absolute;top:44px;width:42%}.tfh.a{left:3%}.tfh.b{right:3%;text-align:right}
+.tfn{font-size:24px;text-shadow:0 3px 0 #000a}.tfmn{font-size:14px;color:#CFE0FF;margin-bottom:4px}.tfmn small{margin-left:8px;color:#FFE27A}
+.tfbar{position:relative;height:20px;background:#0009;border:3px solid #fff;border-radius:4px;overflow:hidden;transform:skewX(-18deg);box-shadow:0 3px 0 #0006}
+.tfh.b .tfbar{transform:skewX(18deg)}
+.tfbar i{position:absolute;top:0;bottom:0;left:0;width:100%}.tfh.b .tfbar i{left:auto;right:0}
+.tfbar .lag{background:#FFF;transition:width .5s ease-in .15s}.tfbar .cur{background:linear-gradient(180deg,#9BF07A,#2FB85A 60%,#1E8A40);transition:width .12s}
+.tfbar .cur.low{background:linear-gradient(180deg,#FFB070,#F04A2A 60%,#B02010);animation:tflow .5s infinite alternate}@keyframes tflow{to{filter:brightness(1.4)}}
+.tfnum{font-size:20px;margin-top:2px;text-shadow:0 2px 0 #000a;font-variant-numeric:tabular-nums}
+.tfst{position:absolute;left:0;right:0;top:34%;bottom:6%}
+.tfm{position:absolute;bottom:14%;width:210px;height:210px;will-change:transform}.tfm.a{left:14%}.tfm.b{right:14%}
+.lv2 .tfm,.lv3 .tfm,.lv4 .tfm{width:180px;height:180px}
+.tfm .tfimg{position:absolute;inset:0;will-change:transform}.tfm .tfimg.ghost{filter:brightness(2) saturate(0);opacity:.5}
+.tfsh{position:absolute;left:12%;right:12%;bottom:-8px;height:22px;border-radius:50%;background:#0007;filter:blur(2px)}
+.tfaura{position:absolute;inset:-12%;border-radius:50%;opacity:0;background:radial-gradient(circle,#FFE27A88 0,#FFB80044 45%,transparent 70%);transition:opacity .15s}
+.tfm.aura .tfaura{opacity:1;animation:tfaura .25s infinite alternate}@keyframes tfaura{to{transform:scale(1.12);filter:brightness(1.4)}}
+.tffx{position:absolute;inset:0;pointer-events:none}
+.tfpt{position:absolute;width:9px;height:9px;border-radius:2px;box-shadow:0 0 8px currentColor}
+.tfring{position:absolute;width:120px;height:120px;border-radius:50%;border:6px solid;box-shadow:0 0 16px #fff8}
+.tfdust{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#E8DCC0cc,#C8B89055 60%,transparent 70%)}
+.tfdmg{position:absolute;font-size:56px;font-style:italic;color:#fff;-webkit-text-stroke:8px #1B2547;paint-order:stroke fill;letter-spacing:-1px;white-space:nowrap}
+.tfdmg.sp{font-size:80px;color:#FFE27A;-webkit-text-stroke:10px #7A2A00}.tfdmg.crit{font-size:72px;color:#FF6B4A;-webkit-text-stroke:9px #3A0000}
+.tfdmg.miss{font-size:40px;color:#BFD8FF;-webkit-text-stroke:7px #1B2547;letter-spacing:4px}
+.tfmove{position:absolute;top:31%;opacity:0;pointer-events:none}.tfmove.a{left:4%}.tfmove.b{right:4%}
+.tfmove span{display:inline-block;font-size:34px;padding:6px 26px;background:linear-gradient(90deg,#000c,#0008 80%,transparent);color:#fff;border-left:6px solid #FFD54A;letter-spacing:2px}
+.tfmove.b span{background:linear-gradient(270deg,#000c,#0008 80%,transparent);border-left:0;border-right:6px solid #FF6B6B}
+.tfflash{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.tfsp{position:absolute;inset:0;display:none;overflow:hidden}.tfsp.on{display:block;background:#000c}
+.tfsl{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,#ffffff2a 0 1.2deg,transparent 1.2deg 9deg);animation:spin 1.2s linear infinite;-webkit-mask:radial-gradient(circle,transparent 18%,#000 45%);mask:radial-gradient(circle,transparent 18%,#000 45%)}
+.tfsp.a .tfsl{background-color:#1E3E8A55}.tfsp.b .tfsl{background-color:#8A1E1E55}
+.tfcm{position:absolute;top:8%;width:100%;text-align:center;filter:drop-shadow(0 0 30px #FFD54A)}
+.tfsn{position:absolute;left:0;right:0;top:64%;text-align:center;font-size:62px;font-style:italic;color:#fff;-webkit-text-stroke:10px #1B2547;paint-order:stroke fill;letter-spacing:2px;text-shadow:0 0 24px #FFD54A}
+.tfsn small{display:block;font-size:20px;letter-spacing:8px;color:#FFE27A;-webkit-text-stroke:5px #1B2547}
+.tfend{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none}
+.tfwinb{display:inline-flex;flex-direction:column;align-items:center;padding:10px 70px 14px;background:linear-gradient(90deg,transparent,#000c 15%,#000c 85%,transparent)}
+.tfwinb span{font-size:58px;font-style:italic;letter-spacing:8px;background:linear-gradient(180deg,#FFF6C0,#FFD54A 45%,#E08A00 55%,#FFE27A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #5A2A00)}
+.tfwinb b{font-size:30px;color:#fff;margin-top:-4px}
+.tkslash{position:absolute;left:-10%;right:-10%;top:50%;height:8px;background:#fff;box-shadow:0 0 30px #fff,0 0 60px #FFD54A;transform:rotate(-24deg);animation:tkslash .5s .25s both}
+@keyframes tkslash{from{transform:rotate(-24deg) scaleX(0)}to{transform:rotate(-24deg) scaleX(1)}}
+.tkgold{font-size:64px;font-style:italic;font-weight:900;letter-spacing:8px;position:relative;background:linear-gradient(180deg,#FFF6C0,#FFD54A 45%,#E08A00 55%,#FFE27A);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #5A2A00);animation:tkpop .6s .25s both}
+.tkvs .tkt b{font-size:16px;background:#0008;padding:3px 12px;border-radius:8px}
+@media (max-width:700px){.tfm{width:130px!important;height:130px!important}.tfm.a{left:6%}.tfm.b{right:6%}.tfn{font-size:17px}.tfsn{font-size:36px}.tfmove span{font-size:22px}.tfdmg{font-size:40px}.tfwinb span{font-size:40px}}
+/* ===== 大会のわざエフェクト ===== */
+.tfbar .cur{transition:width .38s ease-out}
+.fx{position:absolute;pointer-events:none}
+.fxstar{width:120px;height:120px;filter:drop-shadow(0 0 12px currentColor)}.fxstar svg{width:100%;height:100%}
+.fxstreak{width:220px;height:7px;border-radius:4px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 12px #fff}
+.fxspeed{inset:0;background:repeating-linear-gradient(0deg,transparent 0 22px,#ffffff30 22px 24px,transparent 24px 61px);-webkit-mask:linear-gradient(90deg,#000,transparent 70%);mask:linear-gradient(90deg,#000,transparent 70%)}
+.fxspeed.b{-webkit-mask:linear-gradient(270deg,#000,transparent 70%);mask:linear-gradient(270deg,#000,transparent 70%)}
+.fxorb{width:90px;height:90px;border-radius:50%;filter:blur(1px) drop-shadow(0 0 20px #fff)}
+.fxbeam{border-radius:60px;background:linear-gradient(180deg,transparent 0,var(--c) 18%,#fff 40%,#fff 60%,var(--c) 82%,transparent 100%);box-shadow:0 0 30px var(--c),0 0 70px var(--c);mix-blend-mode:screen}
+.fxbeam.rb{background:linear-gradient(180deg,transparent,#FF6B6B 12%,#FFD54A 24%,#fff 42%,#fff 58%,#5BE39A 76%,#7FE3FF 88%,transparent)}
+.fxnova{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#FFE27A 50%,#FF6BD5 70%,transparent 72%);mix-blend-mode:screen}
+.fxbolt{inset:0}.fxbolt polyline{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:bevel;filter:drop-shadow(0 0 8px #FFE94A) drop-shadow(0 0 20px #FFE94A)}
+.fxfist{font-size:110px;filter:drop-shadow(0 0 16px #FFD54A)}.fxfist.sm{font-size:56px}
+.fxslash{width:260px;height:260px;border-radius:50%;border-top:14px solid #fff;border-right:6px solid transparent;border-left:6px solid transparent;filter:drop-shadow(0 0 10px #BFE8FF) drop-shadow(0 0 24px #7FD0FF)}
+.fxtornado{width:180px;height:220px;border-radius:50%;background:repeating-radial-gradient(ellipse at 50% 100%,#ffffffaa 0 4px,transparent 4px 16px);filter:drop-shadow(0 0 14px #C9F0FF);animation:spin .25s linear infinite}
+.fxhex{width:170px;height:190px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:radial-gradient(circle,#ffffff55,color-mix(in srgb,var(--c) 70%,transparent) 70%);box-shadow:inset 0 0 30px #fff;filter:drop-shadow(0 0 16px var(--c))}.fxhex.sm{width:100px;height:112px}
+.fxtile{width:200px;height:200px;border:6px solid #fff;border-radius:12px;background:repeating-linear-gradient(0deg,#ffffff30 0 3px,transparent 3px 50px),repeating-linear-gradient(90deg,#ffffff30 0 3px,transparent 3px 50px),linear-gradient(135deg,#FFB0E0,#B06BE0);box-shadow:0 0 40px #F0A0FF}
+.fxringw{width:120px;height:120px;border-radius:50%;border:8px solid;box-shadow:0 0 18px #fff}
+.fxnote{font-size:44px;color:#FFE27A;text-shadow:0 0 10px #FFD54A}
+.fxwave{height:120px}.fxwave svg{width:100%;height:100%;overflow:visible}.fxwave path{fill:none;stroke:#BFF0FF;stroke-width:16;stroke-linecap:round;filter:drop-shadow(0 0 10px #3DA8F0) drop-shadow(0 0 24px #3DA8F0)}
+.fxpillar{width:170px;height:600px;border-radius:80px 80px 20px 20px;background:linear-gradient(90deg,transparent,var(--c2) 20%,var(--c1) 45%,#fff 50%,var(--c1) 55%,var(--c2) 80%,transparent);box-shadow:0 0 50px var(--c2);transform-origin:50% 100%;mix-blend-mode:screen}
+.fxtwinkle{font-size:34px;color:#fff;text-shadow:0 0 12px #C9A0FF,0 0 24px #7A4AE0}
+.fxfirering{width:160px;height:160px;border-radius:50%;border:14px solid #FF7A2A;box-shadow:0 0 30px #FFB020,inset 0 0 30px #FF5A1F}
+.fxsun{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#fff 0 25%,#FFF6A0 45%,transparent 70%),repeating-conic-gradient(#FFF6A0aa 0 6deg,transparent 6deg 24deg);mix-blend-mode:screen}
+.fxclone{opacity:.7;filter:drop-shadow(0 0 14px #C070FF) hue-rotate(40deg)}
+.fxjaw{width:230px;height:80px;background:#fff;filter:drop-shadow(0 0 10px #7FD0FF);clip-path:polygon(0 0,100% 0,100% 30%,92% 100%,84% 30%,76% 100%,68% 30%,60% 100%,52% 30%,44% 100%,36% 30%,28% 100%,20% 30%,12% 100%,4% 30%,0 30%)}
+.fxjaw.b{clip-path:polygon(0 100%,100% 100%,100% 70%,92% 0,84% 70%,76% 0,68% 70%,60% 0,52% 70%,44% 0,36% 70%,28% 0,20% 70%,12% 0,4% 70%,0 70%)}.fxjaw.sm{width:140px;height:50px}
+.fxcircle{width:300px;height:300px;border-radius:50%;border:6px solid #FFE27A;box-shadow:0 0 30px #FFD54A,inset 0 0 30px #FFD54A;background:repeating-conic-gradient(#FFE27A55 0 4deg,transparent 4deg 30deg);outline:3px dashed #FFF6C0;outline-offset:-40px}
+.fxpage{width:34px;height:44px;background:#fff;border:2px solid #E8D8A0;border-radius:3px;box-shadow:0 0 10px #FFE27A}
+.fxshot{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,var(--c) 60%,transparent 72%);box-shadow:0 0 22px var(--c),0 0 40px var(--c);display:flex;align-items:center;justify-content:center;font-size:26px}
+.fxshot.beam,.fxshot.breath{width:90px;height:24px;border-radius:20px}
+.fxshot.bolt span,.fxshot.flame span{font-size:34px}
+/* 技名 ドーン */
+.fxname{position:absolute;left:0;right:0;top:56%;height:130px;pointer-events:none;z-index:5}
+.fxname i{position:absolute;left:-5%;right:-5%;top:10px;bottom:10px;background:linear-gradient(90deg,transparent,#000d 12%,#000e 50%,#000d 88%,transparent);border-top:4px solid var(--c);border-bottom:4px solid var(--c);box-shadow:0 0 30px var(--c)}
+.fxname b{position:absolute;left:0;right:0;top:0;text-align:center;font-size:76px;font-style:italic;font-weight:900;letter-spacing:4px;white-space:nowrap;
+  background:linear-gradient(180deg,#fff 0,#fff 40%,var(--c) 60%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #fff;filter:drop-shadow(0 0 2px #000) drop-shadow(0 4px 0 #000) drop-shadow(0 0 18px var(--c))}
+.fxname b small{display:block;font-size:20px;letter-spacing:10px;-webkit-text-stroke:0;color:var(--c);background:none;-webkit-background-clip:initial;background-clip:initial;filter:none;margin-bottom:-6px;text-shadow:0 0 8px #000}
+.tkf .fxname{top:40%}
+@media (max-width:700px){.fxname b{font-size:40px}.fxname{height:90px}}
+/* ===== 同時たいせん（4画面・2画面） ===== */
+.tkgrid{position:fixed;inset:0;z-index:55;background:#05060c;display:grid;gap:4px}
+.tkgrid.n4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.tkgrid.n2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.tkcell{position:relative;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 2px #ffffff22}
+.tkscale{position:absolute;left:0;top:0;width:100vw;height:100vh;transform:scale(.5);transform-origin:0 0}
+.tkgrid.n2 .tkscale{top:25vh}
+.tkf.pane{position:absolute;inset:0}
+.tfm.down{filter:grayscale(.6) brightness(.8)}
+.tflv{display:inline-flex;align-items:baseline;gap:2px;margin-right:8px;padding:1px 10px;border-radius:6px;background:linear-gradient(180deg,#FFE27A,#F0A020);color:#3A2400;font-size:14px;font-style:italic;transform:skew(-10deg);box-shadow:0 0 10px #FFB02088}
+.tflv b{font-size:24px;line-height:1}
+.tfh.b .tfmn{flex-direction:row-reverse}.tfh.b .tflv{margin:0 0 0 8px}

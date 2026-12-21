@@ -2,11 +2,12 @@
 //  つよさ ＝ しゅるいごとの もとの つよさ（BASE）× レベル × 進化。問題は 出ない。
 //  BASE は [HP, こうげき, ぼうぎょ, すばやさ]。合計は だいたい 300（塔の 子は すこし 高い）。
 const BASE = {
-  tenten: [70, 70, 55, 105], kake: [65, 110, 50, 75], placchi: [75, 105, 65, 55], moji: [65, 75, 60, 100],
-  koron: [80, 55, 110, 55], kame: [85, 50, 120, 45], tile: [110, 65, 75, 50], enban: [115, 75, 70, 40],
-  toke: [65, 70, 60, 105], hayate: [55, 85, 50, 110], shark: [75, 115, 55, 55], graphy: [75, 75, 75, 75],
-  zero: [65, 70, 55, 110], ikori: [65, 110, 55, 70], kakko: [80, 50, 125, 45],
-  tsuru: [110, 70, 125, 35], pai: [80, 125, 75, 60], naga: [85, 85, 60, 115], mugen: [100, 100, 100, 100],
+  // 第40版で 調整：同じ レベルの 1対1 で ふつうの 子は 勝率 46〜54%、塔の 子は 65%前後、ムゲン・ハテナ・伝説は 75%前後
+  tenten: [70, 70, 55, 105], kake: [62, 106, 49, 72], placchi: [71, 100, 61, 52], moji: [64, 74, 59, 99],
+  koron: [80, 55, 110, 55], kame: [88, 52, 123, 46], tile: [111, 66, 76, 51], enban: [118, 77, 72, 41],
+  toke: [67, 72, 62, 108], hayate: [57, 89, 52, 114], shark: [77, 117, 56, 56], graphy: [71, 71, 71, 71],
+  zero: [67, 72, 57, 114], ikori: [64, 108, 54, 69], kakko: [81, 51, 126, 45],
+  tsuru: [100, 62, 110, 33], pai: [71, 110, 67, 57], naga: [82, 82, 58, 107], mugen: [76, 76, 76, 76],
 };
 const STAT_NM = ['HP', 'こうげき', 'ぼうぎょ', 'すばやさ'], STAT_IC = ['❤️', '⚔️', '🛡️', '💨'], STAT_COL = ['#3DB45C', '#F0643C', '#3D8FE0', '#E0A800'];
 // 種族の とくい・にがて（ぜんぶ 同じなら バランス）
@@ -22,6 +23,11 @@ const abStat = m => { const b = BASE[m.key] || [75, 75, 75, 75], k = 1 + .15 * m
 const abTeam = list => list.map(m => { const s = itemApply(abStat(m), m.item, m.itemLv); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });
 const abAlive = T => T.findIndex(m => m.hp > 0);
 function abHit(a, d) {
+  // すばやさの 差：おそい あいての こうげきは ときどき かわせる。はやい ほうは きゅうしょに あたりやすい（第40版）
+  const sd = d.spd - a.spd; if (sd > 0 && Math.random() < Math.min(.25, sd / a.spd * .4)) { a.n++; return { dmg: 0, miss: true, crit: false, eff: false, waza: a.n % 3 === 0 }; }
+  const r0 = abHit0(a, d); if (a.spd > d.spd && !r0.crit && Math.random() < .1) { r0.crit = true; r0.dmg = Math.floor(r0.dmg * 1.5); } return r0;
+}
+function abHit0(a, d) {
   a.n++; const waza = a.n % 3 === 0, pow = waza ? 75 : 45, crit = Math.random() < (a.item === 'clover' ? 1 / ITEM_P.clover[(a.itemLv || itemLv('clover')) - 1] : 1 / 16), mul = typeMul(MON[a.key].type, MON[d.key].type);
   const base = Math.floor(Math.floor(2 * a.lv / 5 + 2) * pow * a.atk / d.def / 50) + 2;
   return { dmg: Math.max(1, Math.floor(base * mul * (crit ? 1.5 : 1) * (.85 + Math.random() * .15))), crit, eff: mul > 1, waza };
@@ -39,11 +45,14 @@ function abSim(pa, pb) {
       const at = side === 'A' ? a : b, df = side === 'A' ? b : a; if (at.hp <= 0 || df.hp <= 0) continue;
       const r = abHit(at, df); df.hp = Math.max(0, df.hp - r.dmg); const jk = jikkyo(at, df, r, first && side === (aFirst ? 'A' : 'B'), A, B), jl = jk ? `<br><span class="jk">🎙️ ${jk}</span>` : '';
       const nm = side === 'A' ? nmA : nmB, wz = r.waza ? `<b>${WAZA[at.key] || 'ひっさつわざ'}</b>` : 'こうげき';
+      if (r.miss) { snap(`${nm(at)}の ${wz}！ …${side === 'A' ? nmB(df) : nmA(df)}は すばやく かわした！`, side === 'A' ? { en: 'MISS' } : { me: 'MISS' }, side === 'A' ? 'o' : 'x'); continue; }
       snap(`${nm(at)}の ${wz}！ ${r.dmg}の ダメージ${r.crit ? '　<b>きゅうしょに あたった！</b>' : ''}${r.eff ? '　<b class="batsu">こうかは ばつぐんだ！</b>' : ''}${df.hp > 0 ? jl : ''}`,
         side === 'A' ? { en: '−' + r.dmg, big: r.waza || r.crit } : { me: '−' + r.dmg, big: r.waza || r.crit }, side === 'A' ? 'o' : 'x');
+      if (r.waza) { const pp = side === 'A' ? pa : pb; ev[ev.length - 1].wz = { side, key: at.key, st: at.st, nm: `${pp.no ? 'No.' + pp.no + ' ' : ''}${pp.nick}の ${monName(at.key, at.st)}`, name: WAZA[at.key] || 'ひっさつわざ' }; }
       if (df.hp <= 0) {
         const T = side === 'A' ? B : A, nx = abAlive(T), nm2 = side === 'A' ? nmB : nmA;
         snap(`${nm2(df)}は たおれた！${nx >= 0 ? `<br>${nm2(T[nx])}が でてきた！` : ''}${jl}`, null, '');
+        ev[ev.length - 1].ko = side === 'A' ? 'B' : 'A';
       }
     }
   }

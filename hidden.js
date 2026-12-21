@@ -39,7 +39,7 @@ const HZ = (() => {
   return { hatena: art };
 })();
 MON.hatena = { name: ['ハテナイト', 'ハテナイト', 'ハテナイト'], type: 'M', style: 'cool', group: '？？？', draw: [HZ.hatena, HZ.hatena, HZ.hatena] };
-BASE.hatena = [90, 110, 90, 105];
+BASE.hatena = [71, 84, 71, 79];
 Object.assign(WAZA, { hatena: 'ハテナ ミラージュ' });
 Object.assign(ZTXT, { hatena: ['', '', 'だれも その しょうたいを しらない なぞの カズモン。？の かぎで あたまの なかの ぎもんを つりあげる。'] });
 if (typeof WHERE !== 'undefined') WHERE.hatena = '？？？';

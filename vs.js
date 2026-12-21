@@ -29,7 +29,7 @@ function towerGo() {
   BT.answer = (ok, q) => {
     rec(q._u.id[0], ok); const t = TW.team[TW.a], m = S.mons[t.key];
     if (ok) {
-      const mul = typeMul(MON[t.key].type, TW.en.type), big = TW.en.kind === 'big', d = big ? Math.ceil(TW.en.max / 3) : Math.max(1, Math.round(abHit(t, TW.en).dmg * 2)), xp = big ? 15 : TW.en.kind ? 10 : 6;
+      const mul = typeMul(MON[t.key].type, TW.en.type), big = TW.en.kind === 'big', d = big ? Math.ceil(TW.en.max / 3) : Math.max(1, Math.round(abHit0(t, TW.en).dmg * 2)), xp = big ? 15 : TW.en.kind ? 10 : 6;
       TW.en.hp = Math.max(0, TW.en.hp - d); giveExp(t.key, xp); TW.exp += xp;
       BT.fx = { en: '−' + d }; sfx('hit'); BT.msg = `${dispName(t.key)}の こうげき！ ${d}の ダメージ${!big && mul > 1 ? '　<b>こうかは ばつぐんだ！</b>' : ''}${big ? '　<b>みごと 正解！</b>' : ''}`;
       
@@ -45,7 +45,7 @@ function towerGo() {
       }
       BT.wait = true; drawBattle('o'); setTimeout(() => BT && BT.next(), 900);
     } else {
-      const mul = typeMul(TW.en.type, MON[t.key].type), d = abHit(TW.en, t).dmg; t.hp = Math.max(0, t.hp - d);
+      const mul = typeMul(TW.en.type, MON[t.key].type), d = abHit0(TW.en, t).dmg; t.hp = Math.max(0, t.hp - d);
       BT.reveal = true; BT.fx = { me: '−' + d }; sfx('dmg'); BT.msg = `こうげきは はずれた！ ${monName(TW.en.key, TW.en.st)}の はんげき！ ${d}の ダメージ`;
       
       if (t.hp <= 0) { const nx = TW.team.findIndex(x => x.hp > 0); BT.msg += `<br>${dispName(t.key)}は たおれた…`; if (nx < 0) { BT.wait = true; BT.btn = nextBtn('towerEnd()', 'けっかへ'); save(); drawBattle('x'); return; } TW.a = nx; BT.msg += ` ${dispName(TW.team[nx].key)}が でた！`; }
@@ -162,13 +162,13 @@ function vsStart(mode) {
     if (VS.turn === 'A') { rec(q._u.id[0], ok); if (ok) { VS.okA++; const lk = S.mons[a.key]; if (lk) giveExp(a.key, 3); } }
     BT.reveal = !ok; BT.fx = {}; sfx(ok ? 'hit' : 'miss');
     const mine = () => { if (a.hp <= 0 || d.hp <= 0) return ''; if (!ok) { BT.fx.en = 'MISS'; return `${monName(a.key, a.st)}の こうげきは はずれた！`; }
-      const r = abHit(a, d); d.hp = Math.max(0, d.hp - r.dmg); BT.fx.en = '−' + r.dmg;
+      const r = abHit0(a, d); d.hp = Math.max(0, d.hp - r.dmg); BT.fx.en = '−' + r.dmg;
       return `${monName(a.key, a.st)}の ${r.waza ? `<b>${WAZA[a.key] || 'ひっさつわざ'}</b>` : 'こうげき'}！ ${r.dmg}の ダメージ${r.eff ? ' <b class="batsu">こうかは ばつぐんだ！</b>' : ''}${d.hp <= 0 ? ` ${monName(d.key, d.st)}は たおれた！` : ''}`; };
     let msg = '';
     if (VS.mode === 'ghost') {   // ゴーストも こうげき。すばやい ほうが 先
       const g = d, dom = q._u.id[0], hit = Math.random() < (VS.B.p.acc[dom] != null ? VS.B.p.acc[dom] : .5);
       const ghost = () => { if (g.hp <= 0 || a.hp <= 0) return ''; if (!hit) return 'ゴーストの こうげきは はずれた！';
-        const r = abHit(g, a); a.hp = Math.max(0, a.hp - r.dmg); BT.fx.me = '−' + r.dmg; return `ゴーストの ${monName(g.key, g.st)}の こうげき！ ${r.dmg}の ダメージ${a.hp <= 0 ? ` ${monName(a.key, a.st)}は たおれた…` : ''}`; };
+        const r = abHit0(g, a); a.hp = Math.max(0, a.hp - r.dmg); BT.fx.me = '−' + r.dmg; return `ゴーストの ${monName(g.key, g.st)}の こうげき！ ${r.dmg}の ダメージ${a.hp <= 0 ? ` ${monName(a.key, a.st)}は たおれた…` : ''}`; };
       const gFirst = g.spd > a.spd || (g.spd === a.spd && Math.random() < .5);
       msg = (gFirst ? [`💨 ${monName(g.key, g.st)}の ほうが すばやい！`, ghost(), mine()] : [mine(), ghost()]).filter(Boolean).join('<br>');
     } else msg = mine();

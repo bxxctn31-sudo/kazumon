@@ -74,7 +74,7 @@ function restTick() {
 }
 function restCheck() {
   restTick(); const r = restS(), lim = window.__restMin != null ? window.__restMin : REST_MIN;
-  if (!S || !S.party || !S.party.length || BT || $('.kzmodal') || !r.t0 || Date.now() - r.t0 < lim * 60e3) return;
+  if (!S || !S.party || !S.party.length || BT || $('.kzmodal') || $('.tkst') || $('.tkq') || $('.tkvs') || $('#codes') || $('#scodes') || !r.t0 || Date.now() - r.t0 < lim * 60e3) return;
   const k = lead(), d = document.createElement('div'); d.className = 'kzmodal kzrest'; let left = window.__restSec || REST_SEC;
   d.innerHTML = `<div class="kzbox"><div class="kzeye">${monSvg(k, S.mons[k].st, { size: 120, wear: S.mons[k].wear })}</div><b>${esc(dispName(k))}「ちょっと 目を 休めよう！」</b>
     <div class="sub">${lim}分 つづけて あそんだよ。<br>まどの 外の 遠くを 見て、目を ぱちぱち しよう。</div><div class="kzrc">${left}</div></div>`;
