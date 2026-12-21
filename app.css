@@ -449,3 +449,6 @@ textarea.tx{font-size:15px;height:160px}
 .opts.col{grid-template-columns:1fr}
 .opts.col button{font-size:18px;min-height:54px;text-align:left;padding:8px 14px}
 .tqn{font-size:14px;color:#E0483C;margin-top:4px}
+
+/* 第24版：たいせんの もんだい／オート えらび */
+.vsm{display:flex;gap:6px;margin:0 0 8px}.vsm button{flex:1;border:3px solid #5A6BA8;background:#2A3560;color:#C9D4FF;border-radius:14px;padding:10px 4px;font-weight:800;font-size:15px;font-family:inherit}.vsm button.on{background:#FFD84D;color:#3A2418;border-color:#FFD84D}

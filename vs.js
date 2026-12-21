@@ -123,10 +123,14 @@ function vsTop() {
       <div class="code" id="mycode" style="margin:8px 0">${code}</div><button class="btn y" onclick="copyCode()">コピーする</button>
       <div class="row" style="margin-top:8px">${S.party.map(k => mDraw(k, 70)).join('')}</div></div>
     <div class="dark"><b>ともだちの コードで しょうぶ！</b><input class="tx" id="fc" placeholder="KZ-…" style="margin:6px 0">
-      <div class="grid2"><button class="btn pk" style="height:72px" onclick="vsStart('ghost')">ゴーストたいせん<small>ともだちの つよさと たたかう</small></button>
-      <button class="btn gr" style="height:72px" onclick="vsStart('local')">1台で こうたい<small>ふたりで じゅんばんに とく</small></button></div></div>
-    <div class="dark"><b>先生の 大会</b><div class="sub">みんなの コードを あつめて トーナメント！</div><button class="btn nv" style="margin-top:6px" onclick="taikaiScreen()">大会を ひらく（先生用）</button> <button class="btn nv" style="margin-top:6px" onclick="senseiScreen()">クラスの まとめ（先生用）</button></div></div>`;
+      <div class="vsm"><button class="${VSM === 'q' ? 'on' : ''}" onclick="VSM='q';vsKeep()">📝 もんだいで</button><button class="${VSM === 'auto' ? 'on' : ''}" onclick="VSM='auto';vsKeep()">⚔️ オートで</button></div>
+      ${VSM === 'q' ? `<div class="grid2"><button class="btn pk" style="height:72px" onclick="vsStart('ghost')">ゴーストたいせん<small>ともだちの つよさと たたかう</small></button>
+      <button class="btn gr" style="height:72px" onclick="vsStart('local')">1台で こうたい<small>ふたりで じゅんばんに とく</small></button></div>`
+      : `<div class="sub" style="margin:4px 0 8px">問題は 出ない。HP・こうげき・ぼうぎょ・すばやさで じどうで たたかう。レベルと 進化が だいじ！</div><button class="btn pk" style="width:100%;height:60px" onclick="vsAuto()">オートで しょうぶ！</button>`}</div>
+    <div class="dark"><b>先生の 大会</b><div class="sub">みんなの コードを あつめて トーナメント！（先生の 合言葉が いります）</div><button class="btn nv" style="margin-top:6px" onclick="teacherGate(taikaiScreen)">大会を ひらく（先生用）</button> <button class="btn nv" style="margin-top:6px" onclick="teacherGate(senseiScreen)">クラスの まとめ（先生用）</button></div></div>`;
 }
+let VSM = 'q';
+function vsKeep() { const c = $('#fc') ? $('#fc').value : ''; vsTop(); if (c) $('#fc').value = c; }
 function copyCode() { const t = $('#mycode').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('コピーしたよ。先生や ともだちに おくろう')).catch(() => { prompt('コピーしてね', t); }); }
 
 // たいせんの ダメージ（レベルの さは 小さめ）
@@ -184,7 +188,7 @@ function taikaiScreen() {
   window.scrollTo(0, 0);
   $('#app').innerHTML = `<div class="scr paper">${head('先生の 大会', 'vsTop()')}
     <div class="card"><b>みんなの コードを はりつける</b>（1行に 1人）<textarea class="tx" id="codes" placeholder="KZ-…&#10;KZ-…">${TK ? TK.raw : ''}</textarea>
-      <p class="sub">つよさは 領域ごとの せいかいりつ で ほぼ きまる（レベルは すこしだけ）。毎回 問題の 領域が かわるので、いろいろな 単元を がんばった 子が 強い。</p>
+      <p class="sub">オートバトルで たたかう。つよさは カズモンの しゅるい・レベル・進化で きまる（HP・こうげき・ぼうぎょ・すばやさ）。すばやい ほうが 先に こうげき、3回に 1回 ひっさつわざ、タイプの 相性も ある。</p>
       <button class="btn y" onclick="taikaiMake()">トーナメントを つくる</button></div><div id="tk"></div></div>`;
   if (TK) drawTaikai();
 }
@@ -202,29 +206,32 @@ function taikaiMake() {
   r0.forEach(m => { if (!m.a || !m.b) { m.w = m.a || m.b; m.log = 'ふせんしょう'; } });
   drawTaikai(); if (bad) toast(`よめない コードが ${bad}こ ありました`);
 }
-function simMatch(pa, pb) {
-  const A = vsTeam(pa.team), B = vsTeam(pb.team); let r = 0;
-  while (alive(A) && alive(B) && r < 60) { const d = PK(['A', 'B', 'C', 'D']), a = alive(A), b = alive(B);
-    if (Math.random() < (pa.acc[d] != null ? pa.acc[d] : .5)) b.hp -= vsDmg(a, b);
-    if (alive(B) && Math.random() < (pb.acc[d] != null ? pb.acc[d] : .5)) { const b2 = alive(B); a.hp -= vsDmg(b2, a); }
-    r++; }
-  const ha = A.reduce((s, m) => s + Math.max(0, m.hp), 0), hb = B.reduce((s, m) => s + Math.max(0, m.hp), 0);
-  const w = ha === hb ? (Math.random() < .5 ? pa : pb) : ha > hb ? pa : pb;
-  return { w, log: `${r}ターン　のこりHP ${ha} 対 ${hb}` };
+function simMatch(pa, pb) { const r = abSim(pa, pb); return { w: r.win === 'A' ? pa : pb, log: r.log, r }; }
+// 回戦が おわったら つぎの 回戦を つくる
+function taikaiAdv() {
+  const R = TK.rounds[TK.ri]; if (!R || !R.every(x => x.w)) return;
+  if (R.length === 1) { TK.champ = R[0].w; TK.auto = false; return; }
+  const nx = []; for (let i = 0; i < R.length; i += 2) nx.push({ a: R[i].w, b: R[i + 1].w, w: null, log: '' }); TK.rounds.push(nx); TK.ri++;
+  nx.forEach(m => { if (!m.a || !m.b) { m.w = m.a || m.b; m.log = 'ふせんしょう'; } }); taikaiAdv();
 }
-function taikaiStep(all) {
-  do {
-    const R = TK.rounds[TK.ri]; if (!R) return;
-    const m = R.find(x => !x.w); if (m) { const res = simMatch(m.a, m.b); m.w = res.w; m.log = res.log; }
-    if (R.every(x => x.w)) { if (R.length === 1) { TK.champ = R[0].w; break; } const nx = []; for (let i = 0; i < R.length; i += 2) nx.push({ a: R[i].w, b: R[i + 1].w, w: null, log: '' }); TK.rounds.push(nx); TK.ri++; }
-    if (!all) break;
-  } while (!TK.champ);
+function taikaiStep(all) {   // けっかだけ すすめる
+  do { const R = TK.rounds[TK.ri]; if (!R) return; const m = R.find(x => !x.w); if (m) { const res = simMatch(m.a, m.b); m.w = res.w; m.log = res.log; } taikaiAdv(); if (!all) break; } while (!TK.champ);
   drawTaikai();
+}
+function taikaiWatch(auto) {   // オートバトルを 見る（auto なら おわるまで じどうで つぎへ）
+  if (auto != null) TK.auto = auto; const R = TK.rounds[TK.ri]; if (!R) return; const m = R.find(x => !x.w); if (!m) return;
+  const name = R.length === 1 ? 'けっしょう' : R.length === 2 ? 'じゅんけっしょう' : `${TK.ri + 1}回戦`;
+  abPlay(m.a, m.b, `大会 ${name}`, (win, r) => {
+    if (!win) { TK.auto = false; return taikaiScreen(); }
+    m.w = win === 'A' ? m.a : m.b; m.log = r.log; taikaiAdv(); taikaiScreen();
+    toast(`${pName(m.w)} の かち！`, 1600);
+    if (TK.auto && !TK.champ) TK.tm = setTimeout(() => { if (TK && TK.auto && $('#tk')) taikaiWatch(); }, 2200);
+  });
 }
 function drawTaikai() {
   const nm = p => p ? `<span style="display:inline-flex;align-items:center;gap:4px">${monSvg(p.team[0].key, p.team[0].st, { size: 28, wear: p.team[0].wear })}${pName(p)}</span>` : '—';
   $('#tk').innerHTML = `${TK.champ ? `<div class="card" style="text-align:center;background:#FFF6D6"><div style="font-size:22px;font-weight:900">ゆうしょう</div><div style="font-size:34px;font-weight:900;color:#E08A00">${pName(TK.champ)}</div><div class="row" style="justify-content:center">${TK.champ.team.map(m => monSvg(m.key, m.st, { size: 100, wear: m.wear, cls: 'bob' })).join('')}</div></div>` : ''}
-    <div class="row" style="margin-bottom:8px">${TK.champ ? '' : `<button class="btn y" onclick="taikaiStep()">つぎの しあい</button><button class="btn wh" onclick="taikaiStep(true)">さいごまで すすめる</button>`}<button class="btn wh" onclick="TK=null;taikaiScreen()">つくりなおす</button></div>
+    <div class="row" style="margin-bottom:8px">${TK.champ ? '' : TK.auto ? `<button class="btn wh" onclick="TK.auto=false;clearTimeout(TK.tm);drawTaikai()">じどうを とめる</button>` : `<button class="btn y" onclick="taikaiWatch(true)">▶ じどうで すすめる</button><button class="btn wh" onclick="taikaiWatch(false)">つぎの しあいを 見る</button><button class="btn wh" onclick="taikaiStep(true)">けっかだけ 出す</button>`}<button class="btn wh" onclick="if(TK)clearTimeout(TK.tm);TK=null;taikaiScreen()">つくりなおす</button></div>
     <div class="bracket">${TK.rounds.map((R, i) => `<div class="rd"><b>${R.length === 1 ? 'けっしょう' : R.length === 2 ? 'じゅんけっしょう' : `${i + 1}回戦`}</b>${R.map(m => `<div class="m"><div class="${m.w ? (m.w === m.a ? 'w' : 'l') : ''}">${nm(m.a)}</div><div class="${m.w ? (m.w === m.b ? 'w' : 'l') : ''}">${nm(m.b)}</div>${m.log ? `<div style="font-size:11px;color:#55607E">${m.log}</div>` : ''}</div>`).join('')}</div>`).join('')}</div>`;
 }
 

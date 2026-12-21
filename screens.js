@@ -204,16 +204,16 @@ function setLead(k) { S.party = [k, ...S.party.filter(x => x !== k)].slice(0, 3)
 function togP(k) { const i = S.party.indexOf(k); if (i > 0) S.party.splice(i, 1); else if (i < 0) { if (S.party.length >= 3) return toast('チームは 3体まで。だれかを はずしてね'); S.party.push(k); } save(); redrawParty(); }
 function evolve(k) {
   const ev = evoCheck(k); if (!ev || !ev.ok) return;
-  ev.use.forEach(t => S.kakera[t]--); const m = S.mons[k], from = m.st; m.st = ev.to; save();
+  ev.use.forEach(t => S.kakera[t]--); const m = S.mons[k], from = m.st, oldN = dispName(k); m.st = ev.to; save();
   window.scrollTo(0, 0); BT = null;
-  $('#app').innerHTML = `<div class="scr night evscr" style="text-align:center"><p style="font-size:24px;font-weight:900;margin-top:30px">おや…？ ${esc(dispName(k))}の ようすが…！</p>
+  $('#app').innerHTML = `<div class="scr night evscr" style="text-align:center"><p style="font-size:24px;font-weight:900;margin-top:30px">おや…？ ${esc(oldN)}の ようすが…！</p>
     <div class="evstage"><i class="evray"></i><div id="ev">${monSvg(k, from, { size: 260, wear: m.wear })}</div></div><div id="evt"></div></div>`;
   sfx('go'); let i = 0; const gap = [420, 380, 330, 280, 230, 190, 150, 120, 100, 90, 80, 70];
   const flip = () => { if (!$('#ev')) return; const to = i % 2 === 0; $('#ev').innerHTML = monSvg(k, to ? m.st : from, { size: 260, sh: true }); i++;
     if (i < gap.length) return setTimeout(flip, gap[i]);
     const f = document.createElement('div'); f.className = 'wflash'; document.body.appendChild(f); setTimeout(() => f.remove(), 900);
     setTimeout(() => { if (!$('#ev')) return; $('#ev').innerHTML = monSvg(k, m.st, { size: 280, wear: m.wear, cls: 'bob' }); $('.evscr').classList.add('done'); sfx('win');
-      $('#evt').innerHTML = `<div class="ttl" style="font-size:40px;margin-top:10px"><span style="color:#FFD84D">${monName(k, m.st)}</span></div><p style="font-size:22px;font-weight:800">${esc(dispName(k))}は ${monName(k, m.st)}に しんかした！</p><p class="sub" style="color:#C9D4FF">こうげき・HPが ぐんと 上がった！</p>${nextBtn('partyScreen()', 'やったね！')}`; }, 350); };
+      $('#evt').innerHTML = `<div class="ttl" style="font-size:40px;margin-top:10px"><span style="color:#FFD84D">${monName(k, m.st)}</span></div><p style="font-size:22px;font-weight:800">${esc(oldN)}は ${monName(k, m.st)}に しんかした！</p><p class="sub" style="color:#C9D4FF">こうげき・HPが ぐんと 上がった！</p>${nextBtn('partyScreen()', 'やったね！')}`; }, 350); };
   setTimeout(flip, 900);
 }
 
