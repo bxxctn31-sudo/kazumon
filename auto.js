@@ -2,12 +2,21 @@
 //  つよさ ＝ しゅるいごとの もとの つよさ（BASE）× レベル × 進化。問題は 出ない。
 //  BASE は [HP, こうげき, ぼうぎょ, すばやさ]。合計は だいたい 300（塔の 子は すこし 高い）。
 const BASE = {
-  tenten: [75, 70, 70, 85], kake: [70, 88, 62, 80], placchi: [75, 85, 70, 70], moji: [70, 75, 75, 80],
-  koron: [80, 65, 85, 70], kame: [92, 62, 96, 50], tile: [80, 70, 85, 65], enban: [86, 80, 80, 54],
-  toke: [70, 75, 70, 85], hayate: [64, 80, 60, 96], shark: [80, 92, 64, 64], graphy: [76, 76, 74, 74],
-  zero: [72, 72, 68, 90], ikori: [70, 84, 66, 82], kakko: [82, 66, 92, 62],
-  tsuru: [96, 78, 102, 56], pai: [84, 98, 80, 74], naga: [90, 90, 80, 82], mugen: [100, 100, 96, 96],
+  tenten: [70, 70, 55, 105], kake: [65, 110, 50, 75], placchi: [75, 105, 65, 55], moji: [65, 75, 60, 100],
+  koron: [80, 55, 110, 55], kame: [85, 50, 120, 45], tile: [110, 65, 75, 50], enban: [115, 75, 70, 40],
+  toke: [65, 70, 60, 105], hayate: [55, 85, 50, 110], shark: [75, 115, 55, 55], graphy: [75, 75, 75, 75],
+  zero: [65, 70, 55, 110], ikori: [65, 110, 55, 70], kakko: [80, 50, 125, 45],
+  tsuru: [110, 70, 125, 35], pai: [80, 125, 75, 60], naga: [85, 85, 60, 115], mugen: [100, 100, 100, 100],
 };
+const STAT_NM = ['HP', 'こうげき', 'ぼうぎょ', 'すばやさ'], STAT_IC = ['❤️', '⚔️', '🛡️', '💨'], STAT_COL = ['#3DB45C', '#F0643C', '#3D8FE0', '#E0A800'];
+// 種族の とくい・にがて（ぜんぶ 同じなら バランス）
+function traitOf(k) { const b = BASE[k] || [75, 75, 75, 75], mx = Math.max(...b), mn = Math.min(...b);
+  return mx === mn ? { good: -1, bad: -1, text: 'バランスがた（どれも 同じくらい）' } : { good: b.indexOf(mx), bad: b.indexOf(mn), text: `${STAT_NM[b.indexOf(mx)]}が とくい・${STAT_NM[b.indexOf(mn)]}が にがて` }; }
+// 自分の カズモンの 4つの 力（m.atk は とっくんの ぶん）
+const monStat = (k, lv) => { const m = S.mons[k], s = abStat({ key: k, st: m.st, lv: lv || m.lv }); s.atk += m.atk || 0; return s; };
+function statBars(k) { const s = monStat(k), v = [s.hp, s.atk, s.def, s.spd], t = traitOf(k), mx = Math.max(60, ...v);
+  return `<div class="trait">${t.good < 0 ? '⚖️' : STAT_IC[t.good]} ${t.text}</div>` + v.map((x, i) => `<div class="sbar${i === t.good ? ' good' : i === t.bad ? ' bad' : ''}"><span>${STAT_IC[i]} ${STAT_NM[i]}${i === t.good ? ' <em>とくい</em>' : i === t.bad ? ' <em>にがて</em>' : ''}</span><b>${x}</b></div><div class="bar"><i style="width:${Math.min(100, x / mx * 100)}%;background:${STAT_COL[i]}"></i></div>`).join(''); }
+
 const abStat = m => { const b = BASE[m.key] || [75, 75, 75, 75], k = 1 + .15 * m.st, L = m.lv, f = x => Math.floor(2 * x * k * L / 100);
   return { hp: f(b[0]) + L + 10, atk: f(b[1]) + 5, def: f(b[2]) + 5, spd: f(b[3]) + 5 }; };
 const abTeam = list => list.map(m => { const s = abStat(m); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });

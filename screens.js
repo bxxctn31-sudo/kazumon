@@ -152,7 +152,7 @@ function zukanDetail(k) {
   const star = id => { const s = us(id); return `${s.easy ? '★' : '☆'}${s.norm ? '★' : '☆'}${s.chal ? '★' : '☆'}`; };
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head(`No.${String(i + 1).padStart(2, '0')} ${monName(k, m.st)}`, 'zukanScreen()')}
     <div class="card" style="text-align:center">${monSvg(k, m.st, { size: 200, wear: m.wear, cls: 'bob' })}<div><b style="font-size:24px">${esc(dispName(k))}</b> ${typeTag(MON[k].type)}</div>
-      <div class="sub">Lv ${m.lv}　こうげき ${statAtk(m)}　HP ${statHp(m)}　なかよし ${m.nk || 0}/10<br>つかまえた 日：${m.got || '？'}</div></div>
+      <div class="sub">Lv ${m.lv}　なかよし ${m.nk || 0}/10　${(s => `❤️${s.hp} ⚔️${s.atk} 🛡️${s.def} 💨${s.spd}`)(monStat(k))}<br><b>${traitOf(k).text}</b><br>つかまえた 日：${m.got || '？'}</div></div>
     <div class="card"><b>しんかの すがた</b><div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 90, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div><div style="font-size:11px;font-weight:600;color:#55607E;text-align:left;margin-top:4px">${seen ? ZTXT[k][st] : 'しんか すると わかる…'}</div></div>`; }).join('')}</div></div>
     <div class="card"><b>とくせい</b>　<small class="sub">せいかく：${persOf(k).name}</small>${tokuChip(k, true)}</div>
     <div class="card"><b>ひっさつわざ</b>　「${WAZA[k]}」 ${WTYPE[wazaOf(k)][0]} ${WTYPE[wazaOf(k)][1]}<div class="sub">3れんぞく 正解で 出る。「なかま」で かえられる。</div></div>
@@ -188,7 +188,7 @@ function monDetail(k) {
       ${ev.ok ? `<button class="btn pk" style="width:100%;margin-top:8px" onclick="evolve('${k}')">✨ しんか させる！</button>` : ''}`; }
   $('#app').innerHTML = `<div class="scr" style="background:${t.bg}">${head('なかま', 'partyScreen()').replace('>もどる<', '>とじる<')}
     <div class="pcard big"><div style="position:absolute;right:12px;top:10px">${typeTag(MON[k].type)}</div>${mDraw(k, 150, { cls: persCls(k) })}<div class="pname">${esc(dispName(k))}</div><div class="sub">${monName(k, m.st)}　Lv ${m.lv}${m.lv >= lvCap() ? '（上限）' : ''}</div>
-      <div class="pstats">${bar('⚔️', 'こうげき', statAtk(m), 150, '#F0643C')}${bar('❤️', 'HP', statHp(m), 300, '#3DB45C')}</div></div>
+      <div class="pstats">${statBars(k)}</div></div>
     <div class="ptitle">とくせい　<small>せいかく：${persOf(k).name}</small></div>${tokuChip(k, true)}
     <div class="ptype">${typeBadge(MON[k].type, 40)}<span>${STRONG[MON[k].type] ? `${typeBadge(STRONG[MON[k].type], 30)}に つよい<br>${typeBadge(strongVs(MON[k].type), 30)}に よわい` : MON[k].type === 'M' ? 'どの タイプにも 不利に ならない<br>（ムゲンの ちから）' : 'どの タイプとも ごかく<br>（つよい・よわいが ない）'}</span></div>
     <div class="ptitle">ひっさつわざ「${WAZA[k]}」</div>

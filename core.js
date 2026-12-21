@@ -1,4 +1,4 @@
-const APP_VER = '24';
+const APP_VER = '25';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -43,8 +43,6 @@ const gem = (t, n) => `<span class="kakera"><i class="gem" style="background:${T
 // ---- バッジ・レベル ----
 const badges = () => ['A', 'B', 'C', 'D'].filter(d => S.gym && S.gym[d]);   // ジムに かつと もらえる
 const lvCap = () => LV_CAP[badges().length];
-const statAtk = m => 8 + m.lv * 2 + m.st * 6 + (m.atk || 0);
-const statHp = m => 30 + m.lv * 4 + m.st * 15;
 let capGot = [];   // さいごの giveExp で、あまった けいけんちから できた かけら
 const stumble = s => !!(s.a && s.a[1] >= 5 && s.a[0] / s.a[1] < .6);   // 単元で つまずいて いそう
 function giveExp(key, n) {   // けいけんち。上がった レベルを かえす

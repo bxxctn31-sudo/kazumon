@@ -452,3 +452,6 @@ textarea.tx{font-size:15px;height:160px}
 
 /* 第24版：たいせんの もんだい／オート えらび */
 .vsm{display:flex;gap:6px;margin:0 0 8px}.vsm button{flex:1;border:3px solid #5A6BA8;background:#2A3560;color:#C9D4FF;border-radius:14px;padding:10px 4px;font-weight:800;font-size:15px;font-family:inherit}.vsm button.on{background:#FFD84D;color:#3A2418;border-color:#FFD84D}
+
+/* 第25版：4つの 力・とくい／にがて */
+.trait{font-weight:900;font-size:15px;margin:2px 0 6px;color:#3A2418}.sbar.good b,.sbar.good span{color:#D9480F}.sbar em{font-style:normal;font-size:11px;font-weight:900;border-radius:8px;padding:1px 6px;margin-left:4px;background:#FFE3D0;color:#D9480F}.sbar.bad em{background:#E6E9F2;color:#55607E}
