@@ -59,7 +59,7 @@ function home() {
     ${goalCard(g)}
     <div class="hpair"><button class="btn y hgo2" onclick="mapScreen('${g.d}')"><span>${art('map', 46)}</span>マップ</button>${eggCard()}</div>
     ${finalCard()}${postCard()}
-    <div class="hsub">${ico(art('dojo', 42), '計算<ruby>道場<rt>どうじょう</rt></ruby>', 'dojoTop()')}${ico(art('nigate', 42), '苦手<ruby>道場<rt>どうじょう</rt></ruby>', 'nigateTop()', ngDue().length ? ' alert' : '')}${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}</div>
+    <div class="hsub">${ico(art('dojo', 42), '計算<ruby>道場<rt>どうじょう</rt></ruby>', 'dojoTop()')}${ico(art('nigate', 42), '苦手<ruby>道場<rt>どうじょう</rt></ruby>', 'nigateTop()', ngDue().length ? ' alert' : '')}${ico(art('tower', 42), '<ruby>夢幻<rt>むげん</rt></ruby>の<ruby>塔<rt>とう</rt></ruby>', 'towerTop()')}${ico(art('swords', 42), 'たいせん', 'vsTop()', ' pk')}${ico(art('bag', 42), 'かばん', 'bagScreen()')}${ico(art('house', 42), 'おうち', 'ouchiScreen()')}</div>
   </div>`;
 }
 function pet() {
@@ -124,9 +124,9 @@ function unitScreen(id) {
 }
 // ---- ずかん ----
 function zukanScreen() {
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); titleCheck();
   const n = SPECIES.reduce((a, k) => a + (S.mons[k] ? (k === 'mugen' ? 1 : S.mons[k].st + 1) : 0), 0);
-  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / ${ZMAX}`)}<p class="sub" style="margin:0 0 6px">✨色違い ${Object.keys(S.shiny || {}).length} / ${SPECIES.length}（めったに 会えない）</p>${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
+  $('#app').innerHTML = `<div class="scr paper">${head(`ずかん　${n} / ${ZMAX}`)}${titleList().length ? `<div class="kzttl" style="margin:0 0 6px">${titleList().map(t => `<span>${t}</span>`).join('')}</div>` : ''}<p class="sub" style="margin:0 0 6px">✨色違い ${Object.keys(S.shiny || {}).length} / ${SPECIES.length}（めったに 会えない）</p>${typeChartCard()}<p class="sub">つかまえた カズモンを タッチすると くわしく 見られるよ。</p>
     ${SPECIES.map((k, i) => { const m = S.mons[k];
       return `<div class="card zcard" style="padding:10px 12px" ${m ? `onclick="zukanDetail('${k}')"` : ''}><div class="row" style="justify-content:space-between"><b>No.${String(i + 1).padStart(2, '0')} ${m ? monName(k, k === 'mugen' ? 2 : 0) : '？？？'}${m ? ' <span class="zmore">くわしく ▶</span>' : ''}</b><span>${typeTag(MON[k].type)} <span class="sub" style="font-size:12px">${MON[k].group}</span></span></div>
       <div class="zk" style="margin-top:6px">${(k === 'mugen' ? [2] : [0, 1, 2]).map(st => { const seen = m && m.st >= st; return `<div class="c" style="box-shadow:none;background:${seen ? '#F4F7FD' : '#EEF0F5'}">${monSvg(k, st, { size: 96, sh: !seen })}<div>${seen ? monName(k, st) : '？？？'}</div></div>`; }).join('')}${m && S.shiny[k] ? `<div class="c" style="box-shadow:none;background:#FFF7DA">${monSvg(k, k === 'mugen' ? 2 : m.st, { size: 96, wear: { c: 'shiny' } })}<div>✨色違い</div></div>` : ''}</div>

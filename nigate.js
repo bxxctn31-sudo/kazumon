@@ -121,7 +121,7 @@ function ngAns(ok, q) {
   // 本番
   const ans = inValue(); NG.res[NG.i] = ok; sfx(ok ? 'hit' : 'miss'); rec(q._u ? q._u.id[0] : 'A', ok); BT.wait = true;
   if (ok) {
-    NG.ok++;
+    NG.ok++; const gi = dojoGain(); if (gi) itemPop(gi);
     let msg = '⭕ せいかい！';
     if (q.kufu) msg += `<div class="sub">くふう：${q.kufu}</div>`;
     if (e) { e.wc = 0; if (e.due <= today()) { e.st++;

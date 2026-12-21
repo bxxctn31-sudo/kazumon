@@ -16,7 +16,7 @@ function towerTop() {
     ${nextBtn('towerGo()', '塔に いどむ！')}<button class="link" onclick="partyScreen()">チームを かえる</button></div>`;
 }
 function towerGo() {
-  TW = { floor: 1, team: S.party.map(k => { const s = monStat(k); return Object.assign({ key: k, lv: S.mons[k].lv, st: S.mons[k].st, item: S.mons[k].item, max: s.hp, n: 0 }, s); }), a: 0, got: [], exp: 0 };
+  TW = { floor: 1, team: S.party.map(k => { const s = monStat(k); return Object.assign({ key: k, lv: S.mons[k].lv, st: S.mons[k].st, item: S.mons[k].item, itemLv: itemLv(S.mons[k].item), max: s.hp, n: 0 }, s); }), a: 0, got: [], exp: 0 };
   towerEnemy();
   BT = { msg: `1かい。<b>${monName(TW.en.key, TW.en.st)}</b> が あらわれた！` }; TW.used = [];
   BT.view = () => { const t = TW.team[TW.a], m = S.mons[t.key];
@@ -90,7 +90,7 @@ function makeCode() {
   let ub = ''; UNITS.forEach(u => { const s = us(u.id); ub += (s.chal ? 3 : s.norm ? 2 : s.easy ? 1 : 0).toString(2).padStart(2, '0'); }); while (ub.length % 8) ub += '0'; ub.match(/.{8}/g).forEach(x => b.push(parseInt(x, 2)));
   const flag = f => { let x = ''; UNITS.forEach(u => x += f(us(u.id)) ? '1' : '0'); while (x.length % 8) x += '0'; x.match(/.{8}/g).forEach(y => b.push(parseInt(y, 2))); };
   flag(stumble); flag(s => (s.hn || 0) >= 3 && s.a && s.hn / s.a[1] >= .3);
-  for (let i = 0; i < 3; i++) { const k = S.party[i]; b.push(k ? ITEM_KEYS.indexOf(S.mons[k].item) + 1 : 0); }
+  for (let i = 0; i < 3; i++) { const k = S.party[i]; b.push(k && S.mons[k].item ? ITEM_KEYS.indexOf(S.mons[k].item) + 1 + (itemLv(S.mons[k].item) - 1) * 16 : 0); }
   b.push(((S.ngX || {}).err || [0, 0, 0, 0]).reduce((a, x, i) => a | (x >= 2 ? 1 << i : 0), 0));
   b.push(b.reduce((a, x) => (a + x) & 255, 0));
   let bits = b.map(x => x.toString(2).padStart(8, '0')).join(''); while (bits.length % 5) bits += '0';
@@ -116,7 +116,7 @@ function readCode(str) {
   if (v2) { cnt = {}; ['A', 'B', 'C', 'D'].forEach((d, i) => cnt[d] = b[o + 4 + i] * 4); const bits = b.slice(o + 8, o + 8 + UB).map(x => x.toString(2).padStart(8, '0')).join(''); units = {}; UNITS.forEach((u, i) => units[u.id] = parseInt(bits.substr(i * 2, 2), 2)); }
   if (v3) { const rd = k => { const x = b.slice(o + 8 + UB + k * UF, o + 8 + UB + (k + 1) * UF).map(y => y.toString(2).padStart(8, '0')).join(''), r = {}; UNITS.forEach((u, i) => r[u.id] = x[i] === '1'); return r; }; stum = rd(0); hintU = rd(1); }
   const err = v5 ? b[end - 1] : null;
-  if (v4) { const io = end - 3 - (v5 ? 1 : 0); let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const it = ITEM_KEYS[b[io + i] - 1]; if (it && team[j]) team[j].item = it; j++; } }
+  if (v4) { const io = end - 3 - (v5 ? 1 : 0); let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const it = ITEM_KEYS[(b[io + i] & 15) - 1]; if (it && team[j]) { team[j].item = it; team[j].itemLv = Math.min(3, (b[io + i] >> 4) + 1); } j++; } }
   return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units, stum, hintU, err };
 }
 const pName = p => `${p.no ? `No.${p.no} ` : ''}${esc(p.nick)}`;
@@ -147,7 +147,7 @@ let VS = null;
 function vsStart(mode) {
   const p = readCode($('#fc').value);
   if (!p) return toast('コードが よめません。もう一度 たしかめてね');
-  const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item })), acc: {} };
+  const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item, itemLv: itemLv(S.mons[k].item) })), acc: {} };
   VS = { mode, A: { p: mine, T: vsTeam(mine.team) }, B: { p, T: vsTeam(p.team) }, turn: 'A', round: 0, okA: 0 };
   BT = { msg: mode === 'ghost' ? `${pName(p)} の ゴーストが しょうぶを しかけてきた！` : `${pName(mine)} と ${pName(p)} の たいせん！ こうたいで とこう！` };
   BT.view = () => { const a = alive(VS.A.T) || VS.A.T[0], b = alive(VS.B.T) || VS.B.T[0];

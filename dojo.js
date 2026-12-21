@@ -84,17 +84,18 @@ function itemFor(f) { if (ITEM_FLOOR[f]) return ITEM_FLOOR[f]; if (f % 20 || f <
 let DJ = null;
 function dojoTop() {
   window.scrollTo(0, 0); BT = null; clearInterval(DJ && DJ.iv); DJ = null;
-  const d = dojoS(), f = d.best + 1; let nx = f; while (!itemFor(nx)) nx++;
+  const d = dojoS(), f = d.best + 1, qn = d.q || 0, nxt = d.next || 50;
   const own = ITEM_KEYS.filter(k => itemHave(k));
   $('#app').innerHTML = `<div class="scr paper">${head('計算道場')}
     <div class="card dj1"><div class="djf"><small>いま</small><b>${f}</b><small>かい</small></div><div><b class="djb">${dBand(f)}</b><div class="sub">1かい ${DOJO_N}問・ミスは 1回まで・せいげん時間 ${DOJO_N * dSec(f)}びょう</div></div></div>
-    <div class="card djn">${itemIco(itemFor(nx), 52)}<div style="flex:1"><b>${nx}かいで「${ITEMS[itemFor(nx)].name}」</b><div class="sub">${ITEMS[itemFor(nx)].d}</div><div class="bar" style="margin-top:6px"><i style="width:${Math.max(4, 100 - (nx - f) / 20 * 100)}%;background:#FFB800"></i></div><div class="sub">あと ${nx - f + 1}かい</div></div></div>
-    <div class="card"><b>道場の きまり</b><div class="sub">計算機は つかわない！ あたまか 紙で 計算しよう。<br>はやく 正確に とくと ★が ふえる。クリアすると リーダーに けいけんち。<br>20かいごとに カズモンに もたせる「どうぐ」が もらえる。</div></div>
-    ${own.length ? `<div class="card"><b>もっている どうぐ</b>${own.map(k => `<div class="djit">${itemIco(k, 36)}<span><b>${ITEMS[k].name} ×${itemHave(k)}</b><small>${ITEMS[k].d}</small></span></div>`).join('')}<div class="sub">「なかま」で カズモンを えらんで もたせよう（1体に 1こ）。</div></div>` : ''}
+    <div class="card djn">${giftIco(52)}<div style="flex:1"><b>あと ${nxt - qn}問 正解で どうぐが 1こ！</b><div class="sub">なにが 出るかは おたのしみ。苦手道場の 正解も 数えるよ。</div><div class="bar" style="margin-top:6px"><i style="width:${Math.max(4, (50 - (nxt - qn)) / 50 * 100)}%;background:#FFB800"></i></div></div></div>
+    ${f % 20 === 0 ? `<div class="card shc">${monSvg(shihanKey(f), 2, { size: 64 })}<div><b>${f}かいは 師範との たいけつ！</b><div class="sub">師範 ${monName(shihanKey(f), 2)}が まっている。</div></div></div>` : ''}
+    <div class="card"><b>道場の きまり</b><div class="sub">計算機は つかわない！ あたまか 紙で 計算しよう。<br>はやく 正確に とくと ★が ふえる。クリアすると リーダーに けいけんち。<br>50問 正解するごとに カズモンに もたせる「どうぐ」が もらえる。20かいごとに 師範が いるよ。</div></div>
+    ${own.length ? `<div class="card"><b>もっている どうぐ</b>${own.map(k => `<div class="djit">${itemIco(k, 36)}<span style="flex:1"><b>${ITEMS[k].name} ×${itemHave(k)}</b><small>${ITEMS[k].d}</small></span>${forgeBtn(k)}</div>`).join('')}<div class="sub">同じ どうぐが 2こ あると「きょうか」で ＋2、＋3 に できる。</div><div class="sub">「なかま」で カズモンを えらんで もたせよう（1体に 1こ）。</div></div>` : ''}
     ${nextBtn('dojoGo()', `${f}かいに いどむ！`)}<button class="btn wh" style="width:100%;margin-top:10px" onclick="nigateTop()">苦手道場へ（きょう ${ngDue().length}こ）</button></div>`;
 }
 function dojoGo() {
-  const f = dojoS().best + 1; DJ = { f, i: 0, miss: 0, res: [], t0: Date.now(), lim: DOJO_N * dSec(f) * 1000 };
+  const f = dojoS().best + 1; DJ = { f, i: 0, miss: 0, res: [], gotI: [], t0: Date.now(), lim: DOJO_N * dSec(f) * 1000 };
   BT = { wait: false, answer: dojoAns }; dojoNext(); clearInterval(DJ.iv);
   DJ.iv = setInterval(() => { if (!DJ) return; const left = DJ.lim - (Date.now() - DJ.t0), el = $('#djt'); if (el) { el.textContent = Math.max(0, Math.ceil(left / 1000)); $('#djbar').style.width = Math.max(0, left / DJ.lim * 100) + '%'; } if (left <= 0) dojoEnd(false, 'time'); }, 200);
 }
@@ -105,12 +106,13 @@ function dojoDraw(flash) {
       <span class="btitle">計算道場 ${DJ.f}かい　${dBand(DJ.f)}</span><span class="timer" id="djt">${Math.ceil(left / 1000)}</span></div>
     <div class="djtb"><i id="djbar" style="width:${left / DJ.lim * 100}%"></i></div>
     <div class="dots">${Array.from({ length: DOJO_N }, (_, i) => `<i class="${DJ.res[i] === true ? 'o' : DJ.res[i] === false ? 'x' : ''}"></i>`).join('')}</div>
-    <div class="qcard djq">${fr(BT.q.q)}${flash ? `<div class="reveal">こたえ <b>${fr(ansText(BT.q))}</b></div>` : ''}</div>
+    ${shihanPanel()}<div class="qcard djq">${fr(BT.q.q)}${flash ? `<div class="reveal">こたえ <b>${fr(ansText(BT.q))}</b></div>` : ''}</div>
     <div id="inp">${BT.wait ? '' : inHtml(BT.q)}</div></div>`;
 }
 function dojoAns(ok, q) {
   if (!DJ) return; rec('A', ok); DJ.res.push(ok); sfx(ok ? 'hit' : 'miss');
   if (!ok) { DJ.miss++; BT.wait = true; dojoDraw(true); if (DJ.miss >= 2) return setTimeout(() => dojoEnd(false, 'miss'), 1300); return setTimeout(() => { if (!DJ) return; DJ.i++; DJ.res.length >= DOJO_N ? dojoEnd(true) : dojoNext(); }, 1300); }
+  const gi = dojoGain(); if (gi) DJ.gotI.push(gi);
   DJ.i++; if (DJ.res.length >= DOJO_N) return dojoEnd(true); dojoNext();
 }
 function dojoEnd(clear, why) {
@@ -120,19 +122,18 @@ function dojoEnd(clear, why) {
   if (clear) {
     const star = 1 + (DJ.miss === 0 ? 1 : 0) + (sec <= lim * .5 ? 1 : 0);
     d.best = Math.max(d.best, f); d.star = d.star || {}; d.star[f] = Math.max(d.star[f] || 0, star);
-    const ld = lead(), xp = 8 + Math.floor(f / 5) * 2, up = giveExp(ld, xp); const it = itemFor(f), got = it && (d.got || 0) < f;
-    if (got) { d.items[it] = (d.items[it] || 0) + 1; d.got = f; }
+    const ld = lead(), xp = 8 + Math.floor(f / 5) * 2, up = giveExp(ld, xp); const got = DJ.gotI.length > 0, boss = f % 20 === 0;
     save(); sfx(got ? 'sp' : 'win');
     body = `<div class="wword">CLEAR!</div><div style="font-size:34px">${'⭐'.repeat(star)}${'☆'.repeat(3 - star)}</div>
-      <p class="wmsg">${f}かい クリア！　${sec.toFixed(1)}びょう${DJ.miss ? `（ミス ${DJ.miss}）` : '（ノーミス！）'}</p>
+      <p class="wmsg">${boss ? `師範 ${monName(shihanKey(f), 2)}に かった！<br>` : ''}${f}かい クリア！　${sec.toFixed(1)}びょう${DJ.miss ? `（ミス ${DJ.miss}）` : '（ノーミス！）'}</p>
       <div class="sub" style="color:#C9D4FF">★2：ノーミス　★3：ノーミス ＋ 時間の 半分いない</div>
       <div class="dark" style="text-align:left;margin:8px 0">${esc(dispName(ld))}に けいけんち +${xp}${up ? `　<b style="color:#FFD84D">レベル ${S.mons[ld].lv}に アップ！</b>` : ''}</div>
-      ${got ? `<div class="card djget">${itemIco(it, 70)}<div><b>どうぐ「${ITEMS[it].name}」を ゲット！</b><div class="sub">${ITEMS[it].d}。「なかま」で もたせよう。</div></div></div>` : ''}
+      ${DJ.gotI.map(it => `<div class="card djget">${itemIco(it, 70)}<div><b>50問 正解！ どうぐ「${ITEMS[it].name}」を ゲット！</b><div class="sub">${ITEMS[it].d}。「なかま」で もたせよう。</div></div></div>`).join('')}
       ${nextBtn('dojoGo()', `${f + 1}かいへ すすむ ▶`)}<button class="link" onclick="dojoTop()">きょうは ここまで</button>`;
   } else {
     save(); sfx('lose');
     body = `<div class="lword">${why === 'time' ? 'TIME UP' : 'ざんねん…'}</div><p class="wmsg">${why === 'time' ? 'じかん ぎれ… もう すこし はやく とこう！' : 'ミスが 2回に なった… 1問ずつ ていねいに！'}</p>
-      <div class="sub" style="color:#C9D4FF">「${dBand(f)}」の かい。むずかしい ときは 紙に 書いて 計算しよう。</div>
+      <div class="sub" style="color:#C9D4FF">「${dBand(f)}」の かい。むずかしい ときは 紙に 書いて 計算しよう。</div>${DJ.gotI.map(it => `<div class="card djget">${itemIco(it, 60)}<div><b>50問 正解！ どうぐ「${ITEMS[it].name}」を ゲット！</b></div></div>`).join('')}
       ${nextBtn('dojoGo()', 'もう一度 いどむ')}<button class="link" onclick="dojoTop()">道場に もどる</button>`;
   }
   DJ = null; window.scrollTo(0, 0);
