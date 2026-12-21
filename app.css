@@ -604,3 +604,24 @@ body.kzcb .klopt.ok::before{content:'○ '}body.kzcb .klopt.ng::before{content:'
 .kzzz{position:relative;display:inline-block}.kzzz svg{filter:brightness(.8)}.kzzz span{position:absolute;right:-6px;top:10px;font-weight:700;color:#5E6BB8;font-size:26px;animation:kzz 2.4s infinite}.kzzz span:nth-child(3){right:-20px;top:-6px;font-size:20px;animation-delay:.6s}.kzzz span:nth-child(4){right:-32px;top:-20px;font-size:15px;animation-delay:1.2s}
 @keyframes kzz{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 .kzrc{font-size:56px;font-weight:700;color:#3D8FE0;line-height:1}
+/* 第34版 おせわ */
+.mon{isolation:isolate}
+.mon>svg.kacc{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.mon>svg.kacc.back{z-index:-1}.mon>svg.kacc.front{z-index:2}
+.kcmon{position:relative}.kzpoo{position:absolute;left:-6px;bottom:0;font-size:26px;cursor:pointer;z-index:3;display:flex;flex-direction:column;align-items:center}.kzpoo small{font-size:10px;background:#fff;border-radius:8px;padding:0 4px}
+.kzther{position:absolute;right:0;top:0;font-size:30px;z-index:3}.kzsick .mon{filter:saturate(.6) brightness(.95)}.kzdirty::after{content:'';position:absolute;inset:30% 20% 10%;background:radial-gradient(#8B6B3E66 18%,transparent 20%) 0 0/22px 22px;pointer-events:none;border-radius:50%}
+.kzsickbox{background:#FFF1F1;border:2px solid #F0A0A0;border-radius:14px;padding:8px 10px;margin:8px 0;font-size:14px}.kzsickbox .btn{width:100%;margin-top:6px}
+.kzmg{width:100%;display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left;font-family:inherit;background:#fff;border:3px solid #CBD5EA;border-radius:18px;padding:12px 14px;margin-bottom:10px;cursor:pointer}.kzmg span{grid-row:1/3;font-size:40px}.kzmg b{font-size:20px}.kzmg small{font-size:13px;color:#55607E}
+.kzsay{background:#F4F7FD;border-radius:14px;padding:8px 10px;text-align:left;flex:1}
+.kzkin{font-size:40px;font-weight:700;border:3px solid #FFB800;border-radius:14px;width:140px;margin:8px auto;background:#fff}
+.kzkp{grid-template-columns:repeat(3,1fr);max-width:300px;margin:0 auto}
+.kzkq{font-size:44px;font-weight:700;margin:4px 0}.kztb{height:10px;border-radius:6px;background:#E3E6EE;overflow:hidden;margin:6px 0 10px}.kztb i{display:block;height:100%;background:#3D8FE0}
+.kzhop svg{animation:kzhop .5s ease-in-out infinite alternate}@keyframes kzhop{to{transform:translateY(-10px)}}
+.kzsort{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.kzsort button{font-family:inherit;font-size:24px;min-width:84px;padding:10px;border-radius:14px;border:3px solid #3D8FE0;background:#fff}.kzsort button.on{opacity:.3}
+.kzsline{min-height:40px;font-size:20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}.kzsline i{font-style:normal;color:#E0402A}
+.kztrip{position:relative;text-align:center;overflow:hidden}.kztrip>svg,.kzph>svg{width:100%;height:auto;display:block;border-radius:12px}.kztripm{margin-top:-80px}
+.kzalb{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.kzph{position:relative;background:#fff;padding:6px 6px 22px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.18);transform:rotate(-1.5deg)}.kzph:nth-child(2n){transform:rotate(1.5deg)}
+.kzph>span{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}.kzph small{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:11px;line-height:1.2}.kzph.big{transform:none;max-width:320px;margin:0 auto;padding-bottom:6px}.kzph.big>span{bottom:6px}
+.kzwalk{position:fixed;right:10px;bottom:10px;z-index:40;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25));animation:kzwk 1.2s ease-in-out infinite alternate;cursor:pointer}
+@keyframes kzwk{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}.kzwalk.kzjmp{animation:kzjp .5s}@keyframes kzjp{50%{transform:translateY(-30px)}}
+@media print{.kzwalk{display:none}}
+.kzkk .opts{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.kzkk .opts button{width:auto!important}
