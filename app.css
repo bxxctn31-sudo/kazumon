@@ -926,3 +926,14 @@ body.wbwide #app{margin-left:0;max-width:50vw}
 .bosq{background:#fff;color:#1E2A4A;border-radius:22px;padding:18px 24px;font-size:clamp(20px,2.6vw,34px);font-weight:800;line-height:1.6}.bosq small{font-size:16px;color:#55607E}.boso{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;font-size:.85em;margin-top:8px}.bosa{color:#C0392B;margin-top:8px}.bosa b{font-size:1.4em}
 .bosg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.bosg button{flex:1;min-width:88px;min-height:60px;border-radius:16px;border:4px solid #fff;background:#ffffff22;color:#fff;font:inherit;font-size:21px;font-weight:800;cursor:pointer}.bosg .on{background:#FFB800;color:#3A2400;border-color:#FFE27A}.bos .link{color:#C9D4FF}
 @media (max-width:760px){.bos{grid-template-columns:1fr}.bosm{width:38vw;height:38vw}}
+
+/* ===== 第45版：ともだちと 対戦（QR） ===== */
+.vqb{width:100%;min-height:76px;font-size:23px;margin-bottom:12px;display:block}.vqb small{display:block;font-size:14px;font-weight:700}
+.vqtm{display:flex;justify-content:space-around;text-align:center;margin:6px 0 10px}.vqtm b,.vqtm small{display:block;font-size:14px}.vqtm .mon{margin:0 auto}
+.vqul{margin:6px 0;padding-left:22px;font-weight:700;line-height:1.9}.vqp{background:#fff;border-radius:14px;padding:8px 14px;margin-bottom:10px;font-weight:800;text-align:center}.vqp i{display:inline-block;width:16px;height:16px;border-radius:50%;background:#D5DCEB;margin-left:4px;vertical-align:-2px}.vqp i.on{background:#FF7A2A}
+.vqg{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.vqg .card{margin:0;text-align:center}.vqq{margin:8px auto;max-width:380px}.vqq svg{width:100%;height:auto;display:block}
+.vqv{position:relative;aspect-ratio:4/3;background:#1B2547;color:#fff;border-radius:16px;overflow:hidden;margin:8px 0;display:flex;align-items:center;justify-content:center;font-weight:700}.vqv p{padding:12px}.vqv video{width:100%;height:100%;object-fit:cover}.vqw{position:absolute;inset:12%;border:4px solid #FFD84D;border-radius:18px;box-shadow:0 0 0 200px #0005}
+.vqcode{font-size:16px;letter-spacing:1px;word-break:break-word;margin:6px 0}.vqg details{margin-top:10px;text-align:left}.vqg summary{font-weight:800;cursor:pointer;padding:6px 0}
+.vqop{display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0;background:#F1F5FD;border-radius:16px;padding:16px 10px 8px}.vqop>div>b{font-size:22px}.vqop .row{gap:4px}.vqop span{text-align:center}.vqop small{display:block;font-weight:800}
+.vqbg{background:radial-gradient(circle,#3A4FB8,#151E52 70%)}
+@media (max-width:640px){.vqg{grid-template-columns:1fr}.vqq{max-width:270px}.vqv{max-width:300px;margin:8px auto}}

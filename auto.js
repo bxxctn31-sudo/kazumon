@@ -20,7 +20,7 @@ function statBars(k) { const s = monStat(k), v = [s.hp, s.atk, s.def, s.spd], t 
 
 const abStat = m => { const b = BASE[m.key] || [75, 75, 75, 75], k = 1 + .15 * m.st, L = m.lv, f = (x, i) => Math.floor(2 * x * k * L / 100 * ivMul(m.iv, i));
   return { hp: f(b[0], 0) + L + 10, atk: f(b[1], 1) + 5, def: f(b[2], 2) + 5, spd: f(b[3], 3) + 5 }; };
-const abTeam = list => list.map(m => { const s = itemApply(abStat(m), m.item, m.itemLv); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });
+const abTeam = list => list.map(m => { const s = itemApply(abStat(m), m.item, m.itemLv); s.atk = Math.round((s.atk + (m.plus || 0)) * (1 + (m.pow || 0) * .05)); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });
 const abAlive = T => T.findIndex(m => m.hp > 0);
 function abHit(a, d) {
   // すばやさの 差：おそい あいての こうげきは ときどき かわせる。はやい ほうは きゅうしょに あたりやすい（第40版）
