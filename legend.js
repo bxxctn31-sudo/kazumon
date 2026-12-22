@@ -16,8 +16,8 @@ const LEG = {
   chishi: { ok: () => LEGZ() >= LEGZMAX, now: () => `ずかん ${LEGZ()} / ${LEGZMAX}`, col: '#A673EC', bg: 'radial-gradient(circle at 50% 35%,#4E2296,#140A30)',
     say: 'ずかんの ページが かってに めくれて ひかりだした…！', win: 'チシキングは あなたを 本の せかいの なかまに みとめた！' },
 };
-const LEGZMAX = SPECIES.filter(k => !LEGEND.includes(k)).reduce((a, k) => a + (isSolo(k) ? 1 : 3), 0);
-const LEGZ = () => SPECIES.filter(k => !LEGEND.includes(k)).reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : stTop(k) + 1) : 0), 0);
+const LEGZMAX = SPECIES.filter(k => !LEGEND.includes(k) && !MANABI.includes(k)).reduce((a, k) => a + (isSolo(k) ? 1 : 3), 0);
+const LEGZ = () => SPECIES.filter(k => !LEGEND.includes(k) && !MANABI.includes(k)).reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : stTop(k) + 1) : 0), 0);
 const legReady = () => LEGEND.filter(k => !S.mons[k] && LEG[k].ok());
 function legCard() {
   const k = legReady()[0]; if (!k) return '';

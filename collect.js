@@ -4,7 +4,7 @@
 //        同じ 子が 2回 出して いたら あたらしい ほう（下の 行）を つかう。まだ 出していない 番号も 出す。
 
 // 先生の フォームの アドレス（コード入りで ひらく リンク）。{code} の ところに コードが 入る。から なら ボタンを 出さない。
-const KZ_FORM = '';
+const KZ_FORM = 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=vn-wqivvFEKoshzweIrnAYR1L6bN5pFKtCyIZwOWZbpUN05MRFVVREczUzlRVVM3NlpBODA5U0xIUCQlQCNjPTEu&r6692fe0e683d425c86c6da79c2249f09=%22{code}%22';
 
 // はりつけた 文から コードを ひろう
 function kzPick(raw) {
@@ -61,4 +61,4 @@ function kzToSensei() { const v = $('#codes') ? $('#codes').value : ''; try { lo
       <div class="sub">チームや レベルを かえたら、もう いちど だしてね（先生は あたらしい ほうを つかう）。</div></div>`);
   };
 }
-function kzOpenForm() { const c = $('#mycode').textContent; copyCode(); window.open(KZ_FORM.replace('{code}', encodeURIComponent(c)), '_blank'); }
+function kzOpenForm(code) { const c = code || $('#mycode').textContent; (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).catch(() => { }); window.open(KZ_FORM.replace('{code}', encodeURIComponent(c)), '_blank'); }

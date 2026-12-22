@@ -81,8 +81,12 @@ const B32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const kanaB = c => { const u = c.charCodeAt(0); return u >= 0x3041 && u <= 0x3096 ? u - 0x3040 : u >= 0x30A1 && u <= 0x30FA ? u - 0x30A0 + 100 : c === 'ー' ? 200 : 0; };
 const bKana = b => b >= 1 && b <= 86 ? String.fromCharCode(0x3040 + b) : b >= 101 && b <= 190 ? String.fromCharCode(0x30A0 + b - 100) : b === 200 ? 'ー' : '';
 const kIdx = (id, kind) => { const l = KISE.filter(k => k.kind === kind); return id ? l.findIndex(k => k.id === id) + 1 : 0; };
+// 授業モード：小単元 13こ（まだ0・とちゅう1・合格2・身についた3）＋ まちがえた 型（MQ.KEYS の じゅん、64こまで）
+function mnBytes() { const M = S.mn || { s: {} }, st = MQ.SEC.map((_, i) => { const s = M.s[i]; return !s ? 0 : s.keep ? 3 : s.pass ? 2 : 1; }), wk = new Set(Object.values(M.s).flatMap(s => [...(s.wk || []), ...(s.ng || []).map(x => x.k)]));
+  const bits = st.map(x => x.toString(2).padStart(2, '0')).join('').padEnd(32, '0') + MQ.KEYS.map(k => wk.has(k) ? '1' : '0').join('').padEnd(64, '0'); return bits.match(/.{8}/g).map(x => parseInt(x, 2)); }
+function mnRead(b) { const t = b.map(x => x.toString(2).padStart(8, '0')).join(''); return { st: MQ.SEC.map((_, i) => parseInt(t.substr(i * 2, 2), 2)), wk: MQ.KEYS.map((_, i) => t[32 + i] === '1') }; }
 function makeCode() {
-  const nk = [...(S.nick || '')].slice(0, 6).map(kanaB).filter(Boolean), b = [6, S.no & 63, nk.length, ...nk];
+  const nk = [...(S.nick || '')].slice(0, 6).map(kanaB).filter(Boolean), b = [7, S.no & 63, nk.length, ...nk];
   for (let i = 0; i < 3; i++) { const k = S.party[i]; if (!k) { b.push(255, 0, 0); continue; } const m = S.mons[k], w = m.wear || {};
     b.push(SPECIES.indexOf(k) << 2 | m.st, m.lv, kIdx(w.c, 'c') << 4 | kIdx(w.a, 'a')); }
   ['A', 'B', 'C', 'D'].forEach(d => b.push(Math.round(accRate(d) * 100)));
@@ -94,6 +98,7 @@ function makeCode() {
   b.push(((S.ngX || {}).err || [0, 0, 0, 0]).reduce((a, x, i) => a | (x >= 2 ? 1 << i : 0), 0));
   for (let i = 0; i < 3; i++) { const k = S.party[i], v = k && S.mons[k].iv || [7, 7, 7, 7]; b.push(v[0] << 4 | v[1], v[2] << 4 | v[3]); }   // さいのう
   const av = S.av ? 1 << 15 | S.av.hair << 13 | S.av.hc << 10 | S.av.skin << 8 | S.av.coat << 5 | (Object.keys(TR.COS).indexOf(S.av.cos) + 1) : 0; b.push(av >> 8, av & 255);   // 主人公の すがた
+  b.push(...mnBytes());   // 授業モードの すすみ
   b.push(b.reduce((a, x) => (a + x) & 255, 0));
   let bits = b.map(x => x.toString(2).padStart(8, '0')).join(''); while (bits.length % 5) bits += '0';
   const s = bits.match(/.{5}/g).map(x => B32[parseInt(x, 2)]).join('');
@@ -105,7 +110,7 @@ function readCode(str) {
   const bits = [...s].map(c => { const i = B32.indexOf(c); return i < 0 ? null : i.toString(2).padStart(5, '0'); });
   if (bits.includes(null)) return null;
   const all = bits.join(''), b = (all.match(/.{8}/g) || []).map(x => parseInt(x, 2));
-  if (b[0] < 1 || b[0] > 6) return null; const v2 = b[0] >= 2, v3 = b[0] >= 3, v4 = b[0] >= 4, v5 = b[0] >= 5, X6 = b[0] >= 6 ? 8 : 0, UB = Math.ceil(UNITS.length * 2 / 8), UF = Math.ceil(UNITS.length / 8);
+  if (b[0] < 1 || b[0] > 7) return null; const v2 = b[0] >= 2, v3 = b[0] >= 3, v4 = b[0] >= 4, v5 = b[0] >= 5, X7 = b[0] >= 7 ? 12 : 0, X6 = (b[0] >= 6 ? 8 : 0) + X7, UB = Math.ceil(UNITS.length * 2 / 8), UF = Math.ceil(UNITS.length / 8);
   const n = b[2]; if (n > 6) return null; const end = 3 + n + 9 + 4 + (v2 ? 4 + UB : 0) + (v3 ? 2 * UF : 0) + (v4 ? 3 : 0) + (v5 ? 1 : 0) + X6; if (b.length < end + 1) return null;
   if (b.slice(0, end).reduce((a, x) => (a + x) & 255, 0) !== b[end]) return null;
   const nick = b.slice(3, 3 + n).map(bKana).join(''), team = [];
@@ -118,10 +123,10 @@ function readCode(str) {
   if (v2) { cnt = {}; ['A', 'B', 'C', 'D'].forEach((d, i) => cnt[d] = b[o + 4 + i] * 4); const bits = b.slice(o + 8, o + 8 + UB).map(x => x.toString(2).padStart(8, '0')).join(''); units = {}; UNITS.forEach((u, i) => units[u.id] = parseInt(bits.substr(i * 2, 2), 2)); }
   if (v3) { const rd = k => { const x = b.slice(o + 8 + UB + k * UF, o + 8 + UB + (k + 1) * UF).map(y => y.toString(2).padStart(8, '0')).join(''), r = {}; UNITS.forEach((u, i) => r[u.id] = x[i] === '1'); return r; }; stum = rd(0); hintU = rd(1); }
   const err = v5 ? b[end - 1 - X6] : null; let av = null;
-  if (X6) { let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const p = end - 8 + i * 2; if (team[j]) team[j].iv = [b[p] >> 4, b[p] & 15, b[p + 1] >> 4, b[p + 1] & 15]; j++; }
-    const a = b[end - 2] << 8 | b[end - 1]; if (a >> 15) av = { hair: a >> 13 & 3, hc: Math.min(TR.HC.length - 1, a >> 10 & 7), skin: a >> 8 & 3, coat: Math.min(TR.COAT.length - 1, a >> 5 & 7), cos: Object.keys(TR.COS)[(a & 31) - 1] || '' }; }
+  if (X6) { let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const p = end - X7 - 8 + i * 2; if (team[j]) team[j].iv = [b[p] >> 4, b[p] & 15, b[p + 1] >> 4, b[p + 1] & 15]; j++; }
+    const a = b[end - X7 - 2] << 8 | b[end - X7 - 1]; if (a >> 15) av = { hair: a >> 13 & 3, hc: Math.min(TR.HC.length - 1, a >> 10 & 7), skin: a >> 8 & 3, coat: Math.min(TR.COAT.length - 1, a >> 5 & 7), cos: Object.keys(TR.COS)[(a & 31) - 1] || '' }; }
   if (v4) { const io = end - X6 - 3 - (v5 ? 1 : 0); let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const it = ITEM_KEYS[(b[io + i] & 15) - 1]; if (it && team[j]) { team[j].item = it; team[j].itemLv = Math.min(3, (b[io + i] >> 4) + 1); } j++; } }
-  return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units, stum, hintU, err, av };
+  return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units, stum, hintU, err, av, mn: X7 ? mnRead(b.slice(end - 12, end)) : null };
 }
 const pName = p => `${p.no ? `No.${p.no} ` : ''}${esc(p.nick)}`;
 

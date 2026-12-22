@@ -145,7 +145,7 @@ function tkFight(m, label, lvN, cb, opt) {
   };
   // ---------- わざごとの エフェクト（done() で あたる） ----------
   const WFX = { tenten: 'rush', kake: 'horn', placchi: 'punch', moji: 'bolt', koron: 'spin', kame: 'shield', tile: 'stomp', enban: 'beam', toke: 'rings', hayate: 'rush', shark: 'bite', graphy: 'wave',
-    zero: 'flash', ikori: 'slash', kakko: 'slash3', tsuru: 'shield', pai: 'breath', naga: 'fall', mugen: 'nova', hatena: 'mirage', kachi: 'flame', ginga: 'galaxy', chishi: 'book' };
+    zero: 'flash', ikori: 'slash', kakko: 'slash3', tsuru: 'shield', pai: 'breath', naga: 'fall', mugen: 'nova', hatena: 'mirage', kachi: 'flame', ginga: 'galaxy', chishi: 'book', soro: 'galaxy', orizu: 'slash3', meja: 'spin', hirei: 'flame', histo: 'rings', hani: 'beam', panda: 'slash', gori: 'stomp' };
   const TCOL = k => (TYPES[MON[k].type] || {}).col || '#FFD54A';
   const wazaFx = (key, c, o, dir, done) => {
     const kind = WFX[key] || 'rush', col = TCOL(key), a = P(c), b = P(o);
