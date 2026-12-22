@@ -1,7 +1,7 @@
 // カズモン：オフラインでも うごく ように ファイルを ためておく
-const V = 'kazumon-v40';
+const V = 'kazumon-v41';
 const FILES = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
-  ...['qbank', 'qhard', 'qmore', 'qchal', 'qgraph', 'qnyushi', 'mon_base', 'chara', 'evo', 'mon_cool1', 'mon_cool2', 'mon_cute1', 'mon_cute2', 'mon_new', 'mon_legend', 'data', 'art', 'char', 'core', 'battle', 'screens', 'hint', 'vs', 'auto', 'dojo', 'learn', 'nigate', 'extras', 'hidden', 'care', 'care2', 'grow', 'rival', 'r2', 'legend', 'taikai2', 'collect', 'taikai3', 'kind'].map(n => `${n}.js`)];
+  ...['qbank', 'qhard', 'qmore', 'qchal', 'qgraph', 'qnyushi', 'mon_base', 'chara', 'evo', 'mon_cool1', 'mon_cool2', 'mon_cute1', 'mon_cute2', 'mon_new', 'mon_legend', 'data', 'art', 'char', 'core', 'battle', 'screens', 'hint', 'vs', 'auto', 'dojo', 'learn', 'nigate', 'extras', 'hidden', 'care', 'care2', 'grow', 'rival', 'r2', 'legend', 'taikai2', 'collect', 'taikai3', 'board', 'kind'].map(n => `${n}.js`)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

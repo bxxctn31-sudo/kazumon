@@ -842,3 +842,21 @@ body.kzcb .klopt.ok::before{content:'○ '}body.kzcb .klopt.ng::before{content:'
 .tflv{display:inline-flex;align-items:baseline;gap:2px;margin-right:8px;padding:1px 10px;border-radius:6px;background:linear-gradient(180deg,#FFE27A,#F0A020);color:#3A2400;font-size:14px;font-style:italic;transform:skew(-10deg);box-shadow:0 0 10px #FFB02088}
 .tflv b{font-size:24px;line-height:1}
 .tfh.b .tfmn{flex-direction:row-reverse}.tfh.b .tflv{margin:0 0 0 8px}
+/* ===== ホワイトボード（第41版） ===== */
+.wbb{display:block;margin:0 auto 8px;padding:5px 20px;min-height:44px;border:2px solid #3D6FD6;border-radius:14px;background:#fff;color:#22499E;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+#wb{position:fixed;z-index:40;background:#fff;color:#1E2A4A;display:flex;flex-direction:column}
+#wb.full{inset:0;padding-bottom:env(safe-area-inset-bottom)}
+#wb.wide{top:0;right:0;bottom:0;width:50vw;border-left:6px solid #9DB2DE}
+body.wbwide #app{margin-left:0;max-width:50vw}
+.wbq{padding:12px 16px;font-size:19px;line-height:1.6;font-weight:700;max-height:36vh;overflow:auto;border-bottom:2px solid #D5DEF2;flex:none}
+.wide .wbq{display:none}.wbq svg{max-width:100%;height:auto}
+.wbt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;background:#E9EFFC;flex:none}
+.wbt button{min-height:44px;min-width:44px;padding:4px 9px;border:2px solid #BCCBEA;border-radius:12px;background:#fff;color:#22305E;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.wbt button.on{border-color:#1F4FB8;background:#D6E3FF}
+.wbt .wbc{padding:0;display:flex;align-items:center;justify-content:center}.wbc i{width:22px;height:22px;border-radius:50%}
+.wbt .wbx{margin-left:auto;background:#2B5FD0;border-color:#2B5FD0;color:#fff}.wbtm{font-weight:700;color:#C0392B}
+.wbs{flex:1;min-height:0;position:relative;overflow:hidden;background:#fff}
+.wbs.grid{background-image:linear-gradient(#DCE6F8 1px,transparent 1px),linear-gradient(90deg,#DCE6F8 1px,transparent 1px);background-size:40px 40px}
+.wbs canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#wb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media print{#wb,.wbb{display:none!important}}
