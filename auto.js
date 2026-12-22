@@ -14,12 +14,12 @@ const STAT_NM = ['HP', 'こうげき', 'ぼうぎょ', 'すばやさ'], STAT_IC 
 function traitOf(k) { const b = BASE[k] || [75, 75, 75, 75], mx = Math.max(...b), mn = Math.min(...b);
   return mx === mn ? { good: -1, bad: -1, text: 'バランスがた（どれも 同じくらい）' } : { good: b.indexOf(mx), bad: b.indexOf(mn), text: `${STAT_NM[b.indexOf(mx)]}が とくい・${STAT_NM[b.indexOf(mn)]}が にがて` }; }
 // 自分の カズモンの 4つの 力（m.atk は とっくんの ぶん）
-const monStat = (k, lv) => { const m = S.mons[k], s = itemApply(abStat({ key: k, st: m.st, lv: lv || m.lv }), m.item); s.atk += m.atk || 0; return s; };
+const monStat = (k, lv) => { const m = S.mons[k], s = itemApply(abStat({ key: k, st: m.st, lv: lv || m.lv, iv: m.iv }), m.item); s.atk += m.atk || 0; return s; };
 function statBars(k) { const s = monStat(k), v = [s.hp, s.atk, s.def, s.spd], t = traitOf(k), mx = Math.max(60, ...v);
   return `<div class="trait">${t.good < 0 ? '⚖️' : STAT_IC[t.good]} ${t.text}</div>` + v.map((x, i) => `<div class="sbar${i === t.good ? ' good' : i === t.bad ? ' bad' : ''}"><span>${STAT_IC[i]} ${STAT_NM[i]}${i === t.good ? ' <em>とくい</em>' : i === t.bad ? ' <em>にがて</em>' : ''}</span><b>${x}</b></div><div class="bar"><i style="width:${Math.min(100, x / mx * 100)}%;background:${STAT_COL[i]}"></i></div>`).join(''); }
 
-const abStat = m => { const b = BASE[m.key] || [75, 75, 75, 75], k = 1 + .15 * m.st, L = m.lv, f = x => Math.floor(2 * x * k * L / 100);
-  return { hp: f(b[0]) + L + 10, atk: f(b[1]) + 5, def: f(b[2]) + 5, spd: f(b[3]) + 5 }; };
+const abStat = m => { const b = BASE[m.key] || [75, 75, 75, 75], k = 1 + .15 * m.st, L = m.lv, f = (x, i) => Math.floor(2 * x * k * L / 100 * ivMul(m.iv, i));
+  return { hp: f(b[0], 0) + L + 10, atk: f(b[1], 1) + 5, def: f(b[2], 2) + 5, spd: f(b[3], 3) + 5 }; };
 const abTeam = list => list.map(m => { const s = itemApply(abStat(m), m.item, m.itemLv); return Object.assign({}, m, s, { max: s.hp, n: 0 }); });
 const abAlive = T => T.findIndex(m => m.hp > 0);
 function abHit(a, d) {
@@ -87,7 +87,7 @@ function abStop(quit) { if (!AB) return; clearTimeout(AB.tm); const a = AB; AB =
 function vsAuto() {
   const p = readCode($('#fc').value);
   if (!p) return toast('コードが よめません。もう一度 たしかめてね');
-  const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item, itemLv: itemLv(S.mons[k].item) })) };
+  const mine = { no: S.no, nick: S.nick, av: S.av, team: S.party.map(k => ({ key: k, iv: S.mons[k].iv, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item, itemLv: itemLv(S.mons[k].item) })) };
   sfx('go');
   abPlay(mine, p, 'オートたいせん', (win, r) => {
     if (!win) return vsTop();

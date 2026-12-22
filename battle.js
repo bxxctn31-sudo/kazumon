@@ -98,14 +98,15 @@ function trickQ(u, enS) {
     h: `✖ ${u.machi[0]}<br>○ ${u.machi[1]}`, u: '', trick: true, _u: u };
 }
 function battleCore(c) {
-  const kind = c.kind, me = lead(), m0 = S.mons[me], last = () => BT.ei === c.enemies.length - 1;
+  const kind = c.kind; let me = lead(); const m0 = S.mons[me], last = () => BT.ei === c.enemies.length - 1;
   let E = c.enemies[0], key = E.key, est = E.st, enS = monName(key, est);
   const myN = () => dispName(me);
   const rest = () => c.enemies.slice(BT.ei + 1).map((x, i) => i === 0 && BT.B ? BT.B.hp : x.hp);
   const total = () => BT.enHp + rest().reduce((a, x) => a + x, 0);
-  const TK = TOKU[me] || null, T = TK ? (TK.as || me) : '', TKN = TK ? TK.name : '', spNeed = 3, spPlus = T === 'kake' ? 1 : 0, meHp0 = c.meHp, gN = T === 'tile' ? 2 : 1;
+  const spNeed = 3, meHp0 = c.meHp; let TK, T, TKN, spPlus, gN;
+  const setT = () => { TK = TOKU[me] || null; T = TK ? (TK.as || me) : ''; TKN = TK ? TK.name : ''; spPlus = T === 'kake' ? 1 : 0; gN = T === 'tile' ? 2 : 1; }; setT();
   const adv = () => typeMul(MON[me].type, E.type) > 1, dis = () => typeMul(E.type, MON[me].type) > 1;
-  const DB = !!c.double, P2 = DB ? S.party.find(k => k !== me && S.mons[k] && !(S.trip && S.trip.k === k)) || null : null, mkB = e => ({ hp: e.hp, max: e.hp, sl: 0, bn: 0 });
+  const free = k => k !== me && S.mons[k] && !(S.trip && S.trip.k === k), DB = !!c.double, pickP2 = () => DB ? S.party.find(free) || null : null; let P2 = pickP2(); const mkB = e => ({ hp: e.hp, max: e.hp, sl: 0, bn: 0 });
   const EB = () => c.enemies[BT.ei + 1], nmB = () => monName(EB().key, EB().st), stTxt = o => [o.sl ? `💤 ねむり あと${o.sl}` : '', o.bn ? '🔥 やけど' : ''].filter(Boolean).join(' ');
   markSeen(E.key, E.st);
   BT = { kind, uid: c.uid, c, ei: 0, n: 0, ok: 0, exp: 0, enHp: E.hp, enMax: E.hp, meMax: meHp0, meHp: meHp0, combo: T === 'moji' ? 1 : 0, guard: T === 'kame' ? 1 : 0, hardUsed: false, qi: 0, hintBtn: !!c.hint, msg: c.intro, fastN: 0, endured: false, sA: { sl: 0, bn: 0 }, B: DB && c.enemies[1] ? mkB(c.enemies[1]) : null, conf: 0 };
@@ -116,6 +117,16 @@ function battleCore(c) {
       en: { key, st: est, wear: E.shiny ? { c: 'shiny' } : undefined, name: E.name, lv: E.lv, rank: E.rank, hp: BT.enHp, max: BT.enMax, boss: !!c.boss, sub: stTxt(BT.sA), note: BT.enHp > 0 ? (left > 1 ? `のこり ${left}体・あと ${total()}回 正解` : `あと ${BT.enHp}回 正解で かち`) : '' },
       en2: BT.B && EB() ? { key: EB().key, st: EB().st, name: nmB(), hp: BT.B.hp, max: BT.B.max, sub: stTxt(BT.B) } : null, me2: P2 ? { key: P2, st: S.mons[P2].st, wear: S.mons[P2].wear } : null,
       me: { key: me, st: m.st, wear: m.wear, name: myN(), lv: m.lv, hp: BT.meHp, max: BT.meMax, gauge: c.spOnce && BT.spUsed ? null : Math.min(spNeed, BT.combo) * 3 / spNeed, guard: !!BT.guard, wicon: WTYPE[wazaOf(me)][0], note: missNote(), sub: BT.conf ? '😵 こんらん' : '' } };
+  };
+  // とちゅうで いれかえ：ライフは ひきつぐ。1バトル 2回まで
+  BT.swapN = 2; BT.pe = { [me]: 0 }; BT.pb = 0;
+  BT.swapList = () => S.party.filter(free).map(k => ({ id: k, key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, name: dispName(k), tk: (TOKU[k] || {}).name || '' }));
+  BT.swapTo = k => {
+    if (!BT || BT.wait || BT.finishing || BT.swapN <= 0 || !free(k) || !S.party.includes(k)) return false;
+    BT.pe[me] += BT.exp - BT.pb; BT.pb = BT.exp; me = k; setT(); P2 = pickP2(); BT.swapN--; BT.combo = 0; const first = BT.pe[k] == null; if (first) BT.pe[k] = 0;
+    if (first && T === 'moji') BT.combo = 1; if (first && T === 'kame') BT.guard = Math.max(1, BT.guard);
+    let plus = ''; if (adv() && !BT.swUp && BT.meHp < BT.meMax) { BT.swUp = 1; BT.meHp++; plus = ' <b>タイプ ゆうり！ ライフ +1</b>'; }
+    BT.msg = `いけっ！ <b>${myN()}</b>！${plus}`; return true;
   };
   BT.toolOK = !!c.tool;
   BT.next = () => {
@@ -233,23 +244,27 @@ function battleCore(c) {
     if (win && c.onWin) newMon = c.onWin(out) || null;
     if (win && T === 'shark') exp = Math.round(exp * 1.3);
     if (win && T === 'tenten' && out.some(x => x.includes('かけら'))) { S.kakera[E.type]++; out.push(`${gem(E.type)}<br>${TKN}<br>+1`); }
-    const lv0 = m.lv, up = giveExp(me, exp); if (win) addNk(m); if (win && c.boss) m.boss = 1;   // どこかの ボスに かった（しんかの じょうけん）
-    if (exp) out.push(`✨<br>けいけんち<br>+${exp}`);
+    // いれかえた ときは、たたかった 子で けいけんちを わける
+    const lv0 = m.lv, gems = []; BT.pe[me] += BT.exp - BT.pb; const mem = Object.keys(BT.pe).filter(k => k !== me && S.mons[k]), win1 = win ? Math.floor(c.winExp / (mem.length + 1)) : 0;
+    mem.forEach(k => { const sh = Math.min(exp, BT.pe[k] + win1); if (!sh) return; exp -= sh; giveExp(k, sh); gems.push(...capGot); out.push(`✨<br>${esc(dispName(k))}<br>+${sh}`); });
+    const up = giveExp(me, exp); capGot = gems.concat(capGot); if (win) addNk(m); if (win && c.boss) m.boss = 1;   // どこかの ボスに かった（しんかの じょうけん）
+    if (exp) out.push(`✨<br>${mem.length ? esc(dispName(me)) : 'けいけんち'}<br>+${exp}`);
+    if (win) msWin(c); const cat = win && !newMon && c.catchKey && S.mons[c.catchKey] ? catchNew(c.catchKey, c.catchIro) : '';
     capGot.forEach(t => out.push(`${gem(t)}<br>あまった けいけんちが<br>かけらに！`));
     const ev = evoCheck(me); if (ev && ev.ok) evoNote = `<div class="evbox"><p class="evn">おや…？ ${esc(dispName(me))}の ようすが…！</p><button class="btn pk" style="width:100%" onclick="evolve('${me}')">✨ しんか させる！</button></div>`;
     save(); const tout = BT.timeout; BT = null; sfx(win ? 'win' : 'lose'); if (up) setTimeout(() => sfx('sp'), 700);
     const star = win ? (c.stars || 0) : 0;
     $('#app').innerHTML = `<div class="scr winbg" style="text-align:center">
       <div class="${win ? 'wword' : 'lword'}">${win ? 'WIN!' : tout ? 'TIME UP' : 'LOSE…'}</div>${star ? `<div style="font-size:30px">${'⭐'.repeat(star)}</div>` : ''}
-      <div style="display:inline-block;position:relative">${up ? '<i class="lvray"></i>' : ''}${mDraw(me, 180, { cls: win ? 'bob' : '' })}${up ? `<div class="lvup">LEVEL UP!</div>` : ''}</div>
+      <div style="display:inline-block;position:relative">${up ? '<i class="lvray"></i>' : ''}<div class="wpair">${win && S.av ? trainerSvg(S.av, { size: 120, pose: 'throw' }) : ''}${mDraw(me, 180, { cls: win ? 'bob' : '' })}</div>${up ? `<div class="lvup">LEVEL UP!</div>` : ''}</div>
       <p class="wmsg">${win ? (newMon ? `やったー！ ${monName(newMon, 0)}を つかまえた！` : `${c.winMsg}<br><span class="wq">${esc(myN())}「${persOf(me).win}」</span>`) : tout ? 'じかん ぎれ… もう いちど いどもう！' : `${esc(myN())}は たおれてしまった… もう いちど いどもう！`}</p>
       <div class="dark" style="text-align:left;padding:10px 14px;margin:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(dispName(me))}</b><b style="color:#FFD84D">Lv ${lv0}${up ? ` → ${m.lv} ⬆` : ''}</b></div>${up ? (() => { const s0 = monStat(me, lv0), s1 = monStat(me); return `<div class="lvst">❤️ ${s0.hp}→<b>${s1.hp}</b>　⚔️ ${s0.atk}→<b>${s1.atk}</b>　🛡️ ${s0.def}→<b>${s1.def}</b>　💨 ${s0.spd}→<b>${s1.spd}</b></div>`; })() : ''}
         <div class="xp" style="margin-top:6px"><i style="width:${m.lv >= lvCap() ? 100 : m.exp / needExp(m.lv) * 100}%"></i></div>${m.lv >= lvCap() ? `<div class="sub">レベルの 上限（${lvCap()}）。ジムで バッジを ふやそう</div>` : ''}</div>
-      <div class="rw">${out.map(x => `<div>${x}</div>`).join('')}</div>${evoNote}
+      <div class="rw">${out.map(x => `<div>${x}</div>`).join('')}</div>${cat}${evoNote}
       ${!win ? `<p class="sub" style="color:#C9D4FF">${c.loseTip}</p>` : ''}
       ${newMon ? nextBtn(`getScreen('${newMon}','${c.uid}')`, 'つぎへ ▶') : `${!win ? `<button class="btn y" style="width:100%;height:70px;font-size:26px;margin-bottom:10px" onclick="${c.retry}">もう いちど いどむ</button>` : ''}${win ? nextBtn(c.back, c.backLabel) : `<button class="btn wh" style="width:100%" onclick="${c.back}">もどる</button>`}`}</div>`;
   };
-  BT.quit = () => { stopTimer(); giveExp(me, BT.exp); save(); BT = null; eval(c.back); };
+  BT.quit = () => { stopTimer(); BT.pe[me] += BT.exp - BT.pb; Object.keys(BT.pe).forEach(k => giveExp(k, BT.pe[k])); save(); BT = null; eval(c.back); };
   const chips = [`🎯 あいて<br><b>${c.enemies.length > 1 ? c.enemies.length + '体' : E.hp}</b>${c.enemies.length > 1 ? `<small>HP ${E.hp}ずつ</small>` : ''}`, `❤️ じぶん<br><b>${BT.meMax}</b>${c.bonus ? `<small>おまけ+${c.bonus}</small>` : ''}`, c.chip3, `${WTYPE[wazaOf(me)][0]} わざ<br>${WTYPE[wazaOf(me)][1]}`];
   vsIntro({ enK: key, enS: est, enW: E.shiny ? { c: 'shiny' } : undefined, enN: c.vsName || E.name, enT: E.type, meK: me, meS: m0.st, meN: myN(), meT: MON[me].type, chips, toku: T, aff: c.enemies.some(x => typeMul(MON[me].type, x.type) > 1) ? 'adv' : c.enemies.some(x => typeMul(x.type, MON[me].type) > 1) ? 'dis' : '' }, () => { if (BT && BT.c === c) { if (BT.limit) BT.t0 = Date.now(); BT.next(); } });
   if (c.toast) setTimeout(() => toast(c.toast), 300);
@@ -270,6 +285,7 @@ function unitBattle(uid, kind) {
     hard: kind !== 'easy' && GEN[u.hard] ? () => Object.assign(GEN[u.hard](), { _u: u }) : null,
     trick: kind === 'norm' ? en => trickQ(u, en) : null, trickAt: [2, 5],
     intro: kind === 'easy' ? `${enName}が とびだしてきた！` : kind === 'norm' ? `${enName}が たちはだかった！` : `${enName}が しょうぶを いどんできた！`,
+    catchKey: kind === 'easy' ? key : '',
     chip3: kind === 'easy' ? '💡 ヒント<br>あり' : kind === 'norm' ? '⚠️ ひっかけ<br>に ちゅうい' : '⏱ 5分<br>ミス0',
     winMsg: `${enName}を たおした！`, retry: `unitBattle('${uid}','${kind}')`, back: `unitScreen('${uid}')`, backLabel: 'ステージ えらびへ ▶',
     loseTip: kind === 'easy' ? 'まちがえた 問題の こたえと 💡を 見なおそう。' : kind === 'norm' ? 'やせいバトルで しゅぎょう してから また いどもう！' : '1回でも まちがえたら まけ。おちついて！',
@@ -301,7 +317,7 @@ function kusaBattle() {
   battleCore({ kind: 'kusa', uid: null, dom: u0.id[0], title: '🌿 くさむら', mixed: true, hint: true, tool: true,
     enemies: [{ key, st, type: MON[key].type, hp: 5, name: nm, lv: 3 + st * 8, rank: 1, shiny }], meHp: 8 + lb.bonus, bonus: lb.bonus, expQ: 5, winExp: 15,
     gen: () => { const u = kusaPick(pool); return Object.assign(GEN[PK(u.norm)](), { _u: u }); },
-    intro: shiny ? `あっ！ めずらしい 色違いの ${monName(key, st)}が とびだしてきた！` : `${nm}が とびだしてきた！`, chip3: '🌿 いろんな<br>単元から',
+    intro: shiny ? `あっ！ めずらしい 色違いの ${monName(key, st)}が とびだしてきた！` : `${nm}が とびだしてきた！`, chip3: '🌿 いろんな<br>単元から', catchKey: key, catchIro: shiny,
     winMsg: `${nm}を たおした！`, retry: 'kusaBattle()', back: 'mapScreen()', backLabel: 'マップへ ▶', loseTip: 'こたえと 💡を 見なおして、もう いちど くさむらへ！',
     onWin: out => { if (shiny && !S.shiny[key]) { S.shiny[key] = 1; if (S.mons[key]) S.mons[key].wear = Object.assign({}, S.mons[key].wear, { c: 'shiny' }); out.push(`✨<br>色違いの<br>${monName(key, 0)}`); } } });
 }

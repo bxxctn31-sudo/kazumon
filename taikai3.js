@@ -49,7 +49,7 @@ const tkLvN = R => Math.min(TK_LV.length - 1, Math.round(Math.log2(R.length)));
 
 // VS（1体 ずつ・大きく）
 tkVs = function (m, label, cb, ms) {
-  const side = (p, cls) => `<div class="tks ${cls}"><div class="tkn">${pName(p)}</div><div class="tkl">${monSvg(p.team[0].key, p.team[0].st, { size: 210, wear: p.team[0].wear, style: cls === 'r' ? '' : 'transform:scaleX(-1)' })}</div><div class="tkt"><b>${monName(p.team[0].key, p.team[0].st)}　Lv ${p.team[0].lv}</b></div></div>`;
+  const side = (p, cls) => `<div class="tks ${cls}"><div class="tkn">${pName(p)}</div>${p.av ? `<div class="tkav">${trainerSvg(p.av, { size: 120, pose: 'throw' })}</div>` : ''}<div class="tkl">${monSvg(p.team[0].key, p.team[0].st, { size: 210, wear: p.team[0].wear, style: cls === 'r' ? '' : 'transform:scaleX(-1)' })}</div><div class="tkt"><b>${monName(p.team[0].key, p.team[0].st)}　Lv ${p.team[0].lv}</b></div></div>`;
   const d = document.createElement('div'); d.className = 'tkvs';
   d.innerHTML = `<div class="tkbg l"></div><div class="tkbg r"></div><div class="tkslash"></div><div class="tklab">${label}</div>${side(m.a, 'l')}<div class="tkvw">VS</div>${side(m.b, 'r')}`;
   document.body.appendChild(d); tkSnd('woosh'); setTimeout(() => tkSnd('vs'), 380);
@@ -58,14 +58,14 @@ tkVs = function (m, label, cb, ms) {
 };
 tkWin = function (p, label, cb, ms) {
   const d = document.createElement('div'); d.className = 'tkwin';
-  d.innerHTML = `<div class="rays"></div><div class="tkwl">${label}</div><div class="tkwm">${monSvg(p.team[0].key, p.team[0].st, { size: 200, wear: p.team[0].wear, cls: 'bob' })}</div><div class="tkgold">WINNER</div><div class="tkwn">${pName(p)}</div>`;
+  d.innerHTML = `<div class="rays"></div><div class="tkwl">${label}</div><div class="tkwm">${monSvg(p.team[0].key, p.team[0].st, { size: 200, wear: p.team[0].wear, cls: 'bob' })}${p.av ? trainerSvg(p.av, { size: 130 }) : ''}</div><div class="tkgold">WINNER</div><div class="tkwn">${pName(p)}</div>`;
   document.body.appendChild(d); tkSnd('fan');
   let done = false; const go = () => { if (done) return; done = true; d.remove(); cb(); };
   d.onclick = go; TK.tm = setTimeout(go, ms || 2600);
 };
 {
   const _champ = tkChamp;
-  tkChamp = function () { _champ(); const w = $('.tkwin.champ .tkwm'); if (w) w.innerHTML = monSvg(TK.champ.team[0].key, TK.champ.team[0].st, { size: 230, wear: TK.champ.team[0].wear, cls: 'bob' }); tkSnd('fan'); };
+  tkChamp = function () { _champ(); const w = $('.tkwin.champ .tkwm'); if (w) w.innerHTML = monSvg(TK.champ.team[0].key, TK.champ.team[0].st, { size: 230, wear: TK.champ.team[0].wear, cls: 'bob' }) + (TK.champ.av ? trainerSvg(TK.champ.av, { size: 150, pose: 'throw' }) : ''); tkSnd('fan'); };
 }
 
 // ---------- たたかい ----------

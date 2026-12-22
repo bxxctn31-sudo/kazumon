@@ -7,8 +7,8 @@ const wbWide = () => innerWidth >= 1000 && innerWidth > innerHeight;
 // 数の ボタンの 上に「ホワイトボード」ボタンを 出す（あんざんの しゅぎょうは のぞく）
 { const _ih = inHtml; inHtml = function (q) { const h = _ih.apply(this, arguments);
   if (!q || !BT || (typeof DJ !== 'undefined' && DJ && DJ.mabo && BT.q === q && !BT.view)) return h;
-  if (WB.on && wbWide()) return h;   // 右に 出て いる ときは ボードの「しまう」を つかう
-  return `<button class="wbb" onclick="wbToggle()">📝 ホワイトボード${WB.q === q && WB.ops.length ? '（つづき）' : ''}</button>` + h; }; }
+  const sw = typeof swapBtn === 'function' ? swapBtn() : '', wb = WB.on && wbWide() ? '' : `<button class="wbb" onclick="wbToggle()">📝 ホワイトボード${WB.q === q && WB.ops.length ? '（つづき）' : ''}</button>`;   // 右に 出て いる ときは ボードの「しまう」を つかう
+  return (sw || wb ? `<div class="wbr">${sw}${wb}</div>` : '') + h; }; }
 
 function wbToggle() { WB.on ? wbClose() : wbOpen(); }
 function wbOpen() {

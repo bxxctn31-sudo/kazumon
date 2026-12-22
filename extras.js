@@ -53,7 +53,7 @@ function jikkyo(at, df, r, first, A, B) {
 }
 
 // ---------- ずかんの 称号 ----------
-const zCount = () => SPECIES.reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : S.mons[k].st + 1) : 0), 0);
+const zCount = () => SPECIES.reduce((a, k) => a + (S.mons[k] ? (isSolo(k) ? 1 : stTop(k) + 1) : 0), 0);
 const TITLES = [['z25', 'カズモン みならい', () => zCount() >= ZMAX * .25], ['z50', 'カズモン ハンター', () => zCount() >= ZMAX * .5], ['z75', 'カズモン マスター', () => zCount() >= ZMAX * .75],
   ['z100', 'カズモン はかせ', () => zCount() >= ZMAX], ['iro', '色違い コレクター', () => SPECIES.every(k => S.shiny && S.shiny[k])]];
 function titleCheck() { S.titles = S.titles || []; const nw = TITLES.filter(t => !S.titles.includes(t[0]) && t[2]()); nw.forEach(t => S.titles.push(t[0])); if (nw.length) { save(); setTimeout(() => toast(`🏆 称号「${nw.map(t => t[1]).join('」「')}」を もらった！`), 400); } }

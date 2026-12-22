@@ -1,4 +1,4 @@
-const APP_VER = '41';
+const APP_VER = '42';
 // ===== カズモン：きほん（ほぞん・モンスターの 絵・レベル・ごほうび・こたえの 入力） =====
 const KEY = 'kazumon_v1';
 const $ = s => document.querySelector(s);
@@ -12,11 +12,11 @@ function blank() {
   return { v: 1, nick: '', no: 0, mons: {}, party: [], kakera: { A: 0, B: 0, C: 0, D: 0 }, units: {}, kise: [], acc: { A: [0, 0], B: [0, 0], C: [0, 0], D: [0, 0] },
     tower: { best: 0, kiseAt: 0 }, pet: '', made: today(), gym: {}, shiny: {}, hof: '', egg: null, gymMig: 1 };
 }
-function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (S) { const old = !S.gymMig; S = Object.assign(blank(), S); if (old) { ['A', 'B', 'C', 'D'].forEach(d => { if (UNITS.filter(u => u.id[0] === d && us(u.id).norm > 0).length >= 2) S.gym[d] = 'old'; }); S.gymMig = 1; } } return S; }
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; } if (S) { const old = !S.gymMig; S = Object.assign(blank(), S); if (old) { ['A', 'B', 'C', 'D'].forEach(d => { if (UNITS.filter(u => u.id[0] === d && us(u.id).norm > 0).length >= 2) S.gym[d] = 'old'; }); S.gymMig = 1; } let nw = false; Object.values(S.mons).forEach(m => { if (!m.iv) { m.iv = rndIv(3); nw = true; } }); if (nw) save(); } return S; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('ほぞん できませんでした'); } }
 const us = id => (S.units[id] = S.units[id] || { seen: 0, easy: 0, norm: 0, normDay: '', chal: 0 });
 const lead = () => S.party[0];
-const dispName = k => (S.mons[k] && S.mons[k].nm) || (k === S.starter && S.nick ? S.nick : monName(k, S.mons[k].st));
+const dispName = k => (S.mons[k] && S.mons[k].nm) || (k === S.starter && S.nick && !S.mons[k].x ? S.nick : monName(k, S.mons[k].st));
 function toast(t, ms = 2200) { const d = document.createElement('div'); d.className = 'toast'; d.innerHTML = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
 
 // 分数「3/4」を たての 分数に（タグの 中は さわらない）
@@ -44,6 +44,11 @@ const mDraw = (key, size, o = {}) => { const m = S.mons[key]; return monSvg(key,
 const typeTag = t => `<span class="tag" style="background:${TYPES[t].col}">${TYPES[t].name}</span>`;
 const gem = (t, n) => `<span class="kakera"><i class="gem" style="background:${TYPES[t].col}"></i>${n != null ? '×' + n : ''}</span>`;
 
+// さいのう（個体値）：HP・こうげき・ぼうぎょ・すばやさ 0〜15。つよさは −10%〜＋10%
+const rndIv = (min = 0) => Array.from({ length: 4 }, () => min + Math.floor(Math.random() * (16 - min)));
+const ivMul = (iv, i) => iv ? 1 + (iv[i] - 7.5) / 75 : 1;
+const stTop = k => S.mons[k] ? Math.max(S.mons[k].st, (S.top || {})[k] || 0) : -1;   // その しゅるいで いちばん しんかした すがた
+
 // ---- バッジ・レベル ----
 const badges = () => ['A', 'B', 'C', 'D'].filter(d => S.gym && S.gym[d]);   // ジムに かつと もらえる
 const lvCap = () => LV_CAP[badges().length];
@@ -62,7 +67,7 @@ function giveExp(key, n) {   // けいけんち。上がった レベルを か�
 }
 function addMon(key) {
   if (S.mons[key]) return false;
-  S.mons[key] = { st: isSolo(key) ? 2 : 0, lv: 1, exp: 0, atk: 0, nk: 0, wear: {}, got: today() };
+  S.mons[key] = { st: isSolo(key) ? 2 : 0, lv: 1, exp: 0, atk: 0, nk: 0, wear: {}, got: today(), iv: rndIv(LEGEND.includes(key) ? 8 : 3) };
   if (S.party.length < 3) S.party.push(key);
   return true;
 }
@@ -104,6 +109,15 @@ function inHtml(q) {
 function inFocus(k) { IN.f = k; redrawIn(); }
 function inMode(m) { IN.mode = m; IN.f = m === 'f' ? 'n' : m === 'm' ? 'w' : 'a'; redrawIn(); }
 function inNext() { const order = IN.mode === 'f' ? ['n', 'd'] : IN.mode === 'm' ? ['w', 'n', 'd'] : IN.mode === 'r' ? ['r0', 'r1'] : ['a']; IN.f = order[(order.indexOf(IN.f) + 1) % order.length]; redrawIn(); }
+// 矢印キー：分数は 上下で 分子・分母、帯分数は 左右で 整数・分数、比は 左右
+function inArrow(k) {
+  const f = IN.f; let t = f;
+  if (IN.mode === 'r') t = k === 'l' ? 'r0' : k === 'r' ? 'r1' : f;
+  else if (k === 'l') t = IN.mode === 'm' ? 'w' : f;
+  else if (f === 'w') t = k === 'd' ? 'd' : 'n';
+  else t = k === 'u' ? 'n' : k === 'd' ? 'd' : f;
+  if (t !== f) inFocus(t);
+}
 function inClr() { for (const k in IN.v) IN.v[k] = ''; inMode(IN.mode); }
 function inKey(k) { const v = IN.v; if (k === '−') { v[IN.f] = v[IN.f].startsWith('-') ? v[IN.f].slice(1) : '-' + v[IN.f]; return redrawIn(); } if (k === '⌫') v[IN.f] = v[IN.f].slice(0, -1); else if (v[IN.f].length < 9) { if (k === '.' && v[IN.f].includes('.')) return; v[IN.f] += k; } redrawIn(); }
 function inValue() {
@@ -116,6 +130,8 @@ function inValue() {
 function redrawIn() { const el = $('#inp'); if (el && BT && BT.q) el.innerHTML = inHtml(BT.q); }
 document.addEventListener('keydown', e => {
   if (!IN || !BT || !BT.q || BT.wait || BT.q.t === 'choice' || !$('#inp')) return;
+  const ar = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }[e.key];
+  if (ar) { if (IN.mode !== 'n') { e.preventDefault(); inArrow(ar); } return; }
   if (/^[0-9.]$/.test(e.key)) inKey(e.key); else if (e.key === 'Backspace') inKey('⌫'); else if (e.key === '-' && BT.q.neg) inKey('−'); else if (e.key === 'Enter') answer(); else if (e.key === 'Tab' || e.key === '/') { e.preventDefault(); inNext(); }
 });
 function judgeQ(q, ans) {

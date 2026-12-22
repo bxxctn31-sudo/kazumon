@@ -29,7 +29,7 @@ function ganbariScreen() {
   window.scrollTo(0, 0); BT = null;
   const k = lead(), m = S.mons[k], D = ['A', 'B', 'C', 'D'], tot = D.reduce((a, d) => a + S.acc[d][0], 0), all = D.reduce((a, d) => a + S.acc[d][1], 0);
   const boss = UNITS.filter(u => us(u.id).norm).length, chal = UNITS.filter(u => us(u.id).chal).length;
-  const zk = SPECIES.reduce((a, x) => a + (S.mons[x] ? (isSolo(x) ? 1 : S.mons[x].st + 1) : 0), 0), X = S.ngX || { kok: 0 }, dj = (S.dojo || {}).best || 0;
+  const zk = SPECIES.reduce((a, x) => a + (S.mons[x] ? (isSolo(x) ? 1 : stTop(x) + 1) : 0), 0), X = S.ngX || { kok: 0 }, dj = (S.dojo || {}).best || 0;
   const tests = [...UNITS, ...(typeof JR !== 'undefined' ? JR : [])].filter(u => us(u.id).test != null);
   const d = new Date(), ds = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
   const row = (t, v) => `<tr><th>${t}</th><td>${v}</td></tr>`;

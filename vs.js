@@ -82,7 +82,7 @@ const kanaB = c => { const u = c.charCodeAt(0); return u >= 0x3041 && u <= 0x309
 const bKana = b => b >= 1 && b <= 86 ? String.fromCharCode(0x3040 + b) : b >= 101 && b <= 190 ? String.fromCharCode(0x30A0 + b - 100) : b === 200 ? 'ー' : '';
 const kIdx = (id, kind) => { const l = KISE.filter(k => k.kind === kind); return id ? l.findIndex(k => k.id === id) + 1 : 0; };
 function makeCode() {
-  const nk = [...(S.nick || '')].slice(0, 6).map(kanaB).filter(Boolean), b = [5, S.no & 63, nk.length, ...nk];
+  const nk = [...(S.nick || '')].slice(0, 6).map(kanaB).filter(Boolean), b = [6, S.no & 63, nk.length, ...nk];
   for (let i = 0; i < 3; i++) { const k = S.party[i]; if (!k) { b.push(255, 0, 0); continue; } const m = S.mons[k], w = m.wear || {};
     b.push(SPECIES.indexOf(k) << 2 | m.st, m.lv, kIdx(w.c, 'c') << 4 | kIdx(w.a, 'a')); }
   ['A', 'B', 'C', 'D'].forEach(d => b.push(Math.round(accRate(d) * 100)));
@@ -92,6 +92,8 @@ function makeCode() {
   flag(stumble); flag(s => (s.hn || 0) >= 3 && s.a && s.hn / s.a[1] >= .3);
   for (let i = 0; i < 3; i++) { const k = S.party[i]; b.push(k && S.mons[k].item ? ITEM_KEYS.indexOf(S.mons[k].item) + 1 + (itemLv(S.mons[k].item) - 1) * 16 : 0); }
   b.push(((S.ngX || {}).err || [0, 0, 0, 0]).reduce((a, x, i) => a | (x >= 2 ? 1 << i : 0), 0));
+  for (let i = 0; i < 3; i++) { const k = S.party[i], v = k && S.mons[k].iv || [7, 7, 7, 7]; b.push(v[0] << 4 | v[1], v[2] << 4 | v[3]); }   // さいのう
+  const av = S.av ? 1 << 15 | S.av.hair << 13 | S.av.hc << 10 | S.av.skin << 8 | S.av.coat << 5 | (Object.keys(TR.COS).indexOf(S.av.cos) + 1) : 0; b.push(av >> 8, av & 255);   // 主人公の すがた
   b.push(b.reduce((a, x) => (a + x) & 255, 0));
   let bits = b.map(x => x.toString(2).padStart(8, '0')).join(''); while (bits.length % 5) bits += '0';
   const s = bits.match(/.{5}/g).map(x => B32[parseInt(x, 2)]).join('');
@@ -103,8 +105,8 @@ function readCode(str) {
   const bits = [...s].map(c => { const i = B32.indexOf(c); return i < 0 ? null : i.toString(2).padStart(5, '0'); });
   if (bits.includes(null)) return null;
   const all = bits.join(''), b = (all.match(/.{8}/g) || []).map(x => parseInt(x, 2));
-  if (b[0] < 1 || b[0] > 5) return null; const v2 = b[0] >= 2, v3 = b[0] >= 3, v4 = b[0] >= 4, v5 = b[0] >= 5, UB = Math.ceil(UNITS.length * 2 / 8), UF = Math.ceil(UNITS.length / 8);
-  const n = b[2]; if (n > 6) return null; const end = 3 + n + 9 + 4 + (v2 ? 4 + UB : 0) + (v3 ? 2 * UF : 0) + (v4 ? 3 : 0) + (v5 ? 1 : 0); if (b.length < end + 1) return null;
+  if (b[0] < 1 || b[0] > 6) return null; const v2 = b[0] >= 2, v3 = b[0] >= 3, v4 = b[0] >= 4, v5 = b[0] >= 5, X6 = b[0] >= 6 ? 8 : 0, UB = Math.ceil(UNITS.length * 2 / 8), UF = Math.ceil(UNITS.length / 8);
+  const n = b[2]; if (n > 6) return null; const end = 3 + n + 9 + 4 + (v2 ? 4 + UB : 0) + (v3 ? 2 * UF : 0) + (v4 ? 3 : 0) + (v5 ? 1 : 0) + X6; if (b.length < end + 1) return null;
   if (b.slice(0, end).reduce((a, x) => (a + x) & 255, 0) !== b[end]) return null;
   const nick = b.slice(3, 3 + n).map(bKana).join(''), team = [];
   for (let i = 0; i < 3; i++) { const o = 3 + n + i * 3, x = b[o]; if (x === 255) continue; const key = SPECIES[x >> 2]; if (!key) return null;
@@ -115,9 +117,11 @@ function readCode(str) {
   let cnt = null, units = null, stum = null, hintU = null;
   if (v2) { cnt = {}; ['A', 'B', 'C', 'D'].forEach((d, i) => cnt[d] = b[o + 4 + i] * 4); const bits = b.slice(o + 8, o + 8 + UB).map(x => x.toString(2).padStart(8, '0')).join(''); units = {}; UNITS.forEach((u, i) => units[u.id] = parseInt(bits.substr(i * 2, 2), 2)); }
   if (v3) { const rd = k => { const x = b.slice(o + 8 + UB + k * UF, o + 8 + UB + (k + 1) * UF).map(y => y.toString(2).padStart(8, '0')).join(''), r = {}; UNITS.forEach((u, i) => r[u.id] = x[i] === '1'); return r; }; stum = rd(0); hintU = rd(1); }
-  const err = v5 ? b[end - 1] : null;
-  if (v4) { const io = end - 3 - (v5 ? 1 : 0); let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const it = ITEM_KEYS[(b[io + i] & 15) - 1]; if (it && team[j]) { team[j].item = it; team[j].itemLv = Math.min(3, (b[io + i] >> 4) + 1); } j++; } }
-  return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units, stum, hintU, err };
+  const err = v5 ? b[end - 1 - X6] : null; let av = null;
+  if (X6) { let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const p = end - 8 + i * 2; if (team[j]) team[j].iv = [b[p] >> 4, b[p] & 15, b[p + 1] >> 4, b[p + 1] & 15]; j++; }
+    const a = b[end - 2] << 8 | b[end - 1]; if (a >> 15) av = { hair: a >> 13 & 3, hc: Math.min(TR.HC.length - 1, a >> 10 & 7), skin: a >> 8 & 3, coat: Math.min(TR.COAT.length - 1, a >> 5 & 7), cos: Object.keys(TR.COS)[(a & 31) - 1] || '' }; }
+  if (v4) { const io = end - X6 - 3 - (v5 ? 1 : 0); let j = 0; for (let i = 0; i < 3; i++) { if (b[3 + n + i * 3] === 255) continue; const it = ITEM_KEYS[(b[io + i] & 15) - 1]; if (it && team[j]) { team[j].item = it; team[j].itemLv = Math.min(3, (b[io + i] >> 4) + 1); } j++; } }
+  return { no: b[1], nick: nick || 'ななし', team, acc, cnt, units, stum, hintU, err, av };
 }
 const pName = p => `${p.no ? `No.${p.no} ` : ''}${esc(p.nick)}`;
 
@@ -147,7 +151,7 @@ let VS = null;
 function vsStart(mode) {
   const p = readCode($('#fc').value);
   if (!p) return toast('コードが よめません。もう一度 たしかめてね');
-  const mine = { no: S.no, nick: S.nick, team: S.party.map(k => ({ key: k, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item, itemLv: itemLv(S.mons[k].item) })), acc: {} };
+  const mine = { no: S.no, nick: S.nick, av: S.av, team: S.party.map(k => ({ key: k, iv: S.mons[k].iv, st: S.mons[k].st, lv: S.mons[k].lv, wear: S.mons[k].wear, item: S.mons[k].item, itemLv: itemLv(S.mons[k].item) })), acc: {} };
   VS = { mode, A: { p: mine, T: vsTeam(mine.team) }, B: { p, T: vsTeam(p.team) }, turn: 'A', round: 0, okA: 0 };
   BT = { msg: mode === 'ghost' ? `${pName(p)} の ゴーストが しょうぶを しかけてきた！` : `${pName(mine)} と ${pName(p)} の たいせん！ こうたいで とこう！` };
   BT.view = () => { const a = alive(VS.A.T) || VS.A.T[0], b = alive(VS.B.T) || VS.B.T[0];
