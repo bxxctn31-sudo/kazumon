@@ -1,6 +1,6 @@
 // ===== カズモン 第43版：授業モード（算数の しあげ p.196〜219）・一時停止・クラス対ボス =====
 //  ① 教科書の 問題を ぜんぶ → ② まちがえた 問題の 解説 → ③ 類似問題（型ごとに 2問 つづけて 正解）→ 合格
-//  先生の 秘密の コードを 入れた 小単元だけ できる。plus.js の あと、kind.js の 前に 読む。
+//  先生の 秘密の コードを 入れた 領域だけ できる。plus.js の あと、kind.js の 前に 読む。
 Object.assign(BASE, { soro: [74, 96, 62, 82], orizu: [72, 70, 88, 84], meja: [98, 56, 112, 40], hirei: [82, 102, 62, 74], histo: [76, 78, 66, 98], hani: [60, 84, 58, 112], panda: [104, 70, 84, 52], gori: [96, 104, 84, 42] });
 Object.assign(PERS, { soro: 'genki', orizu: 'cool', meja: 'nonbiri', hirei: 'cool', histo: 'genki', hani: 'tereya', panda: 'nonbiri', gori: 'genki' });
 Object.assign(WAZA, { soro: 'たまはじき ストーム', orizu: 'おりがみ ブレード', meja: 'メジャー ロール', hirei: 'ばいばい ロアー', histo: 'どんぐり グラフ', hani: 'ろっかく レーザー', panda: 'ささのは スラッシュ', gori: '1トン プレス' });
@@ -8,8 +8,8 @@ Object.assign(ZTXT, { soro: ['', '', 'つばさの たまを はじいて、ど�
 Object.assign(WHERE, { panda: '授業モードで、はじめて 小単元に 合格する', gori: '授業モードの 6つの 領域に ぜんぶ 合格する' }); MQ.AREA.forEach(a => WHERE[a.k] = `授業モードの「${a.n}」に ぜんぶ 合格する`);
 [['soro', 'moji', 't_bulb', 'はやはじき', 'はじめから ひっさつゲージが 1つ たまっている'], ['orizu', 'kame', 't_shell', 'おりめの まもり', 'さいしょの はんげきを ふせぐ'], ['meja', 'koron', 't_heart', 'じっくり', 'HPが 0に なっても 1回だけ ふんばる'], ['hirei', 'kake', 't_horn', 'ばいばい パワー', 'ひっさつわざの ダメージが +1'], ['histo', 'graphy', 't_eye', 'データの め', 'ひっかけわざを まちがえても はんげきを うけない'], ['hani', 'hayate', 't_bolt', 'ひらめき', 'あいての HPが のこり 2いかの とき、1回だけ 2ダメージ'], ['panda', 'enban', 't_spin', 'マイペース', 'まちがえても コンボが 0に ならない（1へる だけ）'], ['gori', 'placchi', 't_fist', 'ばかぢから', 'さいしょの 正解は 2ダメージ']].forEach(([k, as, ic, name, d]) => TOKU[k] = { as, ic, name, d });
 
-// ---------- 秘密の コード（先生だけが 知っている 3けた）----------
-const MN_C = [11285, 26947, 17079, 35072, 21578, 7307, 31109, 10215, 24138, 15565, 35741, 19990, 26217], mnCode = i => String((MN_C[i] - i * 11) / 37), MN_ALL = 271987;   // ぜんぶ ひらく コード（先生用）
+// ---------- 秘密の コード（領域ごとに 1つ・3けた。先生だけが 知っている）----------
+const MN_C = [11285, 21545, 31065, 10171, 35675, 19924], mnCode = i => String((MN_C[i] - i * 11) / 37), MN_ALL = 271987;   // ぜんぶ ひらく コード（先生用）
 const mnS = () => S.mn = S.mn || { open: [], s: {} }, mnOf = i => mnS().s[i] || (mnS().s[i] = { st: 'q', i: 0, ng: [], ok: 0 }), mnOpenQ = i => mnS().open.includes(i);
 const mnPass = i => !!(mnS().s[i] && mnS().s[i].pass), mnDue = i => { const s = mnS().s[i]; return s && s.pass && !s.keep && s.st === 'done' && daysSince(s.pass) >= 3; };
 const mnArea = a => MQ.SEC.map((s, i) => s.a === a ? i : -1).filter(i => i >= 0);
@@ -17,7 +17,7 @@ function mnTag(i) { if (!mnOpenQ(i)) return '<em>🔒</em>'; const s = mnS().s[i
 function manabiTop() {
   window.scrollTo(0, 0); BT = null; MN = null; const P6 = MQ.AREA;
   $('#app').innerHTML = `<div class="scr paper">${head('じゅぎょうモード')}
-    <div class="card"><b>🔑 先生の 秘密の コード</b><div class="mnkey"><input class="tx" id="mnc" inputmode="numeric" maxlength="6" placeholder="コード" autocomplete="off"><button class="btn y" onclick="mnUnlock()">ひらく</button></div><div class="sub">コードを 入れると、その 小単元が できるように なる。とちゅうで やめても つづきから できるよ。</div></div>
+    <div class="card"><b>🔑 先生の 秘密の コード</b><div class="mnkey"><input class="tx" id="mnc" inputmode="numeric" maxlength="6" placeholder="コード" autocomplete="off"><button class="btn y" onclick="mnUnlock()">ひらく</button></div><div class="sub">コードを 入れると、その 領域が できるように なる。とちゅうで やめても つづきから できるよ。</div></div>
     ${P6.map((A, a) => { const l = mnArea(a), ok = l.every(mnPass); return `<div class="card mnar" style="border-left:9px solid ${A.c}"><div class="mnh"><b>${a + 1}　${A.n}</b><span class="mng${ok ? ' on' : ''}">${ok ? monSvg(A.k, 2, { size: 54 }) : monSvg(A.k, 2, { size: 54, sh: true })}</span></div>${l.map((i, j) => `<button class="mnu${mnOpenQ(i) ? '' : ' lk'}" onclick="${mnOpenQ(i) ? `mnGo(${i})` : `toast('先生の コードを 入れると ひらくよ')`}"><span>${j + 1}　${MQ.SEC[i].n}<small>教科書 p.${MQ.SEC[i].p}　${MQ.SEC[i].q.length}問</small></span>${mnTag(i)}</button>`).join('')}</div>`; }).join('')}
     <div class="card"><b>もらえる カズモン</b><div class="sub">はじめて 合格 … サンパンダ／領域を ぜんぶ 合格 … その 領域の カズモン／6つの 領域 ぜんぶ … ゴリトン</div></div></div>`;
   $('#mnc').onkeydown = e => { if (e.key === 'Enter') mnUnlock(); };
@@ -25,8 +25,8 @@ function manabiTop() {
 function mnUnlock() {
   const v = $('#mnc').value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); if (!v) return toast('コードを 入れてね');
   if (+v * 37 === MN_ALL) { mnS().open = MQ.SEC.map((_, i) => i); save(); sfx('win'); toast('ぜんぶの 小単元が ひらいた！'); return manabiTop(); }
-  const i = MQ.SEC.findIndex((_, j) => mnCode(j) === v); if (i < 0) { sfx('miss'); return toast('コードが ちがうよ。先生に たしかめてね'); }
-  if (!mnOpenQ(i)) mnS().open.push(i); save(); sfx('sp'); toast(`「${MQ.SEC[i].n}」が ひらいた！`); mnGo(i);
+  const a = MQ.AREA.findIndex((_, j) => mnCode(j) === v); if (a < 0) { sfx('miss'); return toast('コードが ちがうよ。先生に たしかめてね'); }
+  mnArea(a).forEach(i => { if (!mnOpenQ(i)) mnS().open.push(i); }); save(); sfx('sp'); toast(`「${MQ.AREA[a].n}」が ひらいた！`); manabiTop(); const el = document.querySelectorAll('.mnar')[a]; if (el) el.scrollIntoView({ block: 'center' });
 }
 
 // ---------- 学習の ながれ ----------
@@ -123,8 +123,8 @@ const pzBtn = () => { const r = $('.bt>.row'); if (r && !$('.pzb')) r.firstEleme
 { const _dd = dojoDraw; dojoDraw = function () { const r = _dd.apply(this, arguments); pzBtn(); return r; }; }
 
 // ---------- 先生用：コード一覧・つまずき 一覧・クラス対ボス ----------
-function mnCodes() { window.scrollTo(0, 0); $('#app').innerHTML = `<div class="scr paper">${head('授業モードの コード（先生用）', 'vsTop()')}<div class="card"><b>子どもに 見せないで ください</b><div class="stbl"><table><tr><th>領域</th><th>小単元</th><th>教科書</th><th>問題</th><th>コード</th></tr>${MQ.SEC.map((s, i) => `<tr><td style="text-align:left">${MQ.AREA[s.a].n}</td><td style="text-align:left">${s.n}</td><td>p.${s.p}</td><td>${s.q.length}</td><td><b style="font-size:20px">${mnCode(i)}</b></td></tr>`).join('')}<tr><td colspan="4" style="text-align:left">ぜんぶ ひらく（先生の ためし用）</td><td><b style="font-size:20px">${MN_ALL / 37}</b></td></tr></table></div></div><button class="btn wh noprint" onclick="window.print()">印刷</button></div>`; }
-{ const _vt = vsTop; vsTop = function () { _vt.apply(this, arguments); const s = $('#app .scr'); if (s) s.insertAdjacentHTML('beforeend', `<div class="dark"><b>📖 授業モード（先生用）</b><div class="sub">小単元を ひらく コードと、みんなで たたかう「クラス対ボス」。</div><button class="btn nv" style="margin-top:6px" onclick="teacherGate(mnCodes)">コード一覧</button> <button class="btn nv" style="margin-top:6px" onclick="teacherGate(bossTop)">クラス対ボス</button></div>`); }; }
+function mnCodes() { window.scrollTo(0, 0); $('#app').innerHTML = `<div class="scr paper">${head('授業モードの コード（先生用）', 'vsTop()')}<div class="card"><b>子どもに 見せないで ください</b><div class="stbl"><table><tr><th>領域</th><th>ひらく 小単元</th><th>問題</th><th>コード</th></tr>${MQ.AREA.map((A, a) => { const l = mnArea(a).map(i => MQ.SEC[i]); return `<tr><td style="text-align:left">${a + 1}　${A.n}</td><td style="text-align:left">${l.map(s => `${s.n}（p.${s.p}）`).join('<br>')}</td><td>${l.reduce((x, s) => x + s.q.length, 0)}</td><td><b style="font-size:24px">${mnCode(a)}</b></td></tr>`; }).join('')}<tr><td colspan="3" style="text-align:left">ぜんぶ ひらく（先生の ためし用）</td><td><b style="font-size:20px">${MN_ALL / 37}</b></td></tr></table></div></div><button class="btn wh noprint" onclick="window.print()">印刷</button></div>`; }
+{ const _vt = vsTop; vsTop = function () { _vt.apply(this, arguments); const s = $('#app .scr'); if (s) s.insertAdjacentHTML('beforeend', `<div class="dark"><b>📖 授業モード（先生用）</b><div class="sub">領域を ひらく コードと、みんなで たたかう「クラス対ボス」。</div><button class="btn nv" style="margin-top:6px" onclick="teacherGate(mnCodes)">コード一覧</button> <button class="btn nv" style="margin-top:6px" onclick="teacherGate(bossTop)">クラス対ボス</button></div>`); }; }
 { const _sm = senseiMake; senseiMake = function () { _sm.apply(this, arguments); const out = $('#sout'); if (!out) return; const ps = kzPick($('#scodes').value).list.map(x => x.p).filter(p => p.mn); if (!ps.length) return; const N = ps.length, nos = l => l.map(p => p.no || p.nick).join('・');
   const cnt = MQ.KEYS.map((k, i) => [k, ps.filter(p => p.mn.wk[i])]).filter(x => x[1].length).sort((a, b) => b[1].length - a[1].length);
   const act = MQ.SEC.map((s, i) => [s, i]).filter(([, i]) => ps.some(p => p.mn.st[i]));
