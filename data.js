@@ -7,8 +7,8 @@ const WILD = ['tenten', 'kake', 'placchi', 'moji', 'koron', 'kame', 'tile', 'enb
 const EGG_ONLY = ['zero', 'ikori', 'kakko'];   // たまごからだけ
 const TOWER_MON = { 25: 'tsuru', 50: 'pai', 75: 'naga', 100: 'mugen' };   // 塔の とうの ばんにんを はじめて たおすと
 const LEGEND = ['kachi', 'ginga', 'chishi'];   // 伝説の 3体（第38版）
-const SPECIES = [...WILD, ...EGG_ONLY, 'tsuru', 'pai', 'naga', 'mugen', 'hatena', ...LEGEND, ...MANABI];   // ずかんの じゅん（たいせんコードも この じゅん。うしろに 足すだけ）
-const isSolo = k => k === 'mugen' || k === 'hatena' || LEGEND.includes(k) || MANABI.includes(k);   // すがたが 1つだけ
+const SPECIES = [...WILD, ...EGG_ONLY, 'tsuru', 'pai', 'naga', 'mugen', 'hatena', ...LEGEND, ...MANABI, ...STORYM, ...FUWA];   // ずかんの じゅん（たいせんコードも この じゅん。うしろに 足すだけ）
+const isSolo = k => k === 'mugen' || k === 'hatena' || LEGEND.includes(k) || MANABI.includes(k) || STORYM.includes(k) || FUWA.includes(k);   // すがたが 1つだけ
 const ZMAX = SPECIES.reduce((a, k) => a + (isSolo(k) ? 1 : 3), 0);   // ずかんの すがたの 数
 const HOME = {
   tenten: ['A1', 'A2', 'A10'], kake: ['A3', 'A6'], placchi: ['A4', 'A7'], moji: ['A5', 'A8', 'A9'],

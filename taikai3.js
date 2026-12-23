@@ -74,9 +74,10 @@ function tkFight(m, label, lvN, cb, opt) {
   const L = TK_LV[lvN], fin = lvN === 0, big = lvN <= 1;
   // けっしょうに ちかいほど ダメージを 小さく して うちあいを 長く する
   const _h = abHit, sim = dv => { abHit = (a, b) => { const x = _h(a, b); if (x.dmg) x.dmg = Math.max(1, Math.round(x.dmg / dv * Math.pow((a.lv || 1) / (b.lv || 1), 1.8))); return x; }; try { return abSim(tkSolo(m.a), tkSolo(m.b)); } finally { abHit = _h; } };
-  let r = sim(1); const n0 = r.ev.filter(e => e.fx).length, want = Math.max(4, Math.floor((L.sec * 1000 - 1900) / (L.ex * 1.45)));
-  if (n0 < want) r = sim(want / n0);
-  const A = r.A[0], B = r.B[0];
+  const LV = opt.live; if (LV && !TK) TK = { live: 1 };
+  let r = LV ? { A: [LV.A], B: [LV.B], ev: [] } : sim(1); const n0 = r.ev.filter(e => e.fx).length, want = Math.max(4, Math.floor((L.sec * 1000 - 1900) / (L.ex * 1.45)));
+  if (!LV && n0 < want) r = sim(want / n0);
+  let A = r.A[0], B = r.B[0], MVN = '';
   // こうげきの 場面だけ。多すぎる ときは ひっさつわざと さいごを のこして まびく
   const all = r.ev.filter(e => e.fx), wzN = all.filter(e => e.wz).length, spMs = fin ? 2200 : big ? 1700 : 1300, wzMs = (lvN <= 3 ? spMs : 700) + 950;
   const room = Math.max(3, Math.floor((L.sec * 1000 - 1900 - wzN * wzMs) / L.ex));
@@ -84,7 +85,7 @@ function tkFight(m, label, lvN, cb, opt) {
   if (all.length > room) { const keep = new Set([all.length - 1]); all.forEach((e, i) => { if (e.wz && keep.size < room) keep.add(i); });
     const rest = all.map((e, i) => i).filter(i => !keep.has(i)), need = room - keep.size; for (let k = 0; k < need; k++) keep.add(rest[Math.floor((k + .5) * rest.length / need)]);
     pick = all.filter((e, i) => keep.has(i)); }
-  const ex = Math.min(1600, Math.max(L.ex, (L.sec * 1000 - 1900 - wzN * wzMs) / Math.max(1, pick.length)));
+  const ex = LV ? 1000 : Math.min(1600, Math.max(L.ex, (L.sec * 1000 - 1900 - wzN * wzMs) / Math.max(1, pick.length)));
   const d = document.createElement('div'); d.className = `tkf lv${lvN}`;
   const hud = (p, x, c) => `<div class="tfh ${c}"><div class="tfn">${pName(p)}</div><div class="tfmn"><span class="tflv">Lv<b>${x.lv}</b></span>${monName(x.key, x.st)}</div>
     <div class="tfbar"><i class="lag" id="tfl${c}"></i><i class="cur" id="tfc${c}"></i></div><div class="tfnum" id="tfn${c}">${x.max}</div></div>`;
@@ -97,7 +98,7 @@ function tkFight(m, label, lvN, cb, opt) {
   (opt.host || document.body).appendChild(d); if (opt.host) d.classList.add('pane');
   const rr = el => { const q = el.getBoundingClientRect(); return { left: q.left / SC, top: q.top / SC, width: q.width / SC, height: q.height / SC, bottom: q.bottom / SC }; };
   const $d = s => d.querySelector(s), mon = c => $d('#tfm' + c), img = c => $d('#tfm' + c + ' .tfimg');
-  let hpA = A.max, hpB = B.max, k = 0, dead = false;
+  let hpA = LV ? A.hp : A.max, hpB = LV ? B.hp : B.max, k = 0, dead = false;
   const setHp = (c, h, mx) => { const w = Math.max(0, h) / mx * 100; $d('#tfc' + c).style.width = w + '%'; setTimeout(() => { if (d.isConnected) $d('#tfl' + c).style.width = w + '%'; }, 450);
     $d('#tfc' + c).classList.toggle('low', w < 30); const nEl = $d('#tfn' + c), from = +nEl.textContent || 0, to = Math.max(0, h), t0 = performance.now();
     const tick = t => { const q = Math.min(1, (t - t0) / 380); nEl.textContent = Math.round(from + (to - from) * q); if (q < 1 && d.isConnected) requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
@@ -112,7 +113,7 @@ function tkFight(m, label, lvN, cb, opt) {
     const dx = (Math.random() - .5) * 160; p.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: .9 }, { transform: `translate(calc(-50% + ${dx}px),-90%) scale(1.8)`, opacity: 0 }], { duration: 600 + Math.random() * 300, easing: 'ease-out' }).onfinish = () => p.remove(); } };
   const num = (c, t, cls) => { const box = $d('#tffx'), M = rr(mon(c)), S0 = rr(box), n = document.createElement('div'); n.className = 'tfdmg ' + (cls || ''); n.textContent = t; n.style.left = (M.left - S0.left + M.width / 2) + 'px'; n.style.top = (M.top - S0.top + 10) + 'px'; box.appendChild(n);
     n.animate([{ transform: 'translate(-50%,0) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-10px) scale(1)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-26px) scale(1)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-40px) scale(.9)', opacity: 0 }], { duration: 1000, easing: 'ease-out' }).onfinish = () => n.remove(); };
-  const moveName = (c, t, sp) => { const el = $d('#tfmove'); el.className = 'tfmove ' + c + (sp ? ' sp' : ''); el.innerHTML = `<span>${t}</span>`; el.getAnimations().forEach(a => a.cancel());
+  const moveName = (c, t, sp) => { t = MVN || t; MVN = ''; const el = $d('#tfmove'); el.className = 'tfmove ' + c + (sp ? ' sp' : ''); el.innerHTML = `<span>${t}</span>`; el.getAnimations().forEach(a => a.cancel());
     el.animate([{ opacity: 0, transform: `translateX(${c === 'a' ? -60 : 60}px) skewX(-12deg)` }, { opacity: 1, transform: 'translateX(0) skewX(-12deg)', offset: .15 }, { opacity: 1, transform: 'translateX(0) skewX(-12deg)', offset: .8 }, { opacity: 0, transform: 'translateX(0) skewX(-12deg)' }], { duration: Math.max(700, ex * .9), fill: 'forwards' }); };
   // ---------- エフェクトの 道具 ----------
   const box = () => $d('#tffx');
@@ -145,7 +146,7 @@ function tkFight(m, label, lvN, cb, opt) {
   };
   // ---------- わざごとの エフェクト（done() で あたる） ----------
   const WFX = { tenten: 'rush', kake: 'horn', placchi: 'punch', moji: 'bolt', koron: 'spin', kame: 'shield', tile: 'stomp', enban: 'beam', toke: 'rings', hayate: 'rush', shark: 'bite', graphy: 'wave',
-    zero: 'flash', ikori: 'slash', kakko: 'slash3', tsuru: 'shield', pai: 'breath', naga: 'fall', mugen: 'nova', hatena: 'mirage', kachi: 'flame', ginga: 'galaxy', chishi: 'book', soro: 'galaxy', orizu: 'slash3', meja: 'spin', hirei: 'flame', histo: 'rings', hani: 'beam', panda: 'slash', gori: 'stomp' };
+    zero: 'flash', ikori: 'slash', kakko: 'slash3', tsuru: 'shield', pai: 'breath', naga: 'fall', mugen: 'nova', hatena: 'mirage', kachi: 'flame', ginga: 'galaxy', chishi: 'book', soro: 'galaxy', orizu: 'slash3', meja: 'spin', hirei: 'flame', histo: 'rings', hani: 'beam', panda: 'slash', gori: 'stomp', kakupen: 'spin', bundog: 'slash3', wariwool: 'galaxy', hyakuryu: 'breath', hiramek: 'flash', seizard: 'nova', moya: 'mirage', okucho: 'galaxy', warigani: 'slash3', heikou: 'slash', shishago: 'rings', taisekirin: 'stomp', goudori: 'rush', baisuma: 'horn', yakusagi: 'spin', heikingyo: 'wave', hayasabu: 'rush', taishogun: 'slash', xphinx: 'beam', bunbun: 'bolt', kakudai: 'fall', hiyoko: 'flash', koroneko: 'spin', shimaena: 'rush', harimiri: 'slash3', mashuroku: 'stomp', rakkonma: 'fall', momonga: 'galaxy', arupaka: 'galaxy', komoya: 'mirage' };
   const TCOL = k => (TYPES[MON[k].type] || {}).col || '#FFD54A';
   const wazaFx = (key, c, o, dir, done) => {
     const kind = WFX[key] || 'rush', col = TCOL(key), a = P(c), b = P(o);
@@ -241,17 +242,17 @@ function tkFight(m, label, lvN, cb, opt) {
         done(); });
     }, T(220));
   };
-  const exchange = () => {
+  const exchange = (e0, then0) => {
     if (!d.isConnected || dead) return;
-    if (k >= pick.length) return end();
-    const e = pick[k++], last = k >= pick.length, c = e.anim === 'o' ? 'a' : 'b', o = c === 'a' ? 'b' : 'a', dir = c === 'a' ? 1 : -1, x = c === 'a' ? A : B;
+    if (!then0 && k >= pick.length) return end();
+    const after = then0 || (() => exchange()), e = then0 ? e0 : pick[k++], last = then0 ? Math.min(e.ha[0], e.hb[0]) <= 0 : k >= pick.length, c = e.anim === 'o' ? 'a' : 'b', o = c === 'a' ? 'b' : 'a', dir = c === 'a' ? 1 : -1, x = c === 'a' ? A : B;
     const nA = Math.max(0, e.ha[0]), nB = Math.max(0, e.hb[0]), dmg = c === 'a' ? hpB - nB : hpA - nA, miss = (e.fx.en || e.fx.me) === 'MISS', crit = /きゅうしょ/.test(e.msg), slow = last && (fin || big) ? 2 : last ? 1.4 : 1;
     const T = ms => ms * (ex / 1000) * slow, ko = last && (nA <= 0 || nB <= 0);
     // あたった あとの うごき（ヒットストップ → なげとばし → たたきつけ）
     const hit = () => {
       if (!d.isConnected) return; mon(c).classList.remove('aura');
       if (miss) { snd('dodge'); const g = img(o).cloneNode(true); g.className = 'tfimg ghost'; mon(o).appendChild(g); g.animate([{ opacity: .6 }, { opacity: 0, transform: `translateX(${dir * 30}px)` }], { duration: 400 }).onfinish = () => g.remove();
-        mon(o).animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dir * 80}px,-50px)`, offset: .4 }, { transform: 'translate(0,0)' }], { duration: T(520), easing: 'ease-out' }); num(o, 'MISS', 'miss'); TK.tm = setTimeout(exchange, T(560)); return; }
+        mon(o).animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dir * 80}px,-50px)`, offset: .4 }, { transform: 'translate(0,0)' }], { duration: T(520), easing: 'ease-out' }); num(o, e.txt || 'MISS', 'miss'); TK.tm = setTimeout(after, T(560)); return; }
       snd(crit || e.wz ? 'crit' : 'hit'); flash(crit ? '#FF5040' : '#fff', e.wz ? 260 : 140, crit ? .5 : .3); burst(o, e.wz ? 26 : 12, crit ? '#FF6B4A' : e.wz ? TCOL(x.key) : '#FFF2B0', e.wz ? 1.6 : 1); if (!e.wz) { star(o, crit ? '#FF8A6A' : '#FFF2A0', crit ? 1.8 : 1.3); streak(o, dir); } shake(e.wz ? 14 : 7, 240);
       // ヒットストップ（ほんの すこし とまる）
       const stop = ko ? 180 : e.wz || crit ? 110 : 60; if (ko) { if (c === 'a') { hpB = nB; setHp('b', nB, B.max); } else { hpA = nA; setHp('a', nA, A.max); } num(o, dmg > 0 ? dmg : '', 'crit'); } if (ko) { flash('#fff', 260, .9); d.getAnimations({ subtree: true }).forEach(a2 => { if (a2.effect && a2.effect.target && a2.effect.target.closest && a2.effect.target.closest('.tfm')) a2.pause(); }); setTimeout(() => d.getAnimations({ subtree: true }).forEach(a2 => a2.playState === 'paused' && a2.play()), 170); }
@@ -264,8 +265,8 @@ function tkFight(m, label, lvN, cb, opt) {
           { duration: T(ko ? 900 : 620), easing: ko ? 'ease-out' : 'cubic-bezier(.3,.6,.4,1)', fill: ko ? 'forwards' : 'none' });
         setTimeout(() => { if (!d.isConnected) return; snd(ko ? 'ko' : 'slam', ko ? 1 : .8); dust(o); if (ko) { dust(o); flash('#fff', 700, .85); } shake(ko ? 20 : 10, ko ? 520 : 260);
           if (!ko) num(o, dmg > 0 ? dmg : '', crit ? 'crit' : e.wz ? 'sp' : ''); if (c === 'a') { hpB = nB; setHp('b', nB, B.max); } else { hpA = nA; setHp('a', nA, A.max); } }, T(ko ? 420 : 360));
-        if (ko) { dead = true; TK.tm = setTimeout(end, T(950) + 600); return; }
-        TK.tm = setTimeout(exchange, T(620) + 60);
+        if (ko) { if (then0) { TK.tm = setTimeout(after, T(950) + 350); return; } dead = true; TK.tm = setTimeout(end, T(950) + 600); return; }
+        TK.tm = setTimeout(after, T(620) + 60);
       }, stop);
     };
     if (!e.wz) {   // ふつうの こうげき：ためて → とっしん
@@ -283,9 +284,16 @@ function tkFight(m, label, lvN, cb, opt) {
     en.firstChild.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
     TK.tm = setTimeout(() => { if (!opt.keep) d.remove(); cb(r); }, fin ? 1900 : lvN <= 2 ? 1300 : 1000);
   };
-  setHp('a', A.max, A.max); setHp('b', B.max, B.max);
+  setHp('a', LV ? A.hp : A.max, A.max); setHp('b', LV ? B.hp : B.max, B.max);
   mon('a').animate([{ transform: 'translateX(-60vw)' }, { transform: 'translateX(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); mon('b').animate([{ transform: 'translateX(60vw)' }, { transform: 'translateX(0)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
   snd('woosh', .6);
+  if (LV) {
+    const nmH = (c, x) => { const h = $d('.tfh.' + c); h.querySelector('.tfn').innerHTML = x.nm; h.querySelector('.tfmn').innerHTML = `<span class="tflv">Lv<b>${x.lv}</b></span>${typeTag(MON[x.key].type)}`; };
+    nmH('a', A); nmH('b', B);
+    LV.ready({ el: d, hit: (e, then) => { MVN = e.mv || ''; exchange(e, then); }, snd, shake, flash, burst, num, star, moves: key => { const w = WFX[key] || 'rush'; return (SHOT[w] && SHOT[w][0]) || MELEE[w] || 'たいあたり'; }, aura: (c, on) => mon(c).classList.toggle('aura', on),
+      swap: (c, x) => { if (c === 'a') { A = x; hpA = x.hp; } else { B = x; hpB = x.hp; } const m2 = mon(c); m2.getAnimations({ subtree: true }).forEach(a2 => a2.cancel()); m2.className = 'tfm ' + c; img(c).innerHTML = monSvg(x.key, x.st, { size: sz, wear: x.wear, style: c === 'a' ? 'transform:scaleX(-1)' : '' }); nmH(c, x); setHp(c, x.hp, x.max); snd('woosh', .6); m2.animate([{ transform: `translateX(${c === 'a' ? -300 : 300}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' }); } });
+    return;
+  }
   d.onclick = () => { if (!dead) { dead = true; clearTimeout(TK.tm); setHp('a', Math.max(0, r.A[0].hp), A.max); setHp('b', Math.max(0, r.B[0].hp), B.max); end(); } };
   TK.tm = setTimeout(exchange, 650);
 }

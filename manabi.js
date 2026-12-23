@@ -31,11 +31,11 @@ function mnUnlock() {
 
 // ---------- 学習の ながれ ----------
 let MN = null;   // { i: 小単元, q: いまの 問題 }
-const mnBar = n => `<div class="mnst">${['① 教科書', '② 解説', '③ 類似問題', '合格'].map((t, i) => `<i class="${i < n ? 'ok' : i === n ? 'on' : ''}">${t}</i>`).join('')}</div>`;
+const mnBar = n => `<div class="mnst">${['① 教科書', '② 解説', '③ 類題 3問', '合格'].map((t, i) => `<i class="${i < n ? 'ok' : i === n ? 'on' : ''}">${t}</i>`).join('')}</div>`;
 const mnTop = (i, r = '') => `<div class="mnhd"><button class="btn wh" onclick="manabiTop()">とちゅうで やめる</button><b>${MQ.SEC[i].n}</b><span>${r}</span></div>`;
 const mnAsk = (q, fn) => { BT = { q, wait: false, ngs: true, test: true, mn: true, answer: fn }; inReset(q); }, mnAns = q => fr(Array.isArray(q.a) ? q.a.join('：') : q.a) + (q.u ? `<small> ${q.u}</small>` : '');
 const mnV = v => Array.isArray(v) ? v.join('：') : v;
-const mnHow = q => `<ol class="mnhow">${q.h.map(x => `<li>${fr(x)}</li>`).join('')}</ol>`;
+const mnHow = (q, hi) => spkHow(q, hi);   // 解説は 自分の モンスターが する
 function mnGo(i) {
   const s = mnOf(i); MN = { i }; window.scrollTo(0, 0); if (mnDue(i)) return mnKeep(i);
   if (s.st === 'q') return mnQ(); if (s.st === 'ex') return mnEx(); if (s.st === 'sim') return mnSim(); if (s.st === 'chal') return mnChal(); mnDone(i);
@@ -57,27 +57,28 @@ function mnRes() {
     <div class="card mnlst">${sec.q.map(([no], j) => { const b = s.ng.some(x => x.at === j); return `<span class="${b ? 'x' : 'o'}">${no}<b>${b ? '✕' : '○'}</b></span>`; }).join('')}</div>${ks.length ? `<div class="card"><b>れんしゅうする ところ</b><p style="margin:4px 0">${ks.map(k => MQ.S[k].n).join('、')}</p></div>` : ''}${sec.memo ? `<div class="card"><b>✏️ ノートで</b><p style="margin:4px 0">${sec.memo}</p></div>` : ''}
     ${s.ng.length ? nextBtn('mnToEx()', '② 解説を 見る ▶') : nextBtn('mnToChal()', 'ちょうせん問題 3問 ▶')}</div>`;
 }
-function mnToEx() { const s = mnOf(MN.i); s.st = 'ex'; s.ex = 0; save(); mnEx(); }
+function mnToEx() { const s = mnOf(MN.i); s.st = 'ex'; s.ex = 0; s.pk = []; save(); mnEx(); }
 function mnToChal() { const s = mnOf(MN.i); s.st = 'chal'; s.c = 0; save(); mnChal(); }
 // ② 解説：読む → 自分で もう一度 解けたら つぎへ
 function mnEx(tryIt) {
-  const i = MN.i, s = mnOf(i), x = s.ng[s.ex]; if (!x) return mnToSim(); window.scrollTo(0, 0); const q = x.q;
+  const i = MN.i, s = mnOf(i), x = s.ng[s.ex]; if (!x) return s.pk ? mnFin() : mnToSim(); window.scrollTo(0, 0); const q = x.q;
   if (!tryIt) { BT = null; $('#app').innerHTML = `<div class="scr mn">${mnTop(i, `${s.ex + 1} / ${s.ng.length}`)}${mnBar(1)}<div class="qcard mnq"><div class="unit">教科書 p.${MQ.SEC[i].p}　${x.no}　「${MQ.S[x.k].n}」</div>${fr(q.q)}</div>
     <div class="mncmp"><div class="x"><small>きみの 答え</small><b>${fr(esc(mnV(x.v)))}</b></div><div class="o"><small>正しい 答え</small><b>${mnAns(q)}</b></div></div>
-    <div class="card"><b>💡 とき方</b>${mnHow(q)}</div>${nextBtn('mnEx(true)', 'わかった！ 自分で 解いてみる')}</div>`; return; }
-  const q2 = Object.assign({}, q); if (q.t === 'choice') q2.o = shuf(q.o); mnAsk(q2, ok => { if (!ok) { sfx('miss'); toast('おしい！ もう一度 とき方を 見よう'); return mnEx(); } sfx('hit'); toast('○ できた！'); s.ex++; save(); mnEx(); });
+    <div id="mnspk"></div></div>`; spkPlay('mnspk', spkLines(q), nextBtn('mnEx(true)', 'わかった！ 自分で 解いてみる')); return; }
+  const q2 = Object.assign({}, q); if (q.t === 'choice') q2.o = shuf(q.o); mnAsk(q2, ok => { if (!ok) { sfx('miss'); toast('おしい！ もう一度 とき方を 見よう'); return mnEx(); } sfx('hit'); const pn = (s.pk || []).includes(x.k); toast(pn ? '○ できた！' : '○ できた！ つぎは 類題を 3問 つづけて 正解しよう', 2600); s.ex++; if (pn) { save(); return mnEx(); } s.st = 'sim'; s.sk = [{ k: x.k, n: 0, f: 0, l: -1 }]; save(); mnSim(); });
   $('#app').innerHTML = `<div class="scr mn">${mnTop(i, `${s.ex + 1} / ${s.ng.length}`)}${mnBar(1)}<div class="qcard mnq"><div class="unit">とき方を 思い出して、もう一度！</div>${fr(q.q)}</div><div id="inp">${inHtml(q2)}</div><div class="row mnf"><button class="btn wh" onclick="mnEx()">とき方を もう一度 見る</button></div></div>`;
 }
 function mnToSim(ks) { const s = mnOf(MN.i); s.st = 'sim'; s.sk = (ks || [...new Set(s.ng.map(x => x.k))]).map(k => ({ k, n: 0, f: 0, l: -1 })); save(); mnSim(); }
-// ③ 類似問題：型ごとに、形の ちがう 問題を 2問 つづけて 正解
+// ③ 類題：まちがえた 問題ごとに、にた 問題を 3問 つづけて 正解しないと 先へ 進めない（同じ 型は 1回 合格すれば よい）
+const MNN = 3;
 function mnSim() {
-  const i = MN.i, s = mnOf(i), x = s.sk.find(z => z.n < 2); if (!x) return mnFin(); const g = MQ.S[x.k].g, dn = s.sk.filter(z => z.n >= 2).length;
+  const i = MN.i, s = mnOf(i), x = s.sk.find(z => z.n < MNN); if (!x) { s.pk = [...new Set([...(s.pk || []), ...s.sk.map(z => z.k)])]; if (s.ng[s.ex]) { s.st = 'ex'; save(); return mnEx(); } return mnFin(); } const g = MQ.S[x.k].g, dn = s.sk.filter(z => z.n >= MNN).length, left = s.ng.slice(s.ex).length;
   let j; do j = Math.floor(Math.random() * g.length); while (g.length > 1 && j === x.l); x.l = j; const q = g[j](); window.scrollTo(0, 0);
-  mnAsk(q, ok => { rec(MQ.AREA[MQ.SEC[i].a].d, ok); BT.wait = true; const v = mnV(BT.lastAns); if (ok) x.n++; else { x.n = 0; x.f++; } save(); sfx(ok ? 'hit' : 'miss'); const fin = x.n >= 2;
-    $('#inp').innerHTML = `<div class="card mnr ${ok ? 'o' : 'x'}"><b>${ok ? (fin ? `○ 「${MQ.S[x.k].n}」 合格！` : '○ 正解！ つぎは ちがう 形で') : `✕ 正しい 答えは ${mnAns(q)}`}</b>${ok ? '' : `<div class="sub">きみの 答え：${fr(esc(v))}</div>${mnHow(q)}${x.f >= 3 ? '<p class="mnask">🙋 先生や 友だちに「どう 考えるの？」と 聞いてみよう。聞くのも 大事な 学び方だよ。</p>' : ''}`}</div>${nextBtn('mnSim()', fin && dn + 1 >= s.sk.length ? '合格！ ▶' : 'つぎの 問題 ▶')}`; if ($('#mnsk')) $('#mnsk').innerHTML = mnDots(x); });
-  $('#app').innerHTML = `<div class="scr mn">${mnTop(i, `${dn + 1} / ${s.sk.length}`)}${mnBar(2)}<div class="mnsk"><b>${MQ.S[x.k].n}</b><span id="mnsk">${mnDots(x)}</span></div><div class="qcard mnq">${fr(q.q)}</div><div id="inp">${inHtml(q)}</div></div>`;
+  mnAsk(q, ok => { rec(MQ.AREA[MQ.SEC[i].a].d, ok); BT.wait = true; const v = mnV(BT.lastAns); if (ok) x.n++; else { x.n = 0; x.f++; } save(); sfx(ok ? 'hit' : 'miss'); const fin = x.n >= MNN;
+    $('#inp').innerHTML = `<div class="card mnr ${ok ? 'o' : 'x'}"><b>${ok ? (fin ? `○ 3問 れんぞく 正解！ 「${MQ.S[x.k].n}」 合格！` : `○ 正解！ あと ${MNN - x.n}問 つづけよう`) : `✕ 正しい 答えは ${mnAns(q)}`}</b>${ok ? '' : `<div class="sub">きみの 答え：${fr(esc(v))}　／　また 1問目から 3問 つづけよう</div>${mnHow(q)}${x.f >= 3 ? '<p class="mnask">🙋 先生や 友だちに「どう 考えるの？」と 聞いてみよう。聞くのも 大事な 学び方だよ。</p>' : ''}`}</div>${nextBtn('mnSim()', fin && dn + 1 >= s.sk.length ? (left ? 'つぎの まちがい直しへ ▶' : '合格！ ▶') : 'つぎの 問題 ▶')}`; if ($('#mnsk')) $('#mnsk').innerHTML = mnDots(x); });
+  $('#app').innerHTML = `<div class="scr mn">${mnTop(i, left ? `あと ${left}問 直す` : s.sk.length > 1 ? `${dn + 1} / ${s.sk.length}` : '')}${mnBar(2)}<div class="mnsk"><b>${MQ.S[x.k].n}</b><span id="mnsk">${mnDots(x)}</span></div><div class="qcard mnq">${fr(q.q)}</div><div id="inp">${inHtml(q)}</div></div>`;
 }
-const mnDots = x => `2問 つづけて 正解で 合格　${[0, 1].map(k => `<i class="${x.n > k ? 'on' : ''}"></i>`).join('')}`;
+const mnDots = x => `3問 つづけて 正解で 合格　${[0, 1, 2].map(k => `<i class="${x.n > k ? 'on' : ''}"></i>`).join('')}`;
 // ぜんぶ 正解した 子の ちょうせん問題（中学入試・応用。まちがえても 合格）
 function mnChal() {
   const i = MN.i, s = mnOf(i); if (s.c >= 3) return mnFin(); const us2 = MQ.SEC[i].u.map(U).filter(u => u && u.chal && u.chal.length), u = PK(us2), q0 = GEN[PK(u.chal)](), q = Object.assign({}, q0, { h: [].concat(q0.h || '答えを たしかめよう。') }); window.scrollTo(0, 0);

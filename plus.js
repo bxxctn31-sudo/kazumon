@@ -97,7 +97,7 @@ const MS = {
 function msDay() {
   if (S.ms && S.ms.d === today()) return; const o = S.ms, can = a => a.filter(x => !MS[x][2] || MS[x][2]());
   if (o && !o.got && msDone(o)) { msPay(); setTimeout(() => toast('きのうの デイリーボーナスを うけとったよ！', 3500), 600); }   // うけとり わすれは 自動で
-  S.ms = { d: today(), l: [PK(['q', 'q15']), PK(can(['win', 'kusa', 'boss', 'sp', 'combo'])), PK(can(['dojo', 'tower', 'nig', 'swap', 'care', 'board']))].map(id => [id, 0]), got: 0 }; save();
+  S.ms = { d: today(), l: [PK(['q', 'q15']), PK(can(['win', 'kusa', 'boss', 'sp', 'combo'])), PK(can(['dojo', 'tower', 'nig', 'swap', 'care', 'board', 'story', 'talk']))].map(id => [id, 0]), got: 0 }; save();
 }
 const msDone = o => o.l.every(([id, n]) => n >= MS[id][1]), msN = () => S.ms.l.filter(([id, n]) => n >= MS[id][1]).length;
 function msAdd(id, n = 1, set) {

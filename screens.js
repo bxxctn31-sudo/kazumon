@@ -20,8 +20,8 @@ function setup() {
   $('#app').innerHTML = `<div class="scr night"><h1 class="t" style="text-align:center;margin:10px 0 16px">さいしょの パートナーを えらぼう！</h1>
     <div class="grid3">${STARTERS.map(k => `<button class="card" style="border:${pickS === k ? '5px solid #FFB800' : '5px solid transparent'};text-align:center;padding:8px" onclick="pickS='${k}';setup()">${monSvg(k, 0, { size: 'min(120px, 22vw)' })}<b style="display:block;font-size:20px">${monName(k, 0)}</b>${typeTag(MON[k].type)}<div class="sub" style="font-size:12px">${MON[k].group}</div></button>`).join('')}</div>
     ${pickS ? `<div class="dark"><div style="display:flex;gap:14px;align-items:center">${monSvg(pickS, 2, { size: 110, sh: true })}<div class="sub">しんかすると…？<br>そだてて たしかめよう！</div></div></div>` : ''}
-    <div class="dark"><b>パートナーの ニックネーム</b>（ひらがな・カタカナ 6文字まで）<input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" placeholder="れい：ピコ">
-      <p class="sub" style="margin:4px 0">※ じぶんの 本当の 名前は 入れないでね。たいせんコードに のるよ。</p>
+    <div class="dark"><b>パートナーの ニックネーム</b>（ひらがな・カタカナ 6文字まで）<div class="nknote">⚠ 自分の 本当の 名前（名字も 下の 名前も）は 入れないでね。れい：ピコ、もち、くろねこ</div><input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" placeholder="れい：ピコ">
+      <p class="sub" style="margin:4px 0">ニックネームは、たいせんや 大会で みんなに 見えるよ。</p>
       <b>出席番号</b>（先生の 大会で つかう）<input class="tx" id="no" inputmode="numeric" maxlength="2" value="${S.no || ''}" placeholder="れい：12"></div>
     <button class="btn y" style="width:100%;height:80px;font-size:30px" onclick="setupGo()">ぼうけんに でる！</button></div>`;
 }
@@ -251,7 +251,7 @@ function bagScreen() {
 function settingScreen() {
   window.scrollTo(0, 0);
   $('#app').innerHTML = `<div class="scr paper">${head('せってい')}
-    <div class="card"><b>ニックネーム・出席番号</b><input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" style="margin:6px 0"><input class="tx" id="no" inputmode="numeric" maxlength="2" value="${S.no || ''}">
+    <div class="card"><b>ニックネーム・出席番号</b><div class="nknote">⚠ 自分の 本当の 名前（名字も 下の 名前も）は 入れないでね。れい：ピコ、もち、くろねこ</div><input class="tx" id="nk" maxlength="6" value="${esc(S.nick)}" style="margin:6px 0"><input class="tx" id="no" inputmode="numeric" maxlength="2" value="${S.no || ''}">
       <button class="btn wh" style="margin-top:8px" onclick="if(!KANA.test($('#nk').value.trim()))return toast('ひらがな・カタカナ 6文字まで');S.nick=$('#nk').value.trim();S.no=Math.min(63,+$('#no').value||0);save();toast('かえたよ')">かえる</button></div>
     <div class="card"><b>ひっさつわざ</b><p class="sub">3れんぞく 正解で 出る わざ。カズモン ごとに「🛡️ バリア」か「💥 2ダメージ」を えらべる。</p><button class="btn wh" onclick="partyScreen()">なかまの 画面で えらぶ</button></div>
     <div class="card"><b>こうかおん</b><p class="sub">バトルの 音を ならす／けす</p><button class="btn wh" onclick="S.snd=S.snd===false;save();settingScreen()">${S.snd === false ? '🔇 いまは オフ（タッチで オン）' : '🔊 いまは オン（タッチで オフ）'}</button></div>

@@ -52,7 +52,7 @@ const isNight = () => { if (window.__night != null) return !!window.__night; con
 function nightMsg() {
   if ($('.kzmodal')) return; const k = lead(), d = document.createElement('div'); d.className = 'kzmodal';
   d.innerHTML = `<div class="kzbox kznbox"><div class="kzzz">${monSvg(k, S.mons[k].st, { size: 130, wear: S.mons[k].wear })}<span>Z</span><span>z</span><span>z</span></div>
-    <b>${esc(dispName(k))}は ねているよ…</b><div class="sub">夜 10時から 朝 6時までは バトルや 道場は おやすみ。<br>おせわ・おうち・ずかん・なかまは 見られるよ。<br>あしたも いっしょに がんばろう！</div><button class="btn y" style="width:100%">わかった</button></div>`;
+    <b>${esc(dispName(k))}は ねているよ…</b><div class="sub">夜 10時から 朝 6時までは バトル・道場・まちは おやすみ。<br>おせわ・おうち・ずかん・なかまは 見られるよ。<br>あしたも いっしょに がんばろう！</div><button class="btn y" style="width:100%">わかった</button></div>`;
   d.querySelector('.btn').onclick = () => d.remove(); document.body.appendChild(d);
 }
 ['unitBattle', 'kusaBattle', 'gymBattle', 'finalBattle', 'jrBattle', 'testStart', 'dojoTop', 'nigateTop', 'towerTop', 'vsTop', 'maboTop', 'zoroGo', 'kaisetsu', 'jrKai'].forEach(n => {

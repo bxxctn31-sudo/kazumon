@@ -15,7 +15,7 @@ function sfx(t) {
   if (S && S.snd === false) return;
   try {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
-    const N = { hit: [[660, 'square', 0, .07], [990, 'square', .06, .09]], dmg: [[180, 'sawtooth', 0, .16], [110, 'sawtooth', .1, .18]], miss: [[300, 'triangle', 0, .12], [220, 'triangle', .1, .16]],
+    const N = { tap: [[620, 'sine', 0, .05]], hit: [[660, 'square', 0, .07], [990, 'square', .06, .09]], dmg: [[180, 'sawtooth', 0, .16], [110, 'sawtooth', .1, .18]], miss: [[300, 'triangle', 0, .12], [220, 'triangle', .1, .16]],
       sp: [[523, 'square', 0, .08], [659, 'square', .08, .08], [784, 'square', .16, .08], [1046, 'square', .24, .22]], win: [[523, 'square', 0, .12], [659, 'square', .12, .12], [784, 'square', .24, .12], [1046, 'square', .36, .4]],
       lose: [[392, 'triangle', 0, .2], [330, 'triangle', .2, .2], [262, 'triangle', .4, .45]], go: [[440, 'square', 0, .08], [880, 'square', .1, .14]], guard: [[880, 'sine', 0, .1], [1320, 'sine', .08, .2]] }[t] || [];
     for (const [f, w, at, d] of N) { const o = AC.createOscillator(), g = AC.createGain(), t0 = AC.currentTime + at;
@@ -205,7 +205,7 @@ function battleCore(c) {
     setTimeout(() => BT && BT.next(), 1500);
   };
   BT.answer = (ok, q) => {
-    const dom = q._u ? q._u.id[0] : c.dom; rec(dom, ok); if (q._u) { const s_ = us(q._u.id); s_.last = today(); s_.a = s_.a || [0, 0]; s_.a[1]++; if (ok) s_.a[0]++; }
+    const dom = q._u ? q._u.id[0] : q._d || c.dom; rec(dom, ok); if (c.onAns) c.onAns(q, ok); if (q._u) { const s_ = us(q._u.id); s_.last = today(); s_.a = s_.a || [0, 0]; s_.a[1]++; if (ok) s_.a[0]++; }
     BT.n++; BT.wait = true; if (BT.conf) { BT.conf--; BT.confP = null; }
     if (ok) {
       BT.ok++; BT.combo++; BT.exp += c.expQ; if (c.boss && typeof whyMark === 'function') whyMark(q);
